@@ -107,3 +107,7 @@ If our AIME 2024 or AIME 2025 score differs from the developers' (DPO→RLVR 74.
   - its import-time `download('en_core_web_sm')` is removed, since the model is pinned instead;
   - during scoring, `nltk.download` is a no-op, because the code calls it inside every check and the resources are fetched once beforehand.
 - **Scorer wrapper:** it drops `None`-valued kwargs before calling either version, as the head's own `evaluation_lib` does. Without that, the old version's loose path crashes.
+
+## F1: MATH-500 contradicts the hard-maths claim; paper wording deferred (PI, Nov 30)
+
+MATH-500 RLVR - DPO is +2.1 [+0.9, +3.3] points (math-verify at 65,536; n = 500, Wilcoxon p = 0.0005), so by the registered rule "RLVR is no better at hard maths than its DPO parent" is contradicted on MATH-500. AIME24 (-0.5 [-4.1, +2.5]) and AIME25 (-2.7 [-6.7, +1.2]) still hold. The developers' own numbers show the same gap (95.1 - 92.4). Options put to the PI: narrow the claim to competition maths (AIME); keep it and report the MATH-500 exception; or decide with the rest of F1 and F5. **PI decision: deferred, to be revisited later.** No paper text changed.
