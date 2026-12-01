@@ -74,6 +74,7 @@ def test_two_stage_continuation_from_stored_tokens(tmp_path, tiny_tok, monkeypat
     assert len(out) == 2 and {r["seed"] for r in out} == {0, 1}
     r0 = next(r for r in out if r["seed"] == 0)
     assert r0["continued_b"] and not r0["unresolved"] and r0["finish_a"] == "length"
+    assert r0["retok_large"] is True                                     # stored 16000, re-encoded far shorter
     assert r0["retok_delta"] == gids - 16000 and "ANSWER: x" in r0["text"] and r0["text"].startswith("Let me think")
     # the rebuilt prompt is the B7 prompt with the arm's system mode
     from exp import prompts_sprint as PS

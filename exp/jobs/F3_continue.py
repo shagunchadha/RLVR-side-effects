@@ -15,7 +15,10 @@ stored text re-tokenized (B4, B6, B7, the frozen run), and the token-count diffe
 recorded per row (retok_delta). Checked on the stored data (Dec 1): re-tokenizing reproduces every stored text exactly
 (decode(encode(text)) == text; the only special tokens are <|endoftext|> and <|pad|>, which end or never occur in a
 generation), so the continuation starts from exactly the text the model wrote; only the BPE segmentation can differ
-(|retok_delta| <= 13 tokens on 1,080 of 1,081 generations; one degenerate repetition loop in B4 Math differs by 1,066).
+(|retok_delta| <= 13 tokens on 1,080 of 1,081 generations). The exception, B4 Math D_009_o0 seed 4, is a degenerate
+16,000-token repetition loop whose sampled tokens use non-canonical splits (re-encoded 1,066 tokens shorter); B4, B6,
+B7 and the frozen run stored no token ids, so it is continued from the re-encoded text, flagged retok_large, reported
+separately, and every statistic of its job is recomputed with and without it (PI, Dec 1).
 Lengths and the stage-a budget use the source's own token count (n_tokens_orig + new tokens). Engine: the revision fast path (harness.FAST_ENGINE + generate_stream), validated by
 F0b. The frozen full run was sampled with HF generate; its continuation uses the same sampling values (T 0.7, top-p 0.9)
 on the fast path, as a sensitivity analysis only (the frozen results stay the frozen results).
@@ -36,6 +39,7 @@ from .. import store as S
 
 NS = "eacl_revision_1/F3"
 CAP1, CAP_TOTAL = 32768, 65536
+RETOK_LARGE = 13   # |retok_delta| above this: flagged (retok_large), reported separately, verdicts checked without them (PI, Dec 1)
 SEED_A, SEED_B = 1_000_000, 2_000_000
 FROZEN_SAMPLING = {"temperature": 0.7, "top_p": 0.9, "top_k": -1, "source": "frozen full run (scripts/full_run.py)"}
 
@@ -260,13 +264,14 @@ def run(args, llm=None, tok=None, generate_fn=None, donor_tok=None):
         fin = rb["finish_reason"] if rb else ra["finish_reason"]
         rows.append({**{f: r[f] for f in ("id", "component", "set", "cap", "fmt", "turn", "seed") if f in r},
                      "n_prompt_tok": len(r["pids"]), "n_tokens_orig": r["n_tokens_orig"], "retok_delta": r["retok_delta"],
-                     "cap0": r["cap0"], "n_tokens_a": ra["n_tokens"], "finish_a": ra["finish_reason"],
+                     "retok_large": abs(r["retok_delta"]) > RETOK_LARGE, "cap0": r["cap0"], "n_tokens_a": ra["n_tokens"], "finish_a": ra["finish_reason"],
                      "continued_b": rb is not None, "no_room": bool(ra["no_room"] or (rb and rb["no_room"])),
                      "n_tokens": r["n_tokens_orig"] + ra["n_tokens"] + (rb["n_tokens"] if rb else 0), "finish_reason": fin, "unresolved": fin == "length",
                      "text": tok.decode(ids, skip_special_tokens=True)})
     res.now("done")
     meta = {"env_report": args.env_report or {}, "unresolved": sum(r["unresolved"] for r in rows),
-            "retok_nonzero": sum(r["retok_delta"] != 0 for r in rows), "wall_s": round(time.time() - t0, 1)}
+            "retok_nonzero": sum(r["retok_delta"] != 0 for r in rows),
+            "retok_large": [f"{r['id']}|{r['seed']}" for r in rows if r["retok_large"]], "wall_s": round(time.time() - t0, 1)}
     loc = st.write(0, 1, rows, model_repo=repo, model_sha=sha, extra_meta=meta)
     print(f"wrote {loc}: {len(rows)} rows; unresolved {meta['unresolved']}, re-tokenization differs on {meta['retok_nonzero']}")
     return 0
