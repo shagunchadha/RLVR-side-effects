@@ -124,3 +124,42 @@ While registering the F2 M5 reproduction rule, all 31 submitted Table 8 / Figure
 ## Paper revision: the submitted M5 sampled with top-k 50 (found Dec 2)
 
 M5 (Table 8, Figure 3b, App. D.5) generated with HF `generate`, passing temperature 0.6 and top_p 0.95 but no `top_k`. Neither the DPO nor the RLVR checkpoint's `generation_config.json` sets `top_k`, so transformers applied its global default, **top_k = 50**. M5's registration says model-default sampling (0.6 / 0.95), and every vLLM job (B1 and the rest) sampled without top-k. Found when the first vLLM reproduction of M5 (no top-k) failed to reproduce it; even the unintervened baselines differed. To disclose in the paper revision (M5's sampling) and in the F2 summary. Registration: fifth note to amendment 18 (Dec 2).
+
+## Paper revision: sampling audit, which runs got top-k 50 silently and which claims mix samplings (Dec 2)
+
+CPU audit from code, configs and the paper text (PI, Dec 2), prompted by the M5 finding above. No checkpoint's `generation_config.json` sets `top_k` (base, SFT, DPO, RLVR, all five RL-Zero), and none of our HF `generate` calls passed one, so **every HF-sampled run used transformers' global default top_k = 50** (`GenerationConfig._get_default_generation_params`; checked in 5.17.0 and in 5.14.1, the frozen run's pinned version). vLLM runs passed top_k = −1 (none). Nothing has been rerun.
+
+**Sampling actually used, per job**
+
+| job (paper use) | engine | temperature / top-p / top-k | cap |
+|---|---|---|---|
+| Frozen full run = the "pilot" (App. F; D.3 SFT 0.455 / DPO 0.203; M2's traces) | HF `generate`, transformers 5.14.1, batch 8 left-padded | 0.7 / 0.9 / **50 (implicit)** | 4K (E 16K) |
+| Matched-prompt SFT rerun (D.3) | same code (`full_run.py`) | 0.7 / 0.9 / **50 (implicit)** | 4K (E 16K) |
+| Earlier pilot scripts (`*_pilot_v3`, `run_baseline_v3`, `rerun_truncated_v2/v3`, batch tests; not cited) | HF `generate` | 0.7 / 0.9 / 50 (implicit) | 4K |
+| B1 main arm (Fig. 1a, Table 3 readout rows, the "+0.18" RLVR−DPO) | vLLM | 0.6 / 0.95 / none | 16K |
+| B1 bridge arm (meant to match the pilot's sampling) | vLLM | 0.7 / 0.9 / none, so not an exact bridge | 16K |
+| B2, B3, B6, B7, B8, PH | vLLM | 0.6 / 0.95 / none (model defaults) | as registered |
+| B4 (incl. base few-shot), B5 | vLLM | 0.6 / 0.95 / none (fixed) | as registered |
+| M1, M1b | no generation | — | — |
+| M2 (cross-scoring, Table 3) | teacher-forced on the frozen run's RLVR traces | traces: 0.7 / 0.9 / 50 | 4K |
+| M3 (settle point, Fig. 3a) | teacher-forced on B1 traces | traces: 0.6 / 0.95 / none | 16K |
+| M4 (persona directions) | HF `generate` | 0.6 / 0.95 / **50 (implicit)** | as registered |
+| M5 (Table 8, Fig. 3b/c, App. D.5) | HF `generate` | 0.6 / 0.95 / **50 (implicit)** | 3K |
+| M6 (CKA) | HF `generate`, greedy | no sampling | fixed length |
+| Revision F1, F4, F3 continuations | vLLM | as the source job, top-k none | — |
+| Revision F2R run 2 (engine check only) | vLLM | 0.6 / 0.95 / 50 (deliberately, to match M5) | 3K |
+
+**Paper comparisons and claims that mix samplings, and whether the mix could matter**
+
+1. **Section 4, ablation vs the RLVR−DPO gap** ("the interval rules out the ablation removing the whole RLVR−DPO difference (about −0.18)"): M5's ablation Δ P(extreme) (+0.13 [−0.12, +0.37]; top-k 50, 3K cap) against B1's readout gap (+0.181; no top-k, 16K). **Could matter, materially.** In F2 reproduction run 1 (registered sampling, no top-k, one seed) the ablation Δ was −0.035 [−0.234, +0.162], whose interval does *not* rule out −0.18. F2 (no top-k, 5 seeds, 48 items) will settle it.
+2. **App. D.5 steering-extremity claim** ("adding the offset raises extremity in both directions"; Table 8 α = 1 rows): M5 only, but read alongside the no-top-k results. **Could matter, materially:** run 1 gave RLVR −offset −0.003 [−0.219, +0.200] vs submitted +0.350 [+0.125, +0.578]; the claim may depend on top-k 50. The F2 summary reports this comparison explicitly.
+3. **Figure 3 and its caption** ("extremity builds up during reasoning but survives ablation"): panel a from M3 (B1 traces, no top-k) beside panels b/c from M5 (top-k 50). **Could matter** for the "survives ablation" half (item 1). Panel a and the length result in panel b are not in doubt from this (run 1's ablation length effect was −1,088 tokens).
+4. **B5 A-vs-D slope difference (Fig. 1b, B5 rows):** A units are standardised by the B1 DPO main arm (no top-k, 0.6 / 0.95) but D units by the frozen run's single DPO generation per item (0.7 / 0.9 / top-k 50, 4K cap). **Could affect the magnitude** of the DPO-standardised slope difference (each D item is scaled by a reference from a different sampling, cap and seed count); the Spearman trends on raw lengths are not affected. A recheck needs a DPO D reference under B5's sampling; whether one exists is still to be checked.
+5. **App. D.3, "the pilot study shows the same pattern"** (pilot SFT 0.455 / DPO 0.203 beside B8 IPIP 0.429 / 0.219 / 0.314): different sampling (0.7 / 0.9 / top-k 50 vs 0.6 / 0.95 / none), cap and items; qualitative only. **Unlikely to matter** for the stated claim (same direction), but the numbers are not comparable. The matched-prompt rerun is compared with the frozen SFT under identical sampling (fine).
+6. **App. F pilot findings** (length gap +577; the post hoc extreme shift "that the main study then confirmed"): pilot sampling vs B1. **Unlikely to matter** (qualitative; the main study tested it under its own sampling). The B1 bridge arm, meant to link the two, lacks top-k 50, so it is not an exact bridge.
+7. **M2 cross-scoring (Section 3, Table 3):** within-trace comparisons (RLVR vs DPO scorer on the same text), so the mix does not bias the contrast; but the traces were sampled at 0.7 / 0.9 / top-k 50 with a 4K cap, not at the defaults the paper states. **Unlikely to matter** for the contrast; the description must say so.
+8. **Methods statements wrong as written:** App. B "All main experiments use the models' default sampling (temperature 0.6, top-p 0.95)" (M4 and M5 add top-k 50; the pilot, its SFT rerun and M2's traces are 0.7 / 0.9 / top-k 50); App. G "Generation used vLLM" (the pilot, the matched-prompt SFT rerun, M4, M5 and M6 used HF `generate`). Text fixes.
+9. **Revision, F3 continuations of HF-generated originals:** the frozen run's continuations (frozen SFT, frozen RLVR, frozen matched-prompt SFT; done on N6, Dec 1) sampled in vLLM at 0.7 / 0.9 **without** top-k, while the originals used top-k 50 (`F3_continue.FROZEN_SAMPLING` says top_k −1). The stitched generations mix two distributions beyond the disclosed RNG and engine change. **Could matter** for the frozen-run sensitivity analysis only; the fix would be to rerun those continuations with top_k = 50 (about 1 GPU-hour). Not rerun (PI first).
+10. **Revision, F2 vs the submitted M5:** F2 samples without top-k (sixth note), the submitted M5 with top-k 50; every F2-vs-submitted comparison is a mix by design and is reported as such.
+
+Not affected: everything generated in vLLM and compared only with other vLLM results (B1–B8, PH, M3, F1, F4), M1/M1b (no generation), M6 (greedy), and M4's internal comparisons (all M4 generation shared one sampling).
