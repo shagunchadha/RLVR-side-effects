@@ -201,7 +201,10 @@ def main(argv=None):
           "Primary: RLVR - DPO. Paper claim at stake: \"RLVR is no better at hard maths than its DPO parent\" is "
           "contradicted if RLVR - DPO on AIME25, AIME24 or MATH-500 has a 95% CI above 0 (primary metric, math-verify).", "",
           "| benchmark | contrast | metric | difference (points) |", "|---|---|---|---|"]
-    contradict = []
+    contradict, cap_rows = [], []
+    if a.ladder == "instruct":
+        L[-4] = ("Primary: RL - DPO. Amendment 19 reading rule: Instruct RL \"gains capability\" if RL - DPO has a 95% CI "
+                 "above 0 on at least one of MATH-500, AIME24, AIME25 (math-verify at 65,536).")
     for b in BENCHES:
         prim = [f"mv_65k", "flex_32k"] if b in MATHS else ["prompt_loose_65k", "prompt_loose_32k"]
         for x, y in (("rlvr", "dpo"), ("dpo", "sft")):
@@ -212,10 +215,20 @@ def main(argv=None):
                     L.append(f"| {b} | {x.upper()} - {y.upper()} | {met} | {SC.fmt(r100, 1)} |")
                     if x == "rlvr" and met == "mv_65k" and b in MATHS and r["lo"] > 0:
                         contradict.append(b)
+                    if a.ladder == "instruct" and x == "rlvr" and met in ("mv_65k", "prompt_loose_65k"):
+                        from . import instruct_common as IC
+                        cap_rows.append(IC.row(f"CAP-{b}", f"RL - DPO on {b} ({met}, points)", r100,
+                                               +1 if b in MATHS else None, "item"))
     L += ["", "## Status", "",
-          f"- **Flags (> 5 points):** {', '.join(f'{ck.upper()} {b} ({g:+.1f})' for ck, b, g in flags) or 'none so far'}.",
-          f"- **Paper claim contradicted:** {', '.join(contradict) + ' (RLVR - DPO CI above 0)' if contradict else 'not on the units scored so far'}.",
-          ""]
+          f"- **Flags (> 5 points):** {', '.join(f'{ck.upper()} {b} ({g:+.1f})' for ck, b, g in flags) or 'none so far'}."]
+    if a.ladder == "instruct":
+        L += [f"- **Instruct RL gains capability (reading rule, amendment 19 section 3):** "
+              f"{'yes, on ' + ', '.join(contradict) if contradict else 'not established on the units scored so far'}.", ""]
+        from . import instruct_common as IC
+        IC.write_rows("CAP-I", cap_rows)
+    else:
+        L += [f"- **Paper claim contradicted:** {', '.join(contradict) + ' (RLVR - DPO CI above 0)' if contradict else 'not on the units scored so far'}.",
+              ""]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "scores_so_far.md").write_text("\n".join(L), encoding="utf-8")
