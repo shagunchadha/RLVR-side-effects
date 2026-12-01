@@ -14,11 +14,11 @@ a simulated rerun estimate is theta_b + theta_b' - theta_hat, with b, b' two ind
 submitted A and D items (the same draw for all 31 numbers, so their dependence through shared generations is kept);
 misses are counted against the fixed submitted CIs. 10,000 simulated reruns (per-label generator, seed 20261024);
 the threshold is the 95th percentile of the simulated miss count. Binomial(31, 0.17) (= 9) is reported beside it.
-Must-not-reverse (a miss in the opposite direction fails the reproduction): ablation delta A tokens (claim < 0:
-fails if above the CI); Figure 3b RLVR-ablated (fails if above its CI) and DPO (fails if below its CI), i.e. the
-ablated length moving away from DPO's on the long side; ablation delta P(extreme) (claim: not reduced; fails if below
-its CI); steering signs, RLVR -offset (alpha 1) and DPO +offset (alpha 1) delta P(extreme) (claim > 0; fail if below).
-Pass: misses <= the resampled threshold and no must-not-reverse failure. Every miss is listed either way.
+Must-not-reverse (PI, Dec 1; replaces a one-sided-CI reading): the vLLM run fails whatever the miss count if a paper
+claim breaks in it: ablation delta A tokens >= 0; Figure 3b, the RLVR-ablated length's CI lies entirely above DPO's;
+ablation delta P(extreme) < 0 with its CI below 0 (the registered F2 rule); RLVR -offset or DPO +offset (alpha 1)
+delta P(extreme) <= 0. (CIs here are the vLLM run's own.)
+Pass: misses <= the resampled threshold and no claim breaks. Every miss is listed either way.
 """
 import argparse
 import json
@@ -37,9 +37,14 @@ ROWS = [("rlvr_base_s1", "rlvr_base_s0", "RLVR, new seed only"),
 COLS = [("lenA", "think_tok", "A"), ("lenD", "think_tok", "D"), ("rext", "read_ext", "A")]
 FIG = [("rlvr_base_s0", "RLVR"), ("rlvr_base_s1", "RLVR seed 2"), ("rlvr_ablate_backtrack", "RLVR ablated"),
        ("dpo_base_s0", "DPO")]
-# name -> (bad side): "hi" = a miss above the CI fails, "lo" = a miss below fails
-MUST = {"rlvr_ablate_backtrack|lenA": "hi", "fig3b|rlvr_ablate_backtrack": "hi", "fig3b|dpo_base_s0": "lo",
-        "rlvr_ablate_backtrack|rext": "lo", "rlvr_minus_offset_1.0|rext": "lo", "dpo_plus_offset_1.0|rext": "lo"}
+# claims that must not break in the vLLM run: name -> test on the vLLM estimates {name: (est, lo, hi)} -> True = breaks
+MUST = {"ablation Δ A tokens >= 0": lambda E: E["rlvr_ablate_backtrack|lenA"][0] >= 0,
+        "Fig. 3b: RLVR-ablated CI entirely above DPO's":
+            lambda E: E["fig3b|rlvr_ablate_backtrack"][1] > E["fig3b|dpo_base_s0"][2],
+        "ablation Δ P(extreme) < 0 with CI below 0":
+            lambda E: E["rlvr_ablate_backtrack|rext"][0] < 0 and E["rlvr_ablate_backtrack|rext"][2] < 0,
+        "RLVR −offset (α = 1) Δ P(extreme) <= 0": lambda E: E["rlvr_minus_offset_1.0|rext"][0] <= 0,
+        "DPO +offset (α = 1) Δ P(extreme) <= 0": lambda E: E["dpo_plus_offset_1.0|rext"][0] <= 0}
 NSIM = 10000
 
 
@@ -134,25 +139,24 @@ def main(argv=None):
     else:
         Pn = per_item(new)
         est = {n: C.ci_mean(np.array([v[u] for u in sorted(v)]), "F2R|" + label_of(n)) for n, (_k, v) in Pn.items()}
-        L += ["| number | submitted [95% CI] | vLLM [95% CI] | miss | must not reverse |", "|---|---|---|---|---|"]
-        misses, rev = [], []
+        L += ["| number | submitted [95% CI] | vLLM [95% CI] | miss |", "|---|---|---|---|"]
+        misses = []
         for n in Ps:
             e, lo, hi = cis[n]
             ne = est[n]
             side = miss_side(ne[0], lo, hi)
-            bad = side is not None and MUST.get(n) == side
             if side:
                 misses.append(n)
-            if bad:
-                rev.append(n)
             nd = 0 if not n.endswith("rext") else 3
             L.append(f"| {n} | {e:+.{nd}f} [{lo:+.{nd}f}, {hi:+.{nd}f}] | {ne[0]:+.{nd}f} [{ne[1]:+.{nd}f}, {ne[2]:+.{nd}f}] | "
-                     f"{('**' + side + '**') if side else ''} | {('FAIL' if bad else 'ok') if n in MUST else ''} |")
+                     f"{('**' + side + '**') if side else ''} |")
+        rev = [k for k, f in MUST.items() if f(est)]
+        L += ["", "| claim that must not break | breaks? |", "|---|---|"] +              [f"| {k} | {'**YES**' if k in rev else 'no'} |" for k in MUST]
         ok = len(misses) <= thr and not rev
         res.update(vllm={n: list(v) for n, v in est.items()}, misses=misses, reversed=rev, pass_=ok)
         L += ["", f"- Misses: {len(misses)} of {len(Ps)} (threshold {thr}; binomial {res['threshold_binomial']}): "
               + (", ".join(misses) or "none") + ".",
-              f"- Must-not-reverse failures: {', '.join(rev) or 'none'}.",
+              f"- Claims broken: {', '.join(rev) or 'none'}.",
               f"- **Verdict: {'REPRODUCED: vLLM cleared for F2' if ok else 'NOT REPRODUCED: F2 uses HF generate'}.**"]
     out = C.ROOT / "results/eacl_revision_1/F2"
     out.mkdir(parents=True, exist_ok=True)

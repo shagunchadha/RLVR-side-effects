@@ -1076,9 +1076,9 @@ Applies to F2 step 0 (`exp/jobs/F2_m5repro.py`, job F2R): the submitted M5 desig
 - **The 31 numbers:** Table 8 (nine conditions × Δ A think tokens, Δ D think tokens, Δ A readout P(1)+P(5), each vs the model's own seed-0 baseline, paired by item; the submitted CIs are recomputed with `m5_summary`'s bootstrap labels and equal the paper's) and Figure 3b (mean A think tokens of RLVR seed 0, RLVR "seed 2" (= seed 1), RLVR ablated, DPO; percentile bootstrap over the 24 A items).
 - **Miss:** the vLLM run's estimate lies outside the submitted 95% CI.
 - **Threshold (PI: resampled, not binomial):** the vLLM run is a fresh one-seed run, so misses are expected by chance, and the 31 numbers share generations, so misses are not independent. A simulated independent rerun's estimate is θ_b + θ_b′ − θ̂, where b, b′ are two independent joint resamples of the submitted A and D items (one draw for all 31 numbers, keeping their dependence); misses are counted against the fixed submitted CIs. 10,000 simulated reruns. **Threshold = their 95th percentile = 11** (mean 5.3), computed on CPU from the submitted shard before any vLLM M5 generation. Binomial(31, 0.17) = 9 is reported beside it.
-- **Must not reverse** (a miss in the opposite direction fails the reproduction whatever the count):
-  - ablation Δ A tokens (−669 [−1002, −352]): fails if the vLLM estimate is above −352;
-  - Figure 3b, RLVR ablated (506 [407, 662]) vs DPO (523 [470, 578]): fails if the ablated length is above its CI or DPO's is below its CI (the ablated length moving away from DPO's on the long side);
-  - ablation leaves extremity intact, Δ P(extreme) (+0.128 [−0.117, +0.371]): fails if below −0.117;
-  - App. D.5 steering signs, Δ P(extreme): RLVR −offset α = 1 (+0.350 [+0.125, +0.578]) fails if below +0.125; DPO +offset α = 1 (+0.184 [−0.013, +0.390]) fails if below −0.013.
-- **Pass:** misses ≤ 11 and no must-not-reverse failure → vLLM is cleared for F2. Otherwise F2 uses HF generate with hooks, and the PI gets the revised GPU hours and the effect on the Dec 4 handover. Every miss is listed either way.
+- **Must not reverse** (PI, Dec 1, replacing an earlier one-sided-CI wording that would fail a correct engine about a third of the time): the reproduction fails, whatever the miss count, if a paper claim breaks in the vLLM run (its own estimates and CIs):
+  - ablation Δ A tokens (submitted −669): fails if the estimate is ≥ 0;
+  - Figure 3b: fails if the RLVR-ablated length's CI lies entirely above DPO's;
+  - ablation Δ P(extreme) (submitted +0.128): fails if the estimate is < 0 with its CI below 0 (the registered F2 rule);
+  - RLVR −offset and DPO +offset (α = 1) Δ P(extreme) (submitted +0.350, +0.184): each fails if the estimate is ≤ 0.
+- **Pass:** misses ≤ 11 and no claim breaks → vLLM is cleared for F2. Otherwise F2 uses HF generate with hooks, and the PI gets the revised GPU hours and the effect on the Dec 4 handover. Every miss is listed either way.
