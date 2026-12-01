@@ -14,6 +14,10 @@ PY="env -u PYTHONPATH -u PYTHONSAFEPATH /tmp/sprint_venv/bin/python"
 NS=eacl_revision_1/F4; W="$RESULTS_DIR/$NS/_hf_b4"; MARK="$RESULTS_DIR/$NS/.f4_N6"; ck=rl_zero_mix
 mkdir -p "$W" "$MARK"
 step() { echo "=== $(date +%T) F4 B4 $*"; $PY -m exp.run --job B4 --ns "$NS" "$@" || { echo "FAILED: F4 B4 $*"; exit 1; }; }
+if [ ! -f "$MARK/mix_check" ]; then                            # relabel check (amendment 18 note, Dec 1, PI)
+  echo "=== $(date +%T) F4 Mix relabel check"
+  HF_HUB_CACHE="$W/$ck" $PY -m exp.revision.mix_relabel_check && touch "$MARK/mix_check" || { echo "FAILED: F4 Mix relabel check"; exit 1; }
+fi
 if [ ! -f "$MARK/smoke" ]; then                                # throwaway dir, always local
   rm -rf /tmp/f4_smoke
   STORE=local RESULTS_DIR=/tmp/f4_smoke HF_HUB_CACHE="$W/$ck" step --ckpt "$ck" --phase gen --limit 2 --seeds 1 \

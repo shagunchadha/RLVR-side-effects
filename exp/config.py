@@ -29,6 +29,16 @@ CHECKPOINTS = {
     "rl_zero_general": ("allenai/Olmo-3-7B-RL-Zero-General", "24e5814cb36944d3eb36a49679d02c2b3bb46195"),
     "rl_zero_mix": ("allenai/Olmo-3-7B-RL-Zero-Mix", "73b2b1a50d94aec859e22c9b4a524416b5a3a739"),
 }
+# Config relabels (amendment 18 note, Dec 1, PI): the pinned RL-Zero Mix commit still carries the pre-release config
+# label "olmo2-retrofit", which transformers/vLLM do not recognise. RL-Zero General was uploaded with the identical config
+# and fixed by its developers on Nov 18, 2025 ("Update config.json", weights byte-identical); exactly that six-key fix is
+# applied here, to a local copy of config.json only. The weights and every other file are the pinned ones.
+RELABEL = {("allenai/Olmo-3-7B-RL-Zero-Mix", "73b2b1a50d94aec859e22c9b4a524416b5a3a739"): {
+    "set": {"architectures": ["Olmo3ForCausalLM"], "model_type": "olmo3", "dtype": "bfloat16", "use_cache": True,
+            "transformers_version": "4.57.0"},
+    "drop": ["torch_dtype"],
+    "source": "allenai/Olmo-3-7B-RL-Zero-General 0a02a234 -> 58170b14 (Update config.json)"}}
+
 THINK_LADDER = ("sft", "dpo", "rlvr")
 
 # tokens whose per-position probability M2 reads (each is resolved to its first token, with and without a leading space)

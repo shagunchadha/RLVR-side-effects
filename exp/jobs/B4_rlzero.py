@@ -101,7 +101,8 @@ def job_config(ck, a):
     return {"job": "B4", "ckpt": list(C.ckpt(ck)), "seeds": a.seeds, "sampling": SAMPLING,
             "max_tokens": 2048 if ck == "base" else a.max_tokens, "stop": STOP_BASE if ck == "base" else None,
             "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)", "fewshot": FEWSHOT if ck == "base" else None,
-            "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1}
+            "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1,
+            **({"config_relabel": C.RELABEL[C.ckpt(ck)]} if C.ckpt(ck) in C.RELABEL else {})}
 
 
 CUT = set()   # amendment 14 cut rl_zero_mix; amendment 18 (F4) lifts the cut (run it with --ns eacl_revision_1/F4)

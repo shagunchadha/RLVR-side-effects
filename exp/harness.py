@@ -21,9 +21,37 @@ LIKERT_OPTIONS = ("1", "2", "3", "4", "5")
 
 
 # ====================================================================== tokenizer / prompts
+def relabelled_path(repo, sha):
+    """For a checkpoint in config.RELABEL: a local directory with the pinned snapshot's files (symlinks) and a
+    relabelled config.json; None for every other checkpoint (loaded by repo + sha as before)."""
+    import json
+    import os
+    from pathlib import Path
+    fix = C.RELABEL.get((repo, sha))
+    if fix is None:
+        return None
+    from huggingface_hub import snapshot_download
+    snap = Path(snapshot_download(repo, revision=sha))
+    out = snap.parent / f"{snap.name}_relabel"
+    out.mkdir(exist_ok=True)
+    for f in snap.iterdir():
+        if f.name != "config.json" and not (out / f.name).exists():
+            try:
+                os.symlink(f.resolve(), out / f.name)
+            except OSError:                                    # no symlink privilege (Windows): hard link, no copy
+                os.link(f.resolve(), out / f.name)
+    cfg = json.loads((snap / "config.json").read_text())
+    for k in fix["drop"]:
+        cfg.pop(k, None)
+    cfg.update(fix["set"])
+    (out / "config.json").write_text(json.dumps(cfg, indent=2))
+    return str(out)
+
+
 def load_tokenizer(repo, sha):
     from transformers import AutoTokenizer
-    return AutoTokenizer.from_pretrained(repo, revision=sha)
+    p = relabelled_path(repo, sha)
+    return AutoTokenizer.from_pretrained(p) if p else AutoTokenizer.from_pretrained(repo, revision=sha)
 
 
 def _as_id_list(x):
@@ -128,7 +156,9 @@ def load_vllm(repo, sha, max_model_len=20000, gpu_memory_utilization=0.85, seed=
     from vllm.engine.arg_utils import EngineArgs
     # Oct 29 RAM budget (28 GiB of CPU RAM): no swap space where the engine still has the option, no CPU offload
     extra = {"swap_space": 0} if "swap_space" in getattr(EngineArgs, "__dataclass_fields__", {}) else {}
-    kw = dict(model=repo, revision=sha, tokenizer=repo, tokenizer_revision=sha, dtype="bfloat16",
+    p = relabelled_path(repo, sha)
+    src = dict(model=p, tokenizer=p) if p else dict(model=repo, revision=sha, tokenizer=repo, tokenizer_revision=sha)
+    kw = dict(**src, dtype="bfloat16",
               max_model_len=max_model_len, gpu_memory_utilization=gpu_memory_utilization, seed=seed,
               enable_prefix_caching=True, cpu_offload_gb=0, **extra)
     kw.update(engine or {})
@@ -246,7 +276,9 @@ def generate_stream(llm, prompt_token_ids, seeds, sampling, max_tokens=16000, on
 def load_hf(repo, sha, device="cuda", dtype="bfloat16"):
     import torch
     from transformers import AutoModelForCausalLM
-    m = AutoModelForCausalLM.from_pretrained(repo, revision=sha, dtype=getattr(torch, dtype), device_map=device)
+    p = relabelled_path(repo, sha)
+    src = dict(pretrained_model_name_or_path=p) if p else dict(pretrained_model_name_or_path=repo, revision=sha)
+    m = AutoModelForCausalLM.from_pretrained(**src, dtype=getattr(torch, dtype), device_map=device)
     m.eval()
     return m
 

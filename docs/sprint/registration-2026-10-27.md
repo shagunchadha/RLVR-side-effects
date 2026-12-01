@@ -1031,3 +1031,14 @@ The PI decided this on Nov 28, **before any F1 scoring** (generation had started
 - **Alongside:** the pinned head `48891866`.
 - **Unchanged:** prompts, items, metric (prompt-level loose, with the other three reported) and the 5-point rule.
 - **AIME check order:** if AIME differs from the developers by more than 5 points, OLMES's 16,384-token AIME cap is checked first (`docs/eacl_revision_1/known_issues.md`).
+
+### Note to amendment 18 (Dec 1, 2026): RL-Zero Mix config relabel, approved by the PI before any Mix generation
+
+- **Problem:** the F4 Mix smoke (N6, Dec 1) failed before generating anything. The pinned commit `73b2b1a5` of `allenai/Olmo-3-7B-RL-Zero-Mix` declares `model_type: olmo2-retrofit` (`Olmo2RetrofitForCausalLM`), which the pinned transformers 5.17.0 and vLLM 0.31.0 do not recognise.
+- **Evidence that it is the same architecture as Olmo 3** (checked before running, at the PI's request):
+  - every attention and shape setting equals RL-Zero Math's: `layer_types`, `sliding_window` 4096, `rope_scaling` (YaRN, factor 8, original 8,192), `rope_theta`, `max_position_embeddings` 65,536, layers, heads, KV heads, sizes, norm epsilon, vocabulary, biases, tied embeddings;
+  - the weight names (`model.safetensors.index.json`) are identical to RL-Zero Math's;
+  - RL-Zero General was uploaded on Nov 17, 2025 with a config identical to Mix's pinned one, key for key, and its developers fixed it on Nov 18 ("Update config.json", `0a02a234` → `58170b14`): six keys changed (architectures, `model_type` → `olmo3`, `torch_dtype` → `dtype`, `use_cache` → true, `transformers_version`), and the weight files are byte-identical before and after. The submitted B4 General results use the fixed config. The same fix was never committed to Mix;
+  - the Mix model card describes it as an Olmo 3 model loaded with standard transformers ≥ 4.57.
+- **Change (PI, Dec 1: "relabel + extra check"):** Mix is loaded from a local copy of the pinned snapshot in which only `config.json` carries exactly General's six-key fix (`exp/config.py: RELABEL`, `exp/harness.py: relabelled_path`); the weights and all other files are the pinned ones. The relabel is recorded in the B4 Mix job config. No other checkpoint is affected.
+- **Extra check, before the smoke** (`exp/revision/mix_relabel_check.py`, run by `exp/launch/F4_N6.sh`): HF loading reports no missing, unexpected or mismatched weights; the relabelled attention config equals RL-Zero Math's; logits on 5 B4 prompts are finite with sane next-token entropy, and 40 greedy tokens are logged. Any failure stops the lane. It runs on N6's GPU rather than the CPU (same checks, faster).
