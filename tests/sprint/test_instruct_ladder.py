@@ -349,3 +349,43 @@ def test_b5_dpo_d_reference_only_on_instruct(tmp_path, tiny_tok, monkeypatch):
         for _ in seeds]
     assert B5.run(a, tok=tiny_tok, generate_fn=gen) == 0
     assert list((tmp_path / "store" / "runs" / "eacl_revision_1_instruct" / "B5D" / "dpo").glob("*/shard_000.parquet"))
+
+
+def _queue_run(tmp_path, queue, jobs, launchers, fail=()):
+    """Run exp/launch/instruct/queue.sh on a throwaway copy of the launch layout with fake jobs."""
+    import os
+    import shutil
+    import subprocess
+    bash = shutil.which("bash")
+    if not bash:
+        pytest.skip("no bash")
+    root = tmp_path / "repo"
+    (root / "exp" / "launch" / "instruct").mkdir(parents=True, exist_ok=True)
+    (root / "exp" / "launch" / "queues").mkdir(parents=True, exist_ok=True)
+    shutil.copy(LAUNCH / "instruct" / "queue.sh", root / "exp" / "launch" / "instruct" / "queue.sh")
+    (root / "exp" / "launch" / "queues" / f"instruct_{queue}.txt").write_text(
+        "# test queue\n" + "".join(j + "\n" for j in jobs), newline="\n")
+    for j in launchers:
+        (root / "exp" / "launch" / "instruct" / f"{j}.sh").write_text(
+            f'echo ran {j} >> "{(tmp_path / "ran.txt").as_posix()}"\n' + ("exit 1\n" if j in fail else "exit 0\n"), newline="\n")
+    env = {**os.environ, "INSTRUCT_PULL": "true", "RESULTS_DIR": (tmp_path / "out").as_posix()}
+    r = subprocess.run([bash, (root / "exp/launch/instruct/queue.sh").as_posix(), queue, "N6"], env=env,
+                       capture_output=True, text=True, timeout=120)
+    ran = (tmp_path / "ran.txt").read_text().split("\n") if (tmp_path / "ran.txt").exists() else []
+    return r.returncode, r.stdout, [x for x in ran if x]
+
+
+def test_queue_ends_instead_of_idling(tmp_path):
+    """PI, Dec 1: a lane with no running job is reclaimed within minutes, so the queue never waits. It ends cleanly at
+    a job without a launcher (F2-I before the Think F2 verdict) or when empty, with a warning one job ahead."""
+    rc, out, ran = _queue_run(tmp_path / "a", "first", ["A", "B", "F2", "C"], ["A", "B", "C"])
+    assert rc == 0 and ran == ["ran A", "ran B"] and out.rstrip().endswith("EXIT=0")
+    lines = out.splitlines()
+    warn = next(i for i, l in enumerate(lines) if "QUEUE ENDS AFTER B (then: F2, no launcher yet)" in l)
+    start_b = next(i for i, l in enumerate(lines) if "B attempt 1" in l)
+    assert warn < start_b and "QUEUE END: next job F2 has no launcher yet" in out
+    rc, out, ran = _queue_run(tmp_path / "b", "second", [], [])
+    assert rc == 0 and ran == [] and "QUEUE END: no jobs left" in out                 # queue second: same rule
+    rc, out, ran = _queue_run(tmp_path / "c", "second", ["A", "B"], ["A", "B"], fail=("A",))
+    assert rc == 0 and ran == ["ran A", "ran A", "ran B"] and "A failed twice; SKIPPED" in out
+    assert "QUEUE ENDS AFTER B (then: nothing queued)" in out

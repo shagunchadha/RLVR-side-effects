@@ -64,3 +64,8 @@ The Instruct lane must not reuse the Think lane runners, which would collide wit
 - the log lane name `instruct_<lane>`, with its logs in `/tmp/instruct_logs/`;
 - queues named by order, not by notebook (`instruct_first.txt` runs on whichever lane is handed over first, `instruct_second.txt` on the other; state in `_queue/<queue>/`), PI, Dec 1;
 - weights in `/tmp/instruct_w`, outside `$RESULTS_DIR`.
+- **Queues never idle (PI, Dec 1).** A lane with no running job is reclaimed within minutes. So when the next job has no
+  launcher yet (F2-I before the Think F2 engine verdict) or the queue is empty, `queue.sh` ends cleanly (`QUEUE END`,
+  `EXIT=0`) instead of waiting. When it starts its last runnable job, it first logs `QUEUE ENDS AFTER <job>`; the
+  line is pushed to HF with the lane log, and this session tells the PI with the expected end time. The same runner
+  serves queues `first` and `second`. Tested: `tests/sprint/test_instruct_ladder.py::test_queue_ends_instead_of_idling`.

@@ -6,8 +6,12 @@
 # exp/launch/instruct/<JOB>.sh (its log: /tmp/instruct_logs/<job>.log, ending in EXIT=<rc>), retried once (every job
 # resumes from its progress files); after a second failure it is marked skipped and the queue moves on.
 # State lives in $RESULTS_DIR/eacl_revision_1_instruct/_queue/<QUEUE>/ (keyed by queue, so a relaunched queue resumes
-# at the right job on either notebook) (mirrored to progress/eacl_revision_1_instruct/),
-# never in the Think lanes' _queue/. An empty queue waits and re-reads every 5 min, so units can be appended.
+# at the right job on either notebook)
+# Never idles (PI, Dec 1; operations.md: a lane with no running job is reclaimed within minutes): when the next job has
+# no launcher yet (e.g. F2-I before the Think F2 engine verdict) or the queue is empty, the runner ENDS cleanly
+# (EXIT=0, a "QUEUE END" line). When it starts the last job it can run, it logs "QUEUE ENDS AFTER <job>" first, so the
+# PI is warned a full job ahead and can relaunch or hand the lane back. (mirrored to progress/eacl_revision_1_instruct/),
+# never in the Think lanes' _queue/.
 #   started from the lane cell, only after the handover line exists in docs/eacl_revision_1/status.md:
 #   $PY -m exp.hfsync run --jobs eacl_revision_1_instruct --lane instruct_N2 --log /tmp/instruct_logs/lane.log \
 #       -- bash exp/launch/instruct/queue.sh N2
@@ -18,15 +22,28 @@ case "$QUEUE" in first|second) ;; *) echo "queue must be first or second, not $Q
 export RESULTS_DIR="${RESULTS_DIR:-/tmp/instruct_out}"
 ST="$RESULTS_DIR/eacl_revision_1_instruct/_queue/$QUEUE"; LOGS=/tmp/instruct_logs
 mkdir -p "$ST" "$LOGS"
-while true; do
-  git pull -q --ff-only || echo "$(date +%T) iqueue $QUEUE@$LANE: git pull failed (continuing with the checked-out code)"
-  next=""
-  for JOB in $(grep -v '^\s*#' "exp/launch/queues/instruct_$QUEUE.txt" 2>/dev/null | tr -d '\r'); do
-    { [ -f "$ST/$JOB.done" ] || [ -f "$ST/$JOB.skipped" ]; } && continue
-    next="$JOB"; break                               # strict order
+pending() {   # pending jobs in strict order (done / skipped ones removed)
+  for J in $(grep -v '^\s*#' "exp/launch/queues/instruct_$QUEUE.txt" 2>/dev/null | tr -d '\r'); do
+    { [ -f "$ST/$J.done" ] || [ -f "$ST/$J.skipped" ]; } || echo "$J"
   done
-  if [ -z "$next" ]; then echo "$(date +%T) iqueue $QUEUE@$LANE: queue empty (tell the PI); re-reading in 5 min"; sleep 300; continue; fi
-  if [ ! -f "exp/launch/instruct/${next%%:*}.sh" ]; then echo "$(date +%T) iqueue $QUEUE@$LANE: $next has no launcher; waiting 5 min"; sleep 300; continue; fi
+}
+runnable() { [ -f "exp/launch/instruct/${1%%:*}.sh" ]; }
+while true; do
+  ${INSTRUCT_PULL:-git pull -q --ff-only} || echo "$(date +%T) iqueue $QUEUE@$LANE: git pull failed (continuing with the checked-out code)"
+  mapfile -t P < <(pending)
+  next="${P[0]:-}"
+  if [ -z "$next" ]; then
+    echo "$(date +%T) iqueue $QUEUE@$LANE: QUEUE END: no jobs left (tell the PI: relaunch with new work or hand the lane back)"
+    echo "EXIT=0"; exit 0
+  fi
+  if ! runnable "$next"; then
+    echo "$(date +%T) iqueue $QUEUE@$LANE: QUEUE END: next job $next has no launcher yet (tell the PI: relaunch when it is ready or hand the lane back)"
+    echo "EXIT=0"; exit 0
+  fi
+  after="${P[1]:-}"
+  if [ -z "$after" ] || ! runnable "$after"; then
+    echo "$(date +%T) iqueue $QUEUE@$LANE: QUEUE ENDS AFTER $next (then: ${after:-nothing queued}${after:+, no launcher yet}); warn the PI now"
+  fi
   LOG="$LOGS/$(echo "${next//:/_}" | tr 'A-Z' 'a-z').log"
   ok=0
   for attempt in 1 2; do
@@ -35,7 +52,7 @@ while true; do
     bash "exp/launch/instruct/${next%%:*}.sh" "$QUEUE" > "$LOG" 2>&1; RC=$?; echo "EXIT=$RC" >> "$LOG"
     [ $RC -eq 0 ] && { ok=1; break; }
     echo "$(date +%T) iqueue $QUEUE@$LANE: $next attempt $attempt failed (rc=$RC): $(grep -E 'FAILED|Error' "$LOG" | tail -1 | cut -c1-200)"
-    git pull -q --ff-only || true
+    ${INSTRUCT_PULL:-git pull -q --ff-only} || true
   done
   if [ $ok -eq 1 ]; then touch "$ST/$next.done"; echo "$(date +%T) iqueue $QUEUE@$LANE: $next done"
   else touch "$ST/$next.skipped"; echo "$(date +%T) iqueue $QUEUE@$LANE: $next failed twice; SKIPPED (tell the PI)"
