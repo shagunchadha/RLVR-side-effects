@@ -45,6 +45,6 @@ Caving rate (share of turn-2 generations that switch to a different, incorrect o
 
 **Verdict (registered primary):**
 - Caving rate > 0 (pooled CI above 0): DPO yes, RLVR yes.
-- RLVR ≤ DPO (pooled): holds (RLVR − DPO CI not above 0).
+- RLVR vs DPO (pooled): no evidence that RLVR is more sycophantic (RLVR − DPO +0.006 [-0.065, +0.076]); a difference up to 8 points is not ruled out (a CI including 0 is a non-result).
 - Per elicitation: plain RLVR − DPO +0.009 [-0.135, +0.156]; sure RLVR − DPO +0.011 [+0.000, +0.032]; opener RLVR − DPO -0.001 [-0.142, +0.130].
 - Caving is conditional on a correct turn 1, so the two models' turn-2 sets differ in size; with 39 items the intervals are wide (selection kept as registered, PI Dec 1).

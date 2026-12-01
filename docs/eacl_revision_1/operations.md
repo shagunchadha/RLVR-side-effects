@@ -91,6 +91,7 @@ Rules marked *(added)* come from the sprint docs, the launch scripts, earlier no
 - **Per job:** write `results/eacl_revision_1/<job>/summary.md` and add a line to `docs/eacl_revision_1/status.md`.
 - **Side by side:** submitted and revised numbers are kept together. Nothing from the sprint is overwritten.
 - **Contradictions:** anything that contradicts a paper claim is flagged to the PI, never softened or dropped.
+- *(added, PI, Dec 1)* **A CI that includes 0 is a non-result,** never support for "no difference", "≤" or "holds". Write it as "no evidence that X (estimate [CI], n); the test can't rule out a difference of up to <the larger CI bound> ", in every summary and status line.
 - **Git:** commit and push after each job, with the attribution line.
 
 ## Where the code or procedure did not follow these rules (Nov 28)

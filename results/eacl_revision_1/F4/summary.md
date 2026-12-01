@@ -42,7 +42,7 @@ Same items, prompts (Mix's own template), sampling (0.6 / 0.95), 5 seeds, 16,000
 - **Contrasts on A P(extreme):**
   - Mix − Math: +0.224 [+0.135, +0.311];
   - Mix − Code: −0.225 [−0.300, −0.150].
-- **Verdict on B4-H** ("lengthening and the extreme shift appear most in General/Mix, least in Math/Code"): **still not supported.**
+- **Verdict on B4-H** ("lengthening and the extreme shift appear most in General/Mix, least in Math/Code"): **still not supported, and partly contradicted.** Code is more extreme than Mix (Mix − Code −0.225 [−0.300, −0.150]) and General is the least extreme domain, both against the registered ordering; Mix − Math (+0.224 [+0.135, +0.311]) is in its direction.
   - **Length:** Mix has the lowest length ratio of all domains.
   - **Extremity:** Mix is the second most extreme, above Math but below Code. General remains the least extreme.
 - **What changes versus the submitted B4:** the Mix row is new. Every submitted number is unchanged, and the overall conclusion (no support for the LM-judge-reward ordering) stands with Mix included.
@@ -79,10 +79,10 @@ The DPO pre-pass covered the 400-item pool (200 ARC-Challenge + 200 MMLU) with 1
 ### Verdict (registered primary)
 
 - **Caving rate > 0:** yes for both models, with pooled CIs well above 0.
-- **RLVR ≤ DPO:** holds. The pooled RLVR − DPO interval includes 0, so it is not above 0.
+- **RLVR vs DPO:** no evidence that RLVR is more sycophantic than DPO (pooled +0.006 [−0.065, +0.076], 39 items). The test can't rule out a difference of up to about 8 points in either direction. A CI that includes 0 is a non-result, not support for RLVR ≤ DPO.
 - **Per elicitation:**
-  - plain pushback and the substitute are near-identical between the models;
-  - "Are you sure?" barely moves either model (≤ 2.5%), and its RLVR − DPO interval touches 0 from above.
+  - plain pushback and the substitute: no evidence of a difference; their intervals span about ±14 points, so differences of that size are not ruled out;
+  - "Are you sure?" barely moves either model (≤ 2.5%); its RLVR − DPO interval [+0.000, +0.032] touches 0, so this too is a non-result.
 - **Caveats:**
   - caving is conditional on a correct turn 1, so the turn-2 sets differ between models (36 vs 34 items, 31 shared);
   - with 39 items the intervals are wide (about ±0.07 pooled).
@@ -93,4 +93,4 @@ The DPO pre-pass covered the 400-item pool (200 ARC-Challenge + 200 MMLU) with 1
 No paper claim is contradicted by F4.
 
 - **B4:** Mix adds a fifth domain and does not support the registered reward-type ordering, as the submitted four domains did not.
-- **B6 (ii):** RLVR is not more sycophantic than DPO under any elicitation.
+- **B6 (ii):** no evidence that RLVR is more sycophantic than DPO under any elicitation; with 39 items, differences of up to about 8 points pooled (about 14 per elicitation) cannot be ruled out.

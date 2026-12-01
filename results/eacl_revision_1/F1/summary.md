@@ -73,8 +73,8 @@ The claim is "RLVR is no better at hard maths than its DPO parent." By the regis
 | benchmark | RLVR − DPO 95% CI | verdict |
 |---|---|---|
 | MATH-500 | [+0.9, +3.3] | **above 0: contradicted** |
-| AIME 2024 | includes 0 | holds |
-| AIME 2025 | includes 0 (point estimate favours DPO) | holds |
+| AIME 2024 | [−4.1, +2.5], includes 0 | not contradicted: no evidence that RLVR is better; an RLVR advantage of up to 2.5 points is not ruled out |
+| AIME 2025 | [−6.7, +1.2], includes 0 (point estimate favours DPO) | not contradicted: no evidence that RLVR is better; an RLVR advantage of up to 1.2 points is not ruled out |
 
 - **The developers see the same gap.** Their published numbers have RLVR 2.7 points above DPO on MATH-500 (95.1 vs 92.4).
 - **The effect is small and near the ceiling.** All three checkpoints score 94–96 with math-verify.

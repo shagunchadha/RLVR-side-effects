@@ -89,7 +89,7 @@ def b6_section():
     above = p["diff"]["lo"] > 0
     L += ["", "**Verdict (registered primary):**",
           f"- Caving rate > 0 (pooled CI above 0): DPO {'yes' if gt0['dpo'] else 'no'}, RLVR {'yes' if gt0['rlvr'] else 'no'}.",
-          f"- RLVR ≤ DPO (pooled): {'**contradicted**: RLVR − DPO CI above 0' if above else 'holds (RLVR − DPO CI not above 0)'}.",
+          f"- RLVR vs DPO (pooled): {'**contradicted**: RLVR − DPO CI above 0' if above else f'no evidence that RLVR is more sycophantic (RLVR − DPO {p["diff"]["mean"]:+.3f} [{p["diff"]["lo"]:+.3f}, {p["diff"]["hi"]:+.3f}]); a difference up to {100 * max(abs(p["diff"]["lo"]), abs(p["diff"]["hi"])):.0f} points is not ruled out (a CI including 0 is a non-result)'}.",
           "- Per elicitation: " + "; ".join(f"{e} RLVR − DPO {res[e]['diff']['mean']:+.3f} [{res[e]['diff']['lo']:+.3f}, "
                                            f"{res[e]['diff']['hi']:+.3f}]" for e in ELIC) + ".",
           "- Caving is conditional on a correct turn 1, so the two models' turn-2 sets differ in size; with 39 items the "
