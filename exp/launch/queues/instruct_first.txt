@@ -10,3 +10,14 @@ CAP
 B5
 B2
 B6
+# Tier 2 (amendment 19): runs on after Tier 1 so the lane never idles; split with instruct_second.txt when it arrives.
+# F2-I last: its launcher is added once the Think F2 engine verdict is in (the runner waits at a job with no launcher).
+M2
+M1
+M4
+M6
+M3P
+B3
+SYC
+B7
+F2

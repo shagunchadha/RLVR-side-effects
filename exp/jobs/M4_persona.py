@@ -10,6 +10,8 @@ $RESULTS_DIR/M4/<ckpt>/directions.npy (float32, traits x layers x d) with direct
 Projections (every checkpoint, onto DPO's unit directions and onto its own): for the 48 A wordings, the residual at
 the last prompt token (own template, no system prompt) and the mean residual over the first 64 think tokens of each
 valid B1 main-arm trace of this checkpoint (seeds 0-9). Only summaries and the direction vectors are kept.
+Instruct ladder (amendment 19, M4-I): the traces are B1-I's, and the window is the first 64 tokens of the response
+(no think block); everything else as registered. Outputs under eacl_revision_1_instruct/M4.
 Columns: ckpt, id, trait_item, seed (None = prompt end), position, trait, layer, proj_dpo, proj_own
 """
 import json
@@ -91,11 +93,11 @@ def run(args, model=None, tok=None):
         print(f"M4 {ck} exists; skipping")
         return 0
     rroot = Path(os.environ.get("RESULTS_DIR", "sprint_out"))
-    root = rroot / "M4"
+    root = rroot / S.ns_job("M4")
     dpo_dir_f = root / "dpo" / "directions.npy"
     if ck != "dpo" and not dpo_dir_f.exists() and os.environ.get("STORE", "local") == "hf":
         from .. import hfsync
-        hfsync.pull(rroot, S.resolve_hf_repo(), jobs=["M4"])
+        hfsync.pull(rroot, S.resolve_hf_repo(), jobs=[S.ns_job("M4")])
     if ck != "dpo" and not dpo_dir_f.exists():
         raise SystemExit("M4 needs DPO's directions first (run --ckpt dpo)")
     tok = tok or H.load_tokenizer(repo, sha)
@@ -136,7 +138,7 @@ def run(args, model=None, tok=None):
     units = [(it["id"], None) for it in A]
     trs = [r for r in b1_traces(ck) if r["seed"] < a.seeds and r["id"] in by]
     units += [(r["id"], r["seed"]) for r in trs]
-    think = {(r["id"], r["seed"]): r["think_text"] for r in trs}
+    think = {(r["id"], r["seed"]): (r["text"] if C.is_instruct() else r["think_text"]) for r in trs}   # Instruct: response
     for iid, seed in units:
         k = f"{iid}|{seed}"
         if k in prog.done:
@@ -159,7 +161,8 @@ def run(args, model=None, tok=None):
         for ti, t in enumerate(traits):
             for lj, li in enumerate(a.layers):
                 rows.append({"ckpt": ck, "id": iid, "trait_item": by[iid]["trait"], "seed": seed,
-                             "position": "prompt_end" if seed is None else "think64", "trait": t, "layer": li,
+                             "position": "prompt_end" if seed is None else ("response64" if C.is_instruct() else "think64"),
+                             "trait": t, "layer": li,
                              "proj_dpo": x["pd"][ti][lj], "proj_own": x["po"][ti][lj]})
     res.now("done")
     cos = {t: [float(np.dot(Ud[ti, lj], Uo[ti, lj])) for lj in range(len(a.layers))] for ti, t in enumerate(traits)}

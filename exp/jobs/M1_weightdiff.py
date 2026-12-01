@@ -160,7 +160,7 @@ class Checkpoint:
         return self.local_dir is None
 
     def _dir(self):
-        d = (self.work_dir or Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "M1" / "_dl") / self.key
+        d = (self.work_dir or Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("M1") / "_dl") / self.key
         d.mkdir(parents=True, exist_ok=True)
         return d
 
@@ -490,8 +490,8 @@ def run(args, ckpts=None, out_dir=None):
     cfg = job_config()
     store = S.Store("M1", "sft-dpo-rlvr", cfg)
     i, n = S.parse_shard(args.shard)
-    out_dir = out_dir or (C.RESULTS_SPRINT / "M1")
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "M1"
+    out_dir = out_dir or C.results_out("M1")
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("M1")
     root.mkdir(parents=True, exist_ok=True)
     work_dir = Path(getattr(ja, "work_dir", None) or root / "_dl")
     progress = Path(getattr(ja, "progress", None) or root / f"M1_progress_shard{i}of{n}.csv")

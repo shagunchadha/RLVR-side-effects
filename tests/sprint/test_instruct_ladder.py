@@ -256,7 +256,9 @@ def test_instruct_queues_and_launchers():
     import shutil
     import subprocess
     from exp.run import INSTRUCT_READY
-    assert _queue("instruct_first.txt") == ["CHECK", "B1", "B8", "CAP", "B5", "B2", "B6"]    # PI, Dec 1
+    first = _queue("instruct_first.txt")
+    assert first[:7] == ["CHECK", "B1", "B8", "CAP", "B5", "B2", "B6"]                         # Tier 1 (PI, Dec 1)
+    assert first[7:] == ["M2", "M1", "M4", "M6", "M3P", "B3", "SYC", "B7", "F2"]               # Tier 2, F2-I last
     assert _queue("instruct_second.txt") == [] and _queue("instruct_CAP_second.txt") == []
     cap = _queue("instruct_CAP_first.txt")
     assert cap[:4] == ["dpo:aime2024", "rlvr:aime2024", "dpo:aime2025", "rlvr:aime2025"]       # DPO and RL AIME first
@@ -264,7 +266,7 @@ def test_instruct_queues_and_launchers():
     assert sorted(cap) == sorted(f"{c}:{b}" for c in ("sft", "dpo", "rlvr") for b in BENCH)   # all 15 units, once
     for job in _queue("instruct_first.txt"):
         f = LAUNCH / "instruct" / f"{job}.sh"
-        assert f.exists(), job
+        assert f.exists() or job == "F2", job          # F2-I waits for the Think F2 engine verdict (no launcher yet)
     bash = shutil.which("bash")
     for f in sorted((LAUNCH / "instruct").glob("*.sh")):
         txt = f.read_text()

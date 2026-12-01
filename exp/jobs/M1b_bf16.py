@@ -34,6 +34,7 @@ import numpy as np
 
 from .. import config as C
 from .. import resources as R
+from .. import store as S
 from . import M1_weightdiff as M1
 
 ULP_BINS = [(0, 0), (1, 1), (2, 2), (3, 3), (4, 7), (8, 15), (16, 255), (256, None)]
@@ -108,12 +109,12 @@ def run(args, ckpts=None, out_dir=None):
     import torch
     a = args.job_args
     device = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
-    cfg = job_config(a)
+    cfg = S.ladder_cfg(job_config(a))             # Think: unchanged; Instruct: + ladder (amendment 19)
     h = C.config_hash(cfg)
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "M1b"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("M1b")
     work = Path(a.work_dir or root / "_dl")
     prog = R.Progress(root / "progress.csv", h)
-    out_dir = Path(out_dir or C.RESULTS_SPRINT / "M1b")
+    out_dir = Path(out_dir or C.results_out("M1b"))
     if not a.summary_only:
         ckpts = ckpts or {k: M1.Checkpoint(*C.ckpt(k), work_dir=work, key=k) for k in M1.LADDER}
         names = sorted(set.intersection(*(c.names() for c in ckpts.values())))[: a.max_tensors]

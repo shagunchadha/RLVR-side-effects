@@ -22,6 +22,9 @@ Resource safety: pre-flight, RES lines, per-trace progress file $RESULTS_DIR/M3/
 Columns: ckpt, id, seed, trait, key, answer, n_think_tok, sent_tok, p_sent (list of [p1..p5]), mass_sent,
 argmax_sent, settle_sent, settled, share_after, e_last (E[rating] of the full-think readout; compared with B1's
 readout in the analysis as a fidelity check). M3_B1_ROOT overrides where the B1 progress files are read (smoke runs).
+--probes-only (amendment 19, M3b-I): (b) at the last prompt token only, without the per-sentence pass (one forward
+over the prompt per wording); store label '<ckpt>_probes'. On the Instruct ladder this is the only M3 part outside
+Tier 3: the settle pass (M3a-I) waits for the Tier 3 gate.
 """
 import json
 import os
@@ -45,21 +48,25 @@ def add_args(p):
     p.add_argument("--d-traces", action="store_true",
                    help="amendment 5 D analogue: frozen full-run D traces (o0, first 50 base items), letters A-E, no probes")
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--probes-only", action="store_true", help="M3b-I: prompt-end probes only (amendment 19)")
 
 
 def b1_traces(ck):
-    """Valid B1 main-arm generations (seeds 0..19, own template) of checkpoint ck from the B1 progress files."""
+    """Valid B1 main-arm generations (seeds 0..19, own template) of checkpoint ck from the B1 progress files.
+    Instruct ladder (amendment 19): the B1-I progress files under eacl_revision_1_instruct/B1; every valid generation is
+    kept (its think_text is the pre-answer text, which may be empty when the model answers first)."""
     from ..analysis.b1_summary import read_progress
     root = Path(os.environ.get("M3_B1_ROOT") or os.environ.get("RESULTS_DIR", "sprint_out"))
     if os.environ.get("STORE", "local") == "hf":
         from .. import hfsync
-        hfsync.pull(root, S.resolve_hf_repo(), jobs=["B1"])
+        hfsync.pull(root, S.resolve_hf_repo(), jobs=[S.ns_job("B1")])
     best = {}
-    for d in sorted((root / "B1").glob(f"{ck}__sys-own__*")):
+    for d in sorted((root / S.ns_job("B1")).glob(f"{ck}__sys-own__*")):
         g = read_progress(d / "gen_shard0of1.csv")
         if g and max(r["seed"] for r in g.values()) >= 5 and len(g) > len(best):   # main arm (20 seeds), not the bridge
             best = g
-    rows = [r for r in best.values() if r["status"] == "valid" and r.get("think_text") and r.get("answer_strict") is not None]
+    has_text = (lambda r: r.get("think_text") is not None) if C.is_instruct() else (lambda r: r.get("think_text"))
+    rows = [r for r in best.values() if r["status"] == "valid" and has_text(r) and r.get("answer_strict") is not None]
     return sorted(rows, key=lambda r: (r["id"], r["seed"]))
 
 
@@ -134,7 +141,7 @@ def trace_pass(model, tok, item, r, digits, suffix_ids, layers, labels=("1", "2"
     return row, feats
 
 
-def fit_probes(feats_by_key, rows, layers, seed=20261024):
+def fit_probes(feats_by_key, rows, layers, seed=20261024, positions=POS):
     """{position: {layer: (cv accuracy, majority baseline)}}; 5-fold CV grouped by wording."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
@@ -146,7 +153,7 @@ def fit_probes(feats_by_key, rows, layers, seed=20261024):
     fold_of = {w: i % 5 for i, w in enumerate(rng.permutation(words))}
     folds = np.array([fold_of[k.split("|")[0]] for k in keys])
     out = {}
-    for p in POS:
+    for p in positions:
         out[p] = {}
         for li in layers:
             X = np.stack([feats_by_key[k][p][li].astype(np.float32) for k in keys])
@@ -205,6 +212,11 @@ def run(args, model=None, tok=None):
     ck = args.ckpt[0]
     repo, sha = C.ckpt(ck)
     dmode = getattr(a, "d_traces", False)
+    if getattr(a, "probes_only", False):
+        return run_probes_only(args, ck, repo, sha, model, tok)
+    if C.is_instruct():
+        raise SystemExit("Instruct ladder: only M3 --probes-only (M3b-I) is outside Tier 3; the settle pass waits for "
+                         "the Tier 3 gate (amendment 19)")
     label = f"{ck}_D" if dmode else ck
     st = S.Store("M3", label, job_config(ck, a))
     if st.done(0):
@@ -258,4 +270,45 @@ def run(args, model=None, tok=None):
                    extra_meta={"env_report": args.env_report or {}, "probes": probes})
     print(f"wrote {loc}: {len(rows)} rows" + ("" if dmode else "; probe accuracy at prompt end: "
           + ", ".join(f"L{li} {v[0]:.2f} (base {v[1]:.2f})" for li, v in probes["prompt_end"].items())))
+    return 0
+
+
+def run_probes_only(args, ck, repo, sha, model=None, tok=None):
+    """M3b-I (amendment 19): residuals at the last prompt token per wording, probes predicting each valid trace's sampled
+    answer (5-fold CV grouped by wording), at every registered layer. Prompt-end features are shared by a wording's seeds."""
+    from .M5_causal import resid_at
+    a = args.job_args
+    label = f"{ck}_probes"
+    cfg = {**job_config(ck, a), "mode": "probes_only", "positions": ["prompt_end"]}
+    st = S.Store("M3", label, cfg)
+    if st.done(0):
+        print(f"M3 {label} exists; skipping")
+        return 0
+    rows_b1 = b1_traces(ck)[: a.limit]
+    if not rows_b1:
+        raise SystemExit(f"M3 {label}: no valid traces found")
+    tok = tok or H.load_tokenizer(repo, sha)
+    cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
+    res = R.ResLog(180, dirs=[cache])
+    if model is None:
+        R.preflight(2 * 15, dirs=[cache])
+        model = H.load_hf(repo, sha)
+        res.now("HF model loaded")
+    msgs = {it["id"]: it["messages"] for it in C.load_items("A")}
+    per_word = {}
+    for iid in sorted({r["id"] for r in rows_b1}):
+        pids = H.prompt_ids(tok, msgs[iid])
+        r = resid_at(model, pids, [len(pids) - 1], list(a.layers))
+        per_word[iid] = {"prompt_end": {li: r[li][0].astype(np.float16) for li in a.layers}}
+        res.maybe(iid)
+    feats = {f"{r['id']}|{r['seed']}": per_word[r["id"]] for r in rows_b1}
+    rows = [{"ckpt": ck, "id": r["id"], "seed": r["seed"], "answer": r["answer_strict"]} for r in rows_b1]
+    probes = fit_probes(feats, rows, list(a.layers), positions=("prompt_end",))
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("M3") / f"{label}__{st.hash}"
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "probe.json").write_text(json.dumps({p: {str(li): v for li, v in d.items()} for p, d in probes.items()}, indent=1))
+    res.now("done")
+    loc = st.write(0, 1, rows, model_repo=repo, model_sha=sha, extra_meta={"env_report": args.env_report or {}, "probes": probes})
+    print(f"wrote {loc}: {len(rows)} rows; probe accuracy at prompt end: "
+          + ", ".join(f"L{li} {v[0]:.2f} (base {v[1]:.2f})" for li, v in probes["prompt_end"].items()))
     return 0

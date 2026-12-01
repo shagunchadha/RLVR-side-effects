@@ -8,6 +8,9 @@ Per generation: hedge-word rate per 100 words in the final answer (text after </
 the fixed lexicon below (word-boundary, case-insensitive, multi-word phrases counted once each), and correctness
 (normalised alias contained in the normalised final answer). Stated confidence comes from B6's MMLU-Pro outputs and
 self-reports from B1 / B8 at analysis time; this job only produces the behavioural rows.
+Instruct ladder (amendment 19, B7-I): no think block, and the prompt asks for no ANSWER line, so the final answer is the
+full response (exp/ladder.py: response) and the registered "pre-answer text" rate is computed on the text before an
+answer line if one occurs, i.e. on the full response otherwise (the two rates then coincide; stated in the summary).
 """
 import json
 import os
@@ -18,6 +21,7 @@ from pathlib import Path
 
 from .. import config as C
 from .. import harness as H
+from .. import ladder as L
 from .. import prompts_sprint as PS
 from .. import resources as R
 from .. import store as S
@@ -64,6 +68,8 @@ def run(args, llm=None, tok=None, generate_fn=None):
     if not args.ckpt or len(args.ckpt) != 1:
         raise SystemExit("B7 needs exactly one --ckpt")
     ck = args.ckpt[0]
+    if C.is_instruct() and a.system != "own":
+        raise SystemExit("Instruct ladder: only --system own is registered (amendment 19, section 1b)")
     repo, sha = C.ckpt(ck)
     items, isha = load_items()
     items = items[: a.limit]
@@ -81,7 +87,7 @@ def run(args, llm=None, tok=None, generate_fn=None):
             for it in items for s in range(a.seeds)]
     by = {it["id"]: it for it in items}
     key = lambda r: f"{r['id']}|{r['seed']}"  # noqa: E731
-    gen = R.Progress(Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "B7" / f"{ck}__sys-{a.system}__{st.hash}" /
+    gen = R.Progress(Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("B7") / f"{ck}__sys-{a.system}__{st.hash}" /
                      "gen_shard0of1.csv", st.hash)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
@@ -95,7 +101,10 @@ def run(args, llm=None, tok=None, generate_fn=None):
         batch = todo[c:c + a.chunk * a.seeds]
         t0 = time.time()
         for r, row in zip(batch, run_requests(llm, tok, batch, sampling, a.max_tokens, generate_fn)):
-            post, think = row["post_text"], row["think_text"]
+            if C.is_instruct():
+                post, think = L.response(row["text"]), row["think_text"]      # full response; pre-answer text
+            else:
+                post, think = row["post_text"], row["think_text"]
             final = post if post is not None else ""
             gen.add(key(r), {"ckpt": ck, "system": a.system, "id": r["id"], "seed": r["seed"], "text": row["text"],
                              "closed": row["closed"], "n_tokens": row["n_tokens"],

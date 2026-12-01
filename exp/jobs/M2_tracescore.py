@@ -32,6 +32,15 @@ entropy, p_think_end, p_switch, p_switch_<word>), sum_lp_gen
 Columns (pair): trace_ckpt, scorer_a, scorer_b, id, seed, component, status, n_gen_tok, think_end_tok, n_think_pos,
 sent_next_tok, mean_kl_think, mean_kl_gen, kl_at_sent
 
+Instruct ladder (amendment 19, M2-I):
+  traces   the B1-I A responses of each Instruct checkpoint (B1 progress files, eacl_revision_1_instruct/B1) and RL's D
+           responses from B5-I's rlvr@main D run (eacl_revision_1_instruct/B5D); D traces of SFT/DPO do not exist, and
+           the registered D contrasts (M2-H2, M2-H4) use RL-written traces only.
+  "think"  the pre-answer text (exp/ladder.py: split_answer; the whole response if no answer line); its sentence ends
+           are the M2 positions.
+  close    P(the answer line starts) = sum over v in the first tokens of 'ANSWER' and ' ANSWER' of P(v) * P(second token
+           of 'ANSWER' | v) (harness.close_probs, as for '</think>'); p_think_end is its first-token proxy.
+  Switch tokens, KL and every summary are unchanged. Outputs under eacl_revision_1_instruct/M2.
 Resource safety: pre-flight (RAM, disk >= 2 x model size), a RES line every 3 min, and a per-trace progress file
 ($RESULTS_DIR/M2/<label>/progress_shard<i>of<n>.csv) that a restart resumes from. Weights load into $HF_HUB_CACHE: the
 launcher points it at a per-job dir and deletes it between scorer models.
@@ -45,6 +54,7 @@ import numpy as np
 
 from .. import config as C
 from .. import harness as H
+from .. import ladder as L
 from .. import parsers as P
 from .. import resources as R
 from .. import store as S
@@ -64,7 +74,45 @@ def add_args(p):
                    help="pair mode: also store KL attributed to the written token and a 20-bin positional profile")
 
 
+INSTRUCT_CLOSE = "ANSWER"
+INSTRUCT_KIND = {"A": "likert", "D": "mc5"}
+
+
+def _progress_rows(job, pattern):
+    """Rows of the largest progress file matching <RESULTS_DIR>/<ns job>/<pattern>/gen_shard0of1.csv."""
+    from ..analysis.b1_summary import read_progress
+    root = Path(os.environ.get("M3_B1_ROOT") or os.environ.get("RESULTS_DIR", "sprint_out"))
+    if os.environ.get("STORE", "local") == "hf":
+        from .. import hfsync
+        hfsync.pull(root, S.resolve_hf_repo(), jobs=[S.ns_job(job)])
+    best = {}
+    for d in sorted((root / S.ns_job(job)).glob(pattern)):
+        g = read_progress(d / "gen_shard0of1.csv")
+        if len(g) > len(best):
+            best = g
+    return list(best.values())
+
+
+def load_traces_instruct(trace_sets, components):
+    """(trace ckpt, row) for M2-I, rows shaped like the frozen ones (raw_output, hit_eos, prompt_tokens, n_tokens)."""
+    out = []
+    for tc in trace_sets:
+        srcs = []
+        if "A" in components:
+            srcs += [("A", r) for r in _progress_rows("B1", f"{tc}__sys-own__*") if r["seed"] < 20]
+        if "D" in components and tc == "rlvr":
+            srcs += [("D", r) for r in _progress_rows("B5D", "rlvr@main__*")]
+        for comp, r in srcs:
+            out.append((tc, {"id": r["id"], "seed": r["seed"], "component": comp, "status": r["status"],
+                             "raw_output": r["text"], "hit_eos": r["finish_reason"] == "stop",
+                             "prompt_tokens": r.get("n_prompt_tok"), "n_tokens": r["n_tokens"]}))
+    out.sort(key=lambda x: (x[0], x[1]["component"], x[1]["id"], x[1]["seed"]))
+    return out
+
+
 def load_traces(trace_sets, components):
+    if C.is_instruct():
+        return load_traces_instruct(trace_sets, components)
     out = []
     for tc in trace_sets:
         rows = json.load(open(C.FULL_RUN[tc], encoding="utf-8"))["rows"]
@@ -89,7 +137,10 @@ def prepare(tok, item, row, eos_id):
         gids.append(eos_id)
         offs.append((len(row["raw_output"]), len(row["raw_output"])))
     text = row["raw_output"]
-    think, _, closed = P.split_think(text)
+    if C.is_instruct():                    # amendment 19: the pre-answer text plays the think block's part
+        think, _, closed = L.split_answer(text, INSTRUCT_KIND.get(row.get("component"), "likert"))
+    else:
+        think, _, closed = P.split_think(text)
     think_end_char = len(think) if closed else None
     tok_at = lambda c: next((j for j, (a, b) in enumerate(offs) if a <= c < b), None)  # noqa: E731
     think_end_tok = tok_at(think_end_char) if closed else None
@@ -160,8 +211,12 @@ WRAPUP_PRIMARY = ("So", "Therefore", "Thus", "Final")      # amendment 4, F1: pr
 WRAPUP_PROXY = {"illgowith": "I'll go with", "theanswer": "The answer"}   # first-token proxies, reported per word
 
 
+def close_string():
+    return INSTRUCT_CLOSE if C.is_instruct() else C.THINK_END
+
+
 def target_groups(tok, wrapup=False):
-    groups = {"think_end": H.close_ids(tok, C.THINK_END)[0]}          # first-token proxy (sensitivity only)
+    groups = {"think_end": H.close_ids(tok, close_string())[0]}       # first-token proxy (sensitivity only)
     sw = H.first_token_ids(tok, C.SWITCH_WORDS)
     groups["switch"] = sorted({t for v in sw.values() for t in v})
     for w, ids in sw.items():
@@ -177,6 +232,16 @@ def target_groups(tok, wrapup=False):
 
 
 def job_config(a, scorer_desc):
+    cfg = _job_config(a, scorer_desc)
+    if C.is_instruct():                   # amendment 19 M2-I; the Think config is unchanged
+        cfg["trace_files"] = {tc: f"eacl_revision_1_instruct/B1 ({tc}, A)" + (" + B5D rlvr@main (D)" if tc == "rlvr" else "")
+                              for tc in a.traces}
+        cfg["close"] = "sum_v P(v) P(second | v), v in first tokens of 'ANSWER', ' ANSWER'; min_p 1e-6"
+        cfg["positions"] = "pre-answer sentence ends"
+    return cfg
+
+
+def _job_config(a, scorer_desc):
     return {"job": "M2", "mode": "pair" if a.pair else "single", "scorer": scorer_desc, "traces": sorted(a.traces),
             "components": sorted(a.components), "trace_files": {t: str(C.FULL_RUN[t].relative_to(C.REPO_ROOT)) for t in a.traces},
             "ladder": {k: list(C.ckpt(k)) for k in LADDER}, "switch_words": list(C.SWITCH_WORDS), "close": "sum_v P(v) P(think | v), v in first tokens of </think>, ' </think>'; min_p 1e-6", "version": 3,
@@ -210,7 +275,7 @@ def run(args, models=None, toks=None):
         return 0
     traces = S.shard_slice(load_traces(a.traces, a.components), i, n)[: a.limit]
     by_id = items_by_id()
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "M2" / label
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("M2") / label
     prog = R.Progress(root / f"progress_shard{i}of{n}.csv", st.hash)
     key = lambda tc, r: f"{tc}|{r['id']}|{r['seed']}"  # noqa: E731
     todo = [(tc, r) for tc, r in traces if key(tc, r) not in prog.done]
@@ -225,7 +290,7 @@ def run(args, models=None, toks=None):
             models[B] = H.load_hf(*C.ckpt(B))
         res.now("models loaded")
     groups = target_groups(toks[A], wrapup=getattr(a, "wrapup", False))
-    close = H.close_ids(toks[A], C.THINK_END)
+    close = H.close_ids(toks[A], close_string())
     for t, (tc, r) in enumerate(todo):
         t0 = time.time()
         tok = toks[tc]

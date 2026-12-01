@@ -17,6 +17,7 @@ W="${INSTRUCT_W:-/tmp/instruct_w}"
 MARK="$RESULTS_DIR/$NS/_marks"
 IPULL="${INSTRUCT_PULL:-git pull -q --ff-only}"
 SMOKE="${INSTRUCT_SMOKE:-/tmp/instruct_smoke}"
+export M3_B1_ROOT="${M3_B1_ROOT:-$RESULTS_DIR}"   # jobs reading B1-I / B5-I traces (M2, M3, M4) read the real ones in smokes too
 mkdir -p "$W" "$MARK"
 
 # run one job step on the Instruct ladder; any failure ends the launcher with a FAILED line (the lane retries once)

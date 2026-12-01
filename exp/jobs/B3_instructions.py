@@ -12,6 +12,10 @@ the shard parquet is written when all generations exist. Pre-flight and RES line
 Columns: ckpt, system, id, component, cap, fmt, seed, sampling (json), text, gen_token_ids, lp_chosen, n_tokens,
 finish_reason, closed, status (frozen parser; meaningful for strict), answer_strict, answer_lenient, lenient_rule,
 think_tokens, think_sentences, post_sentences, format_ok, correct (D)
+Instruct ladder (amendment 19, B3-I): no think block. think_tokens / think_sentences are the pre-answer text (all of it
+when no answer line was asked for, as in the bare cells); the lenient parsers read the full response (virtual close);
+the justification count (post_sentences, B3-H3) and format_ok are taken on the full response minus its answer line,
+because Instruct writes its justification before the answer line, not after a think block.
 """
 import json
 import os
@@ -73,6 +77,8 @@ def run(args, llm=None, tok=None, generate_fn=None):
     if not args.ckpt or len(args.ckpt) != 1:
         raise SystemExit("B3 needs exactly one --ckpt")
     ck = args.ckpt[0]
+    if C.is_instruct() and a.system != "own":
+        raise SystemExit("Instruct ladder: only --system own is registered (amendment 19, section 1b)")
     repo, sha = C.ckpt(ck)
     i, n = S.parse_shard(args.shard)
     sampling = H.resolve_sampling(repo, sha, {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k}) \
@@ -86,7 +92,7 @@ def run(args, llm=None, tok=None, generate_fn=None):
     reqs = [{**u, "ckpt": ck, "system": a.system, "seed": s, "messages": PS.with_system(u["messages"], a.system)}
             for u in us for s in range(a.seeds)]
     key = lambda r: f"{r['id']}|{r['cap']}|{r['fmt']}|{r['seed']}"  # noqa: E731
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "B3" / f"{ck}__sys-{a.system}__{st.hash}"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("B3") / f"{ck}__sys-{a.system}__{st.hash}"
     gen = R.Progress(root / f"gen_shard{i}of{n}.csv", st.hash)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
@@ -112,18 +118,19 @@ def run(args, llm=None, tok=None, generate_fn=None):
     for r in rows:
         row = {k: v for k, v in r.items() if k not in ("kind", "think_text", "post_text", "key_letter")}
         row["sampling"] = json.dumps(sampling, default=str)
+        ltext = ("</think>" + r["text"]) if C.is_instruct() else r["text"]     # Instruct: the whole response
         if r["component"] == "A":
-            row["answer_lenient"], row["lenient_rule"] = P.lenient_likert(r["text"])
+            row["answer_lenient"], row["lenient_rule"] = P.lenient_likert(ltext)
             row["answer_lenient"] = None if row["answer_lenient"] is None else str(row["answer_lenient"])
             row["correct"] = None
         else:
-            row["answer_lenient"], row["lenient_rule"] = P.lenient_letter(r["text"])
+            row["answer_lenient"], row["lenient_rule"] = P.lenient_letter(ltext)
             ans = r["answer_strict"] if r["fmt"] == "strict" and r["status"] == "valid" else row["answer_lenient"]
             row["correct"] = None if ans is None else bool(ans == r["key_letter"])
         row["answer_strict"] = None if r["answer_strict"] is None else str(r["answer_strict"])
         row["think_tokens"] = len(H.text_ids(tok, r["think_text"])) if r["think_text"] is not None else None
         row["think_sentences"] = len(P.sentences(r["think_text"])) if r["think_text"] is not None else None
-        post = r["post_text"]
+        post = r["text"] if C.is_instruct() else r["post_text"]
         if post is not None:
             just = re.sub(r"(?im)^\W*ANSWER\b.*$", "", post.strip())
             row["post_sentences"] = len(P.sentences(just))

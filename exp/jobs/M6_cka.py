@@ -11,8 +11,15 @@ per layer, saved under $M6_WORK (default /tmp/m6_work, outside $RESULTS_DIR).
 CKA (linear, centred; Kornblith et al. 2019) per layer and set for DPO<->RLVR and SFT<->DPO; bootstrap over prompts
 (1,000 resamples, seed 20261024; tokens resampled with their prompt) for the A - D difference.
 Columns: pair, set, position, layer, cka, and for set 'A-D': diff, ci_lo, ci_hi.
+Added (amendment 18 F5 / amendment 19 M6-I, exploratory): pair 'between', set 'A-D gap': the difference of the A - D
+gaps, (DPO<->RLVR) - (SFT<->DPO), per position and layer, with the same prompt resamples for both pairs (1,000, its own
+generator, so the per-pair rows are unchanged).
+Instruct ladder (amendment 19, M6-I): all three checkpoints share one default system prompt, so SFT runs on its own
+template (identical ids to DPO's); the 64 positions are DPO's first 64 greedy response tokens (end of turn suppressed,
+as for Think's think tokens). Outputs under eacl_revision_1_instruct/M6.
 """
 import os
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -55,9 +62,49 @@ def cka_gram(K, L):
 
 
 def job_config(a):
-    return {"job": "M6", "models": {k: list(C.ckpt(k)) for k in C.THINK_LADDER}, "sft_system": "dpo_default",
-            "layers": list(a.layers), "think": a.think, "boot": a.boot, "sets": list(SETS),
-            "think_tokens": "DPO greedy continuation, teacher-forced into all models", "version": 1}
+    cfg = {"job": "M6", "models": {k: list(C.ckpt(k)) for k in C.THINK_LADDER}, "sft_system": "dpo_default",
+           "layers": list(a.layers), "think": a.think, "boot": a.boot, "sets": list(SETS),
+           "think_tokens": "DPO greedy continuation, teacher-forced into all models", "version": 1}
+    if C.is_instruct():                   # amendment 19 M6-I; the Think config is unchanged
+        cfg.update({"sft_system": "own (shared default)", "think_tokens": "DPO greedy first response tokens, teacher-forced"})
+    return cfg
+
+
+def between_pairs(Z, sets, a):
+    """(DPO<->RLVR A-D gap) - (SFT<->DPO A-D gap) per position and layer; prompts resampled jointly for both pairs."""
+    rng = np.random.default_rng([20261024, zlib.crc32(b"M6|between")])
+    iA, iD = np.where(sets == "A")[0], np.where(sets == "other_det")[0]
+    if len(iA) < 3 or len(iD) < 3:
+        return []
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return [_between_one(Z, a.boot, rng, iA, iD, pos, li) for pos in ("pe", "th") for li in a.layers]
+
+
+def _between_one(Z, n_boot, rng, iA, iD, pos, li):
+    F = {ck: Z[ck][f"{pos}_{li}"].astype(np.float64) for ck in ("dpo", "rlvr", "sft")}
+    t = 1 if pos == "pe" else F["dpo"].shape[1]          # tokens per prompt (resampled with their prompt)
+
+    def gram(ck, idx):
+        X = F[ck][idx].reshape(-1, F[ck].shape[-1])
+        return X @ X.T
+    G = {(ck, s): gram(ck, idx) for ck in F for s, idx in (("A", iA), ("D", iD))}
+
+    def gap(pa, pb, ra=None, rd=None):
+        sub = lambda K, r: K if r is None else K[np.ix_(r, r)]  # noqa: E731
+        return (cka_gram(sub(G[(pa, "A")], ra), sub(G[(pb, "A")], ra))
+                - cka_gram(sub(G[(pa, "D")], rd), sub(G[(pb, "D")], rd)))
+    est = gap("dpo", "rlvr") - gap("sft", "dpo")
+    bs = []
+    for _ in range(n_boot):
+        pa_, pd_ = rng.integers(0, len(iA), len(iA)), rng.integers(0, len(iD), len(iD))
+        ra = (pa_[:, None] * t + np.arange(t)[None, :]).reshape(-1)
+        rd = (pd_[:, None] * t + np.arange(t)[None, :]).reshape(-1)
+        bs.append(gap("dpo", "rlvr", ra, rd) - gap("sft", "dpo", ra, rd))
+    bs = np.asarray(bs, dtype=float)
+    ok = ~np.isnan(bs)          # a resample of one repeated prompt has a zero centred Gram (CKA 0/0): skipped, counted
+    return {"pair": "between", "set": "A-D gap", "position": pos, "layer": li, "cka": None, "diff": float(est),
+            "ci_lo": float(np.percentile(bs[ok], 2.5)) if ok.any() else None,
+            "ci_hi": float(np.percentile(bs[ok], 97.5)) if ok.any() else None, "n_boot_degenerate": int((~ok).sum())}
 
 
 def run(args, load=None, tok=None):
@@ -95,7 +142,8 @@ def run(args, load=None, tok=None):
         pe = {li: [] for li in a.layers}
         th = {li: [] for li in a.layers}
         for (_, _, msgs), t in zip(ps, think):
-            p = H.prompt_ids(tok, PS.with_system(msgs, "dpo_default") if ck == "sft" else msgs)
+            sft_matched = ck == "sft" and not C.is_instruct()      # Instruct: one shared prompt already
+            p = H.prompt_ids(tok, PS.with_system(msgs, "dpo_default") if sft_matched else msgs)
             r = resid_at(m, p + t.tolist(), [len(p) - 1] + list(range(len(p), len(p) + len(t))), a.layers)
             for li in a.layers:
                 pe[li].append(r[li][0].astype(np.float16))
@@ -133,6 +181,7 @@ def run(args, load=None, tok=None):
                                  "diff": cka_gram(*grams["A"][:2]) - cka_gram(*grams["other_det"][:2]),
                                  "ci_lo": float(np.percentile(bs, 2.5)), "ci_hi": float(np.percentile(bs, 97.5))})
                 res.maybe(f"cka {pair} {pos} L{li}")
+    rows += between_pairs(Z, sets, a)
     res.now("done")
     loc = st.write(0, 1, rows, model_repo=";".join(C.ckpt(k)[0] for k in C.THINK_LADDER),
                    model_sha=";".join(C.ckpt(k)[1] for k in C.THINK_LADDER), extra_meta={"env_report": args.env_report or {}})

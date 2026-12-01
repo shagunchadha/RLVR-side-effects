@@ -70,6 +70,15 @@ def is_instruct():
     return _ACTIVE["ladder"] == "instruct"
 
 
+def results_out(job):
+    """Committed summary folder of a job: results/sprint/<job> (Think, as submitted) or
+    results/eacl_revision_1_instruct/<job> (Instruct; amendment 19). results/sprint/ is frozen and never written on
+    the Instruct ladder."""
+    if is_instruct():
+        return REPO_ROOT / "results" / "eacl_revision_1_instruct" / job
+    return RESULTS_SPRINT / job
+
+
 def stage_key(key):
     """The checkpoint key a stage key resolves to under the active ladder ('rlvr@step_050' -> 'instruct_rl@step_050')."""
     m = LADDER_KEYS.get(_ACTIVE["ladder"])
