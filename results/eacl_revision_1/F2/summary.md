@@ -22,3 +22,7 @@
 
   Run 1 suggests App. D.5 may depend on top-k 50. If F2 gives "no evidence" in either direction, tell the PI.
 - **Section 4 ablation vs the −0.18 RLVR−DPO gap:** report F2's ablation Δ P(extreme) against that gap. In run 1 its interval did not rule out −0.18. Sampling audit, item 1, in `docs/eacl_revision_1/known_issues.md`.
+- **F2 is the like-for-like test of sampling-audit items 1–3** (same sampling as B1: 0.6 / 0.95, no top-k). State each claim's verdict under the CI rule:
+  1. Section 4: "the interval rules out the ablation removing the whole RLVR−DPO difference (about −0.18)", F2's layer-19 ablation Δ P(extreme) vs −0.18;
+  2. App. D.5: "adding the offset raises extremity in both directions", F2's α = 1 RLVR −offset and DPO +offset Δ P(extreme);
+  3. Figure 3: "extremity survives ablation", F2's ablation Δ P(extreme), and the registered contradiction rule (negative with a CI below 0 and below the random-ablation control).

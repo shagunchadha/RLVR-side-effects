@@ -42,6 +42,11 @@ CAP1, CAP_TOTAL = 32768, 65536
 RETOK_LARGE = 13   # |retok_delta| above this: flagged (retok_large), reported separately, verdicts checked without them (PI, Dec 1)
 SEED_A, SEED_B = 1_000_000, 2_000_000
 FROZEN_SAMPLING = {"temperature": 0.7, "top_p": 0.9, "top_k": -1, "source": "frozen full run (scripts/full_run.py)"}
+# Dec 2 (sampling audit, item 9; seventh note to amendment 18, PI): the frozen run's HF generate applied transformers'
+# default top_k = 50 (no checkpoint sets top_k, full_run.py passed none). The *_k50 units continue with top_k = 50, as
+# the originals were sampled; they are primary. The units without the suffix (top_k none, run Dec 1) are kept.
+FROZEN_SAMPLING_K50 = {**FROZEN_SAMPLING, "top_k": 50,
+                       "source": "frozen full run (scripts/full_run.py; HF generate default top_k 50)"}
 
 # unit -> (source kind, checkpoint, stored arm). The arms above 1% in the F3 audit, minus B6 (i) (superseded by F1)
 # and M5 (covered by F2). tests/sprint/test_f3_continue.py checks this list against results/eacl_revision_1/F3/audit.csv.
@@ -49,6 +54,9 @@ UNITS = {
     "frozen:sft": ("frozen", "sft", "results/full_run_sft/full_run_sft.json"),
     "frozen:rlvr": ("frozen", "rlvr", "results/full_run_rlvr/full_run_rlvr.json"),
     "frozen_matched:sft": ("frozen", "sft", "results/sprint/sft_matched_prompt/full_run_sft.json"),
+    "frozen_k50:sft": ("frozen", "sft", "results/full_run_sft/full_run_sft.json"),
+    "frozen_k50:rlvr": ("frozen", "rlvr", "results/full_run_rlvr/full_run_rlvr.json"),
+    "frozen_matched_k50:sft": ("frozen", "sft", "results/sprint/sft_matched_prompt/full_run_sft.json"),
     "B3:sft": ("B3", "sft", "sft__sys-own"),
     "B4:base": ("B4", "base", "base"),
     "B4:rl_zero_code": ("B4", "rl_zero_code", "rl_zero_code"),
@@ -120,7 +128,8 @@ def requests(unit, tok, donor_tok=None):
             gids = H.text_ids(tok, r["raw_output"])
             out.append({"id": r["id"], "component": r["component"], "seed": r["seed"], "pids": pids, "gids": gids,
                         "n_tokens_orig": r["n_tokens"], "retok_delta": len(gids) - r["n_tokens"], "cap0": r["max_new_tokens"]})
-        return out, FROZEN_SAMPLING, None, {"file": arm, "sampling_note": "frozen run used HF generate"}
+        samp = FROZEN_SAMPLING_K50 if "_k50:" in unit else FROZEN_SAMPLING
+        return out, samp, None, {"file": arm, "sampling_note": "frozen run used HF generate (default top_k 50)"}
     rows, cfg, h = source_shard(src_job, arm)
     src = {"source": f"runs/{src_job}/{arm}/{h}"}
     out = []
@@ -193,7 +202,7 @@ def run(args, llm=None, tok=None, generate_fn=None, donor_tok=None):
     kind, ck, arm = UNITS[unit][:3]
     repo, sha = C.ckpt(ck)
     tok = tok or H.load_tokenizer(repo, sha)
-    if unit == "frozen_matched:sft" and donor_tok is None:        # the matched run used DPO's chat template (same vocab)
+    if unit.startswith("frozen_matched") and donor_tok is None:        # the matched run used DPO's chat template (same vocab)
         donor_tok = H.load_tokenizer(*C.ckpt("dpo"))
     reqs, sampling, stop, src = requests(unit, tok, donor_tok)
     reqs = reqs[: a.limit]

@@ -1119,3 +1119,23 @@ Written before any F2 condition runs.
 - **App. D.5:** its steering-extremity claim ("adding the RLVR–DPO offset raises extremity in both directions") is reported in the F2 summary under the CI rule whatever F2 shows. If F2 gives "no evidence" for either direction (CI including 0), the PI is told when the result is in.
 
 - **Not decided here:** which sampling F2's new conditions use (the registered 0.6 / 0.95 without top-k, consistent with B1 and the other jobs, or top-k 50 for comparability with the submitted M5). That goes to the PI with the run-2 result.
+
+### Seventh note to amendment 18 (Dec 2, 2026): frozen-run F3 continuations rerun with top-k 50 (PI; sampling audit item 9)
+
+Written before the rerun.
+
+- **Why:** the frozen full run was sampled with HF `generate` and transformers' default top_k = 50 (sampling audit, `known_issues.md`, Dec 2). Its F3 continuations (units frozen SFT, frozen RLVR, frozen matched-prompt SFT; run Dec 1) sampled at 0.7 / 0.9 **without** top-k, so each stitched generation mixed two distributions.
+- **Change:** three new F3 units, `frozen_k50:sft`, `frozen_k50:rlvr`, `frozen_matched_k50:sft`: identical to the originals' continuation (same sources, prompts, re-encoding, seeds, caps, engine) except top_k = 50, matching the originals. They are stored as separate F3 units.
+- **Reporting:** both versions are kept and reported; **the top-k 50 version is primary**. The frozen results themselves stay the frozen results (F3 for the frozen run is a sensitivity analysis).
+- **Lane:** queued first on the lane that frees first (N2, after B6 ref DPO); F2 still takes priority when ready.
+
+### Eighth note to amendment 18 (Dec 2, 2026): B5-matched DPO D reference (PI; sampling audit item 4)
+
+Written before it runs.
+
+- **Why:** B5's DPO-standardised A-vs-D slope difference standardises D items by the frozen run's single DPO generation per item (0.7 / 0.9 / top_k 50, 4K cap), while A items use the B1 DPO main arm (0.6 / 0.95, no top-k, 16K).
+- **Check:** no B5-matched DPO D reference exists. `runs/B5D/` holds only the RLVR step branches and main; B4 uses the same 100 D items with RL-Zero prompts and checkpoints, and B3 only the first 50 with other instructions.
+- **Generate:** DPO on B5's D protocol exactly (`exp/jobs/B5_dose.py` part D: first 100 D base items o0, frozen messages, 10 seeds, 0.6 / 0.95 no top-k, 16,000 cap, the submitted engine and sampler settings), stored under `runs/eacl_revision_1/B5D/dpo`.
+- **Recompute:** the DPO-standardised A-vs-D slope difference with the new D reference (per item, mean over its 10 seeds), by B5's own analysis functions; **report old and new** side by side. The submitted B5 numbers are unchanged.
+- **Lane:** queued on N2 right after the three frozen-run units (queue entry `run:B5REF`); F2 still takes priority when ready.
+

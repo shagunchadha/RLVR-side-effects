@@ -1,7 +1,13 @@
 # F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
 # N2 (Dec 1, re-planned by the PI): after the F2 parity check, small units, both B6 calibration units, then B4 Math,
 # so N2 never runs dry before F2 is ready. F2 pre-empts F3 the moment it is ready (F3 resumes from saved progress).
+# Dec 2 (PI, sampling audit items 9 and 4; seventh and eighth notes): the three frozen-run continuations with top_k 50
+# and the B5-matched DPO D reference (run:B5REF -> exp/launch/B5REF.sh) go next, on the lane that frees first (N2).
 B6:ref__dpo
+frozen_k50:sft
+frozen_k50:rlvr
+frozen_matched_k50:sft
+run:B5REF
 B7:sft
 B3:sft
 B4:rl_zero_code

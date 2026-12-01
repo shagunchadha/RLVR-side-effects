@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # F3 step 2 on N6 (registration amendment 18): cap-hit continuation of the units in exp/launch/queues/F3_N6.txt, top
-# to bottom (exp/jobs/F3_continue.py). The queue is re-read after a git pull before every unit. A unit whose shard
+# to bottom (exp/jobs/F3_continue.py); an entry run:<X> runs exp/launch/<X>.sh instead (Dec 2). The queue is re-read after a git pull before every unit. A unit whose shard
 # exists returns at once; an unfinished one resumes from its progress files. Each unit first runs a smoke (one
 # generation, at most 64 new tokens per stage, throwaway local dir). Source shards are fetched to /tmp/f3_src (outside
 # RESULTS_DIR, so they are never pushed back); weights live in a per-unit directory deleted when the unit ends.
@@ -21,6 +21,11 @@ while :; do
   next=""
   for u in $(grep -v '^#' exp/launch/queues/F3_N6.txt | tr -d '\r'); do [ -f "$MARK/done_${u/:/__}" ] || { next="$u"; break; }; done
   [ -z "$next" ] && break
+  if [[ "$next" == run:* ]]; then                            # another job's launcher queued here (Dec 2)
+    echo "=== $(date +%T) F3_N6 queue: running exp/launch/${next#run:}.sh"
+    bash "exp/launch/${next#run:}.sh" && touch "$MARK/done_${next/:/__}" || exit 1
+    continue
+  fi
   d="$W/f3_${next/:/__}"
   for x in "$W"/*; do [ -e "$x" ] && [ "$x" != "$d" ] && rm -rf "$x"; done   # one model on disk
   if [ ! -f "$MARK/smoke_${next/:/__}" ]; then                # throwaway dir, always local
