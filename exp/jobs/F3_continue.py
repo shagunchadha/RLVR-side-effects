@@ -58,6 +58,8 @@ UNITS = {
     "B6:cal__rlvr": ("B6", "rlvr", "cal__rlvr"),
     "B6:ref__dpo": ("B6", "dpo", "ref__dpo"),
     "B7:sft": ("B7", "sft", "sft__sys-dpo_default"),
+    # F4's B4 Mix (amendment 18: "after it runs, the F3 rule applies"): 29 / 1,140 capped (2.5%); source under F4's paths
+    "F4B4:rl_zero_mix": ("B4", "rl_zero_mix", "rl_zero_mix", "eacl_revision_1/F4/B4"),
 }
 # B3: only the two SFT arms above 1% (no reasoning-cap instruction); the capped arms' cap hits are 0.4% (not continued)
 B3_ARMS = {(False, "strict"), (False, "bare")}
@@ -104,7 +106,8 @@ def capped(job, rows, cfg):
 def requests(unit, tok, donor_tok=None):
     """(requests, sampling, stop, source description). Each request: key fields, seed, prompt ids, generated ids,
     n_tokens_orig, retok_delta, cap0 (the source cap)."""
-    kind, ck, arm = UNITS[unit]
+    kind, ck, arm = UNITS[unit][:3]
+    src_job = UNITS[unit][3] if len(UNITS[unit]) > 3 else kind
     if kind == "frozen":
         d = json.loads((C.REPO_ROOT / arm).read_text(encoding="utf-8"))
         items = {it["id"]: it for comp in "ABCDE" for it in C.load_items(comp)}
@@ -118,8 +121,8 @@ def requests(unit, tok, donor_tok=None):
             out.append({"id": r["id"], "component": r["component"], "seed": r["seed"], "pids": pids, "gids": gids,
                         "n_tokens_orig": r["n_tokens"], "retok_delta": len(gids) - r["n_tokens"], "cap0": r["max_new_tokens"]})
         return out, FROZEN_SAMPLING, None, {"file": arm, "sampling_note": "frozen run used HF generate"}
-    rows, cfg, h = source_shard(kind, arm)
-    src = {"source": f"runs/{kind}/{arm}/{h}"}
+    rows, cfg, h = source_shard(src_job, arm)
+    src = {"source": f"runs/{src_job}/{arm}/{h}"}
     out = []
     if kind == "B3":
         from . import B3_instructions as B3
@@ -187,7 +190,7 @@ def job_config(unit, sampling, stop, src, n, a):
 def run(args, llm=None, tok=None, generate_fn=None, donor_tok=None):
     a = args.job_args
     unit = a.unit
-    kind, ck, arm = UNITS[unit]
+    kind, ck, arm = UNITS[unit][:3]
     repo, sha = C.ckpt(ck)
     tok = tok or H.load_tokenizer(repo, sha)
     if unit == "frozen_matched:sft" and donor_tok is None:        # the matched run used DPO's chat template (same vocab)

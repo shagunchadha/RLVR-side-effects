@@ -26,6 +26,7 @@ def test_units_match_the_audit():
             expected.add("B7:" + arm.split("__")[0])
         else:
             expected.add(f"{job}:{arm}")
+    expected.add("F4B4:rl_zero_mix")                             # F4's Mix (2.5% capped), audited after it ran
     assert expected == set(F3.UNITS)
     b3 = {(r["arm"].split("cap=")[1].split()[0] == "True", r["arm"].split("fmt=")[1]) for r in rows
           if r["job"] == "B3" and r["arm"].startswith("sft") and r["over_1pct"] == "True"}
