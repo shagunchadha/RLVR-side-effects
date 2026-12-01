@@ -71,6 +71,7 @@ Rules marked *(added)* come from the sprint docs, the launch scripts, earlier no
 - **Git:** summaries and docs go to git on `eacl_revision_1`. `main` and the `submitted-2026-11-07` tag are never touched.
 - **Frozen material is never modified:** `items/` (manifest guard), `results/full_run_*`, the analysis plan, `results/sprint/`, and the existing tags.
 - *(added)* **Lane separation:** two lanes never write the same file. Each unit or part belongs to one lane; units move between lanes only through the queue files, never while running. `exp/hfsync.py` pushes only files this notebook changed since its pull; on Oct 30 a stale copy from one lane overwrote another's progress.
+- *(added Dec 1)* **Smoke runs read inputs like the main run:** a smoke with `STORE=local` and a throwaway `RESULTS_DIR` must still see the job's inputs that are read from progress files (e.g. B1 traces via `M3_B1_ROOT`). The launcher pulls them into the main `RESULTS_DIR` first and points the smoke at them. The first F2R smoke found no B1 traces and failed (Dec 1).
 - *(added)* **New data:** item sets come from pinned sources, with each source file's sha256 recorded, and are frozen with a `MANIFEST.sha256`. Item directories are byte-exact in git (`.gitattributes`: `-text`); `*.sh` files are `eol=lf`. Vendored code is fetched at pinned commits with import rewrites only (`exp/vendor/VENDOR.md`).
 
 ## Secrets and anonymity

@@ -13,6 +13,11 @@ export F2R_WORK=/tmp/f2r_work HF_HUB_CACHE="$RESULTS_DIR/eacl_revision_1/_hf/f2r
 PY="env -u PYTHONPATH -u PYTHONSAFEPATH /tmp/sprint_venv/bin/python"
 # parity v2 failed (Dec 1); per the fourth Dec 1 note the engine decision rests on this reproduction, so no parity gate
 step() { echo "=== $(date +%T) F2R $*"; $PY -m exp.run --job F2R "$@" || { echo "FAILED: F2R $*"; exit 1; }; }
+# the backtracking direction is fitted on B1 traces read from progress files: pull them into the main RESULTS_DIR once
+# and point every run (the STORE=local smoke included) at them (M3_B1_ROOT); a smoke with STORE=local otherwise finds
+# no traces (Dec 1)
+$PY -c "from exp import hfsync, store; hfsync.pull('$RESULTS_DIR', store.resolve_hf_repo(), jobs=['B1'])"   || { echo "FAILED: F2R B1 pull"; exit 1; }
+export M3_B1_ROOT="$RESULTS_DIR"
 if [ ! -f /tmp/.f2r_smoke_ok ]; then
   rm -rf /tmp/f2r_smoke
   for ph in rlvr dpo; do STORE=local RESULTS_DIR=/tmp/f2r_smoke step --phase $ph --limit 2 --cap 64 || exit 1; done
