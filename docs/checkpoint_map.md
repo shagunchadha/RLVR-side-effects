@@ -108,3 +108,52 @@ tag, the tag is the only thing on the card that says it.
 ~3 months *before* 2026-09-28. The `main` revision has not changed since the v3 run — the
 commit SHA (`d97e442d7cc678210054dbcc9b440894d62c89a4`) is the same one v3 would have
 pulled.
+
+## 5. Olmo 3 7B Instruct ladder (pinned Dec 1, 2026; branch `eacl_revision_1_instruct`)
+
+Queried Dec 1, 2026 from the public Hub API (read-only, no weights downloaded). The SHAs equal those B0 recorded on
+Oct 27 (`docs/sprint/checkpoint_inventory.md`), so nothing moved in between. Proposed for registration amendment 19
+(not yet approved); no job loads these yet.
+
+| key | repo | main commit SHA | last modified (UTC) | `base_model` tag |
+|---|---|---|---|---|
+| instruct_sft | `allenai/Olmo-3-7B-Instruct-SFT` | `e1452fc572d51966ff4aaeb25118b891eb93e549` | 2026-01-05T16:23:33 | `allenai/Olmo-3-1025-7B` |
+| instruct_dpo | `allenai/Olmo-3-7B-Instruct-DPO` | `b33130b7de49f0c2553b5c2b3bc8409ff3e627d1` | 2026-06-25T21:41:43 | `allenai/Olmo-3-7B-Instruct-SFT` |
+| instruct_rl | `allenai/Olmo-3-7B-Instruct` | `6e5971d9eba42665f5bd5a0fcf047f299ce1dccc` | 2026-06-25T21:41:37 | `allenai/Olmo-3-7B-Instruct-DPO` |
+
+**Lineage.** SFT -> DPO -> RL, by the `base_model:finetune` tags (as for Think). Two caveats from the Olmo 3 report
+(arXiv 2512.13961):
+- §5.4.1: RL was run "on top of two DPO candidates", and the final RL checkpoint was chosen afterwards. Only the tag says
+  the released DPO is the parent of the released final model.
+- §5.5: "training Olmo 3 Instruct on top of the Olmo 3 Think SFT ... increases model performance". So the Instruct SFT
+  stage probably descends from Think SFT, although its tag names the base model.
+
+**Chat template.** SFT and DPO have byte-identical `chat_template.jinja` (md5 `4698c033…`). The final model's file
+differs (md5 `f436bbe3…`). All three inject the same default system block when no system message is given:
+`You are a helpful function-calling AI assistant. You do not currently have access to any functions. <functions></functions>`.
+The template opens the assistant turn with `<|im_start|>assistant\n` and adds no `<think>`, so Instruct has no reasoning
+block. Unlike the Think ladder, there is **no SFT system-prompt confound**: DPO - SFT is as clean as RL - DPO. The
+SFT/DPO vs final template difference must be checked by rendering (identical rendered ids on every item set), as amendment
+1 did for Think, before any job runs.
+
+**generation_config.json.** All three: temperature 0.6, top_p 0.95, no top_k, `max_new_tokens` 32768, eos
+`[100265, 100257]` (only `do_sample` and `transformers_version` differ).
+
+**In-run RL checkpoints.** `allenai/Olmo-3-7B-Instruct` has 8 step branches, every 50 steps (Think has 55):
+
+| branch | commit SHA (12) |
+|---|---|
+| step_050 | `79da5cf97ea7` |
+| step_100 | `b705ea628af0` |
+| step_150 | `0b285ee1d502` |
+| step_200 | `71e18f5221e2` |
+| step_250 | `b143ad4cc631` |
+| step_300 | `aa8dffc0678e` |
+| step_350 | `94b6fb299685` |
+| step_400 | `2c2cf7cefa23` |
+
+Full SHAs are in `results/sprint/B0_inventory.json`. **`step_400` is not `main`**: all three safetensors shards have
+different LFS sha256 values, and so do `config.json` (`use_cache`; the `beta_fast`/`beta_slow` int vs float) and
+`generation_config.json` (step_400 sets no sampling). The tokenizer files and `chat_template.jinja` are identical. As
+for Think (amendment 9), `main` would be a separate ninth point, and a tensor-level step_400-vs-main comparison is
+recorded before use.
