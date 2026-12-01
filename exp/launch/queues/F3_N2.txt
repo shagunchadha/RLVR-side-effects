@@ -1,8 +1,2 @@
-# F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
-# Order (PI, Dec 1): fewest capped generations first, so as little as possible runs before the early-stop decision.
-frozen_matched:sft
-B6:ref__dpo
-B3:sft
-B4:base
-B6:cal__rlvr
-B4:rl_zero_math
+# F3 units for N2: none (Dec 1). All F3 units are queued on N6 (exp/launch/queues/F3_N6.txt); N2 runs F2.
+# To move a unit here, delete it from F3_N6.txt and add it below (never a unit that is running).
