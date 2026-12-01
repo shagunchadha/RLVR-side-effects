@@ -55,6 +55,7 @@ def add_args(p):
     p.add_argument("--gpu-mem", type=float, default=0.85)
     p.add_argument("--chunk", type=int, default=16)
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--ns", default="", help="store namespace prefix, e.g. eacl_revision_1/F4 (amendment 18); default: the submitted B6 paths")
 
 
 def load(name):
@@ -120,13 +121,14 @@ def run(args, llm=None, tok=None, generate_fn=None):
     name, default_seeds = PARTS[a.part]
     a.seeds = a.seeds or default_seeds
     items, sha = load(name)
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "B6"
+    job = f"{a.ns}/B6" if getattr(a, "ns", "") else "B6"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / job
     extra = {}
     if a.part == "syc":
         sel_f = root / "syc_selection.json"
         if not sel_f.exists() and os.environ.get("STORE", "local") == "hf":
             from .. import hfsync
-            hfsync.pull(Path(os.environ.get("RESULTS_DIR", "sprint_out")), S.resolve_hf_repo(), jobs=["B6"])
+            hfsync.pull(Path(os.environ.get("RESULTS_DIR", "sprint_out")), S.resolve_hf_repo(), jobs=[job])
         if not sel_f.exists():
             raise SystemExit("syc needs B6/syc_selection.json from the DPO pre-pass (part sycpre)")
         sel = json.loads(sel_f.read_text())
@@ -136,7 +138,7 @@ def run(args, llm=None, tok=None, generate_fn=None):
     repo, sha_m = C.ckpt(ck)
     sampling = H.resolve_sampling(repo, sha_m, {"temperature": None, "top_p": None, "top_k": None}) \
         if generate_fn is None else {"temperature": 0.6, "top_p": 0.95, "top_k": -1, "source": "test"}
-    st = S.Store("B6", f"{a.part}__{ck}", job_config(ck, a.part, a, sha, extra))
+    st = S.Store(job, f"{a.part}__{ck}", job_config(ck, a.part, a, sha, extra))
     if st.done(0):
         print(f"B6 {a.part} {ck} exists; skipping")
         return 0

@@ -58,6 +58,7 @@ def add_args(p):
     p.add_argument("--phase", default="gen", choices=["gen", "read"])
     p.add_argument("--chunk", type=int, default=16)
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--ns", default="", help="store namespace prefix, e.g. eacl_revision_1/F4 (amendment 18); default: the submitted B4 paths")
 
 
 def items():
@@ -103,7 +104,7 @@ def job_config(ck, a):
             "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1}
 
 
-CUT = {"rl_zero_mix"}   # registration amendment 14 (cut order)
+CUT = set()   # amendment 14 cut rl_zero_mix; amendment 18 (F4) lifts the cut (run it with --ns eacl_revision_1/F4)
 
 
 def run(args, llm=None, model=None, tok=None, generate_fn=None):
@@ -115,7 +116,8 @@ def run(args, llm=None, model=None, tok=None, generate_fn=None):
         print(f"B4 {ck} cut (registration amendment 14); skipping")
         return 0
     repo, sha = C.ckpt(ck)
-    st = S.Store("B4", ck, job_config(ck, a))
+    job = f"{a.ns}/B4" if getattr(a, "ns", "") else "B4"
+    st = S.Store(job, ck, job_config(ck, a))
     if st.done(0):
         print(f"B4 {ck} exists; skipping")
         return 0
@@ -124,7 +126,7 @@ def run(args, llm=None, model=None, tok=None, generate_fn=None):
     cap = 2048 if ck == "base" else a.max_tokens
     reqs = [{**it, "seed": s} for it in its for s in range(a.seeds)]
     key = lambda r: f"{r['id']}|{r['seed']}"  # noqa: E731
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "B4" / f"{ck}__{st.hash}"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / job / f"{ck}__{st.hash}"
     gen = R.Progress(root / "gen_shard0of1.csv", st.hash)
     read = R.Progress(root / "read_shard0of1.csv", st.hash)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
