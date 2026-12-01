@@ -1082,3 +1082,19 @@ Applies to F2 step 0 (`exp/jobs/F2_m5repro.py`, job F2R): the submitted M5 desig
   - ablation Δ P(extreme) (submitted +0.128): fails if the estimate is < 0 with its CI below 0 (the registered F2 rule);
   - RLVR −offset and DPO +offset (α = 1) Δ P(extreme) (submitted +0.350, +0.184): each fails if the estimate is ≤ 0.
 - **Pass:** misses ≤ 11 and no claim breaks → vLLM is cleared for F2. Otherwise F2 uses HF generate with hooks, and the PI gets the revised GPU hours and the effect on the Dec 4 handover. Every miss is listed either way.
+
+### Fourth note to amendment 18 (Dec 1, 2026): parity v2 failed; the F2 engine is decided by the M5 reproduction (PI)
+
+Written after parity v2 and before the M5 reproduction runs.
+
+- **Parity v2 result:** failed under the registered rule (second Dec 1 note). Logit-gap P99: steer 0.500 and patch 0.484 vs B99 = 0.4375 (fail); ablate 0.313 (pass). Top-1 disagreement (steer 0.96%, ablate 1.01%, patch 0.87% vs 0.71% without intervention) and KL P99 (6.7e-3, 4.8e-3, 3.6e-3 vs 4.4e-3) passed for all three. `results/eacl_revision_1/F2/parity_v2.json`.
+- **Flaw found post hoc:** after seeing the result, Claude identified that the rule compares a two-noise-term effect gap (E_k = logits(k) − logits(none), each term carrying its own engine noise) with a one-noise-term baseline gap; identical engines would be expected near √2 × baseline ≈ 0.62. Because it was found after the result, **the parity verdict stays "fail" and is not rescored.**
+- **Engine decision moves to the M5 reproduction** (third Dec 1 note: claim-break tests and the resampled 11-miss threshold, registered before this decision and unchanged). Reason: the engine choice cannot bias results in any hypothesis's direction, and the reproduction tests the science directly.
+- **Plain HF generate is dropped as the fallback** (PI decision, schedule: ~150–300 GPU-hours estimated with static batches).
+- **If the reproduction passes:** F2 uses vLLM in eager mode (`exp.revision.f2_parity.PRODUCTION_ENGINE`).
+- **If it fails:**
+  1. diagnose; if the cause is fixable, fix it and rerun the reproduction;
+  2. otherwise HF generate with continuous batching (transformers 5), validated by the same reproduction;
+  3. if neither fits the schedule, the PI gets a reduced F2 plan (random-direction controls at layer 19 first).
+- Disclosure ledger entry of Dec 1.
+
