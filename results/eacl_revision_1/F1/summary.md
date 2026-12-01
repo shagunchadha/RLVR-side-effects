@@ -101,7 +101,7 @@ Capped at 32,768: 0.4–13.3% of generations per unit. Still capped at 65,536 (u
 | topic | what was done |
 |---|---|
 | AIME 2025 source | The developers' OLMES file (`allenai/aime-2021-2025` @ `73e1eba7`), not `MathArena/aime_2025` (PI, Nov 27; registration note of Nov 28). |
-| IFBench checker | Main @ `c94da020` is primary; head is reported alongside. They differ by ≤ 0.6 points per cell. |
+| IFBench checker | Main @ `c94da020` is primary; head is reported alongside. They differ by at most 1.0 point per cell (RLVR 43.1 main vs 44.1 head). |
 | Continuation seed | Continuation uses seed 1,000,000 + the original seed (disclosed in the job docstring and configs). |
 | Lost work | Sandbox reclaims and planned relaunches cost only the generations in flight; every unit resumed from saved progress. |
 | Lane order | The lane order was changed by the PI on Nov 28 (DPO and RLVR AIME first, SFT AIME last). |
