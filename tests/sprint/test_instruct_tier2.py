@@ -44,16 +44,17 @@ def instruct_traces(tmp_path, tiny_tok, tiny_model, monkeypatch):
         a = _args([ck], None, seeds=6, system="own", temperature=None, top_p=None, top_k=None, max_tokens=64,
                   gpu_mem=0.4, limit=2, phase="gen", chunk=4)            # production sharding (0/1), 2 wordings
         assert B1_likert.run(a, tok=tiny_tok, generate_fn=_gen(tiny_tok, lambda s: A_TEXT.format(a=1 + s % 5))) == 0
-    d = _args(["rlvr@main"], None, seeds=2, max_tokens=64, gpu_mem=0.4, limit=3, n_d=100, part="D", verify_last=False,
-              temperature=0.6, top_p=0.95)
-    assert B5_dose.run(d, tok=tiny_tok, generate_fn=_gen(tiny_tok, lambda s: D_TEXT)) == 0
+    for ck in ("rlvr@main", "dpo"):                      # RL main D run; the Instruct-DPO D reference (note, Dec 1)
+        d = _args([ck], None, seeds=2, max_tokens=64, gpu_mem=0.4, limit=3, n_d=100, part="D", verify_last=False,
+                  temperature=0.6, top_p=0.95)
+        assert B5_dose.run(d, tok=tiny_tok, generate_fn=_gen(tiny_tok, lambda s: D_TEXT)) == 0
     return tmp_path / "store"
 
 
 def test_m2_instruct_traces_positions_and_close(instruct_traces, tiny_tok, tiny_model, tiny_model_b):
     from exp.jobs import M2_tracescore as M2
     tr = M2.load_traces(["sft", "dpo", "rlvr"], ["A", "D"])
-    assert {(tc, r["component"]) for tc, r in tr} == {("sft", "A"), ("dpo", "A"), ("rlvr", "A"), ("rlvr", "D")}
+    assert {(tc, r["component"]) for tc, r in tr} == {("sft", "A"), ("dpo", "A"), ("rlvr", "A"), ("rlvr", "D"), ("dpo", "D")}
     assert len([1 for tc, r in tr if tc == "rlvr" and r["component"] == "D"]) == 6
     by = M2.items_by_id()
     tc, row = next((tc, r) for tc, r in tr if tc == "rlvr" and r["component"] == "A")
@@ -68,7 +69,7 @@ def test_m2_instruct_traces_positions_and_close(instruct_traces, tiny_tok, tiny_
     st = S.Store("M2", "rlvr", M2.job_config(a.job_args, "rlvr"))
     assert st.rel.startswith("runs/eacl_revision_1_instruct/M2/") and st.cfg["close"].startswith("sum_v P(v) P(second | v), v in first tokens of 'ANSWER'")
     rows = st.read(0).to_pylist()
-    assert len(rows) == 3 * 12 + 6 and all(0 <= x <= 1 for r in rows for x in r["p_close_at_sent"])
+    assert len(rows) == 3 * 12 + 2 * 6 and all(0 <= x <= 1 for r in rows for x in r["p_close_at_sent"])
     b = _args(None, "0/1", traces=["rlvr"], pair=["rlvr", "dpo"], components=["A", "D"], chunk=16, limit=None)
     assert M2.run(b, models={"rlvr": tiny_model, "dpo": tiny_model_b}, toks=toks) == 0
     pt = S.Store("M2", "pair_rlvr_dpo", M2.job_config(b.job_args, "pair_rlvr_dpo")).read(0).to_pylist()
@@ -117,6 +118,9 @@ def test_m6_instruct_and_between_pairs(tmp_path, tiny_tok, tiny_model, monkeypat
     assert "dpo_default" not in seen                             # Instruct SFT: own (shared) template
     st = S.Store("M6", "ladder", M6.job_config(a.job_args))
     assert st.cfg["sft_system"].startswith("own") and st.cfg["ladder"] == "instruct"
+    import pyarrow.parquet as pq
+    md = pq.ParquetFile(next((tmp_path / "store" / "runs" / "eacl_revision_1_instruct" / "M6" / "ladder").glob("*/shard_000.parquet"))).schema_arrow.metadata
+    assert 0.0 <= json.loads(md[b"share_positions_past_dpo_natural_end"]) <= 1.0     # note to amendment 19, item 8
     rows = st.read(0).to_pylist()
     btw = [r for r in rows if r["pair"] == "between"]
     assert len(btw) == 2 * 2 and all(r["ci_lo"] is None or r["ci_lo"] <= r["ci_hi"] for r in btw)

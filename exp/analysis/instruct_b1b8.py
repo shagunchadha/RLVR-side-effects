@@ -92,10 +92,11 @@ def sentence_counts(rows, kind="likert"):
 def arm_table(rows, Q):
     out = ["| checkpoint | generations | valid | sampled P(extreme) | mean rating | response readout P(1)+P(5) (valid) | "
            "answer-first P(1)+P(5) | sampled = readout argmax [Wilson] | mean pre-answer tokens (valid) | "
-           "**invalid generations: n, response readout P(1)+P(5)** |", "|---|---|---|---|---|---|---|---|---|---|"]
+           "answered first (no pre-answer text) | **invalid generations: n, response readout P(1)+P(5)** |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for ck in CKS:
         if ck not in rows:
-            out.append(f"| {NAMES[ck]} | pending | | | | | | | | |")
+            out.append(f"| {NAMES[ck]} | pending | | | | | | | | | |")
             continue
         rs, q = rows[ck], Q[ck]
         v = [r for r in rs if is_valid(r)]
@@ -107,7 +108,8 @@ def arm_table(rows, Q):
         m = lambda d: np.mean(list(d.values())) if d else float("nan")  # noqa: E731
         out.append(f"| {NAMES[ck]} | {len(rs)} | {len(v)} | {m(q['extreme']):.3f} | {m(q['rating']):.2f} | "
                    f"{m(q['read_extreme']):.3f} | {m(q['answer_first_extreme']):.3f} | "
-                   f"{(k / len(rd)) if rd else float('nan'):.3f} [{lo:.3f}, {hi:.3f}] | {m(q['pre_tokens']):.0f} | {invs} |")
+                   f"{(k / len(rd)) if rd else float('nan'):.3f} [{lo:.3f}, {hi:.3f}] | {m(q['pre_tokens']):.0f} | "
+                   f"{np.mean([not L.split_answer(r['text'], 'likert')[0].strip() for r in rs]):.3f} | {invs} |")
     return out
 
 

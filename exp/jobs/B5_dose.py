@@ -14,6 +14,7 @@ step: the branches carry a different generation_config.json (amendment 8).
   main (amendment 9): '--ckpt rlvr@main' is the 9th point, run with the same protocol.
   Instruct ladder (amendment 19): '--ladder instruct --ckpt rlvr@step_050' ... 'rlvr@step_400', 'rlvr@main'
           (STEPS_INSTRUCT); --verify-last compares step_400 with main. Outputs under eacl_revision_1_instruct/.
+          '--ladder instruct --ckpt dpo --part D' is the Instruct-DPO D reference (note to amendment 19, Dec 1).
   --verify-last: streams model-0000k-of-00003.safetensors of step_1375 and of main one file at a time and compares
           every tensor (exact equality, max |diff|, relative L2, share of elements changed, per tensor); writes
           $RESULTS_DIR/B5/verify_last.json.
@@ -159,8 +160,11 @@ def run(args, **kw):
     a = args.job_args
     if a.verify_last:
         return verify_last()
+    if C.is_instruct() and args.ckpt == ["dpo"] and a.part == "D":
+        return run_d(args, **kw)        # amendment 19 note (Dec 1): the Instruct-DPO D run, B5-I's D reference
     if not args.ckpt or len(args.ckpt) != 1 or not args.ckpt[0].startswith("rlvr@"):
-        raise SystemExit("B5 needs exactly one --ckpt rlvr@<branch>")
+        raise SystemExit("B5 needs exactly one --ckpt rlvr@<branch>" +
+                         (" (or, on the Instruct ladder, --ckpt dpo --part D)" if C.is_instruct() else ""))
     if a.part == "D":
         return run_d(args, **kw)
     if (a.temperature, a.top_p) != (0.6, 0.95):

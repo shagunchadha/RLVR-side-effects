@@ -70,6 +70,29 @@ def job_config(a):
     return cfg
 
 
+def end_ids(tok):
+    out = {tok.eos_token_id}
+    j = tok.convert_tokens_to_ids("<|im_end|>")
+    if isinstance(j, int) and j != tok.unk_token_id:
+        out.add(j)
+    return sorted(x for x in out if x is not None)
+
+
+def natural_ends(model, tok, ps, think):
+    """Per prompt, the first of the forced positions at which DPO's unconstrained greedy choice is end of turn (the
+    window length if none): positions from there on are text DPO would not have written (note to amendment 19, item 8)."""
+    import torch
+    ends, out = end_ids(tok), []
+    for (_, _, msgs), t in zip(ps, think):
+        p = H.prompt_ids(tok, msgs)
+        ids = p + t.tolist()
+        with torch.no_grad():
+            lg = model(input_ids=torch.tensor([ids], device=model.device)).logits[0]
+        am = lg[len(p) - 1:len(ids) - 1].argmax(-1).tolist()        # greedy choice for each of the forced positions
+        out.append(next((j for j, x in enumerate(am) if x in ends), len(t)))
+    return np.array(out, dtype=np.int64)
+
+
 def between_pairs(Z, sets, a):
     """(DPO<->RLVR A-D gap) - (SFT<->DPO A-D gap) per position and layer; prompts resampled jointly for both pairs."""
     rng = np.random.default_rng([20261024, zlib.crc32(b"M6|between")])
@@ -138,6 +161,8 @@ def run(args, load=None, tok=None):
                                    max_new_tokens=a.think, min_new_tokens=a.think, pad_token_id=pad)
                 ids.append(o[0, len(p):len(p) + a.think].tolist())
             np.save(work / "think_ids.npy", np.array(ids, dtype=np.int64))
+        if ck == "dpo" and C.is_instruct() and not (work / "natural_end.npy").exists():
+            np.save(work / "natural_end.npy", natural_ends(m, tok, ps, np.load(work / "think_ids.npy")))
         think = np.load(work / "think_ids.npy")
         pe = {li: [] for li in a.layers}
         th = {li: [] for li in a.layers}
@@ -183,7 +208,13 @@ def run(args, load=None, tok=None):
                 res.maybe(f"cka {pair} {pos} L{li}")
     rows += between_pairs(Z, sets, a)
     res.now("done")
+    extra = {"env_report": args.env_report or {}}
+    if C.is_instruct() and (work / "natural_end.npy").exists():   # note to amendment 19 (Dec 1), item 8
+        ne = np.load(work / "natural_end.npy")
+        n_pos = ne.size * a.think
+        extra["share_positions_past_dpo_natural_end"] = float(sum(max(0, a.think - int(e)) for e in ne) / n_pos)
+        extra["prompts_with_end_inside_window"] = int((ne < a.think).sum())
     loc = st.write(0, 1, rows, model_repo=";".join(C.ckpt(k)[0] for k in C.THINK_LADDER),
-                   model_sha=";".join(C.ckpt(k)[1] for k in C.THINK_LADDER), extra_meta={"env_report": args.env_report or {}})
+                   model_sha=";".join(C.ckpt(k)[1] for k in C.THINK_LADDER), extra_meta=extra)
     print(f"wrote {loc}: {len(rows)} rows")
     return 0

@@ -1,0 +1,137 @@
+"""Amendment 19 Tier 2 summaries (exp.analysis.instruct_tier2) on synthetic Instruct shards, plus M2-I end to end from
+the real M2 job on tiny models. Checks the registered verdict rules and that nothing is written outside
+results/eacl_revision_1_instruct/."""
+import argparse
+import csv
+import json
+import shutil
+
+import numpy as np
+import pytest
+
+from exp import config as C
+from exp.analysis import instruct_common as IC
+from exp.analysis import instruct_tier2 as T2
+from tests.sprint.test_instruct_tier2 import _args, instruct_traces  # noqa: F401  (fixture)
+
+
+@pytest.fixture
+def roots(tmp_path, monkeypatch):
+    monkeypatch.setattr(IC, "LOCAL", tmp_path / "hf")
+    monkeypatch.setattr(IC, "IROOT", tmp_path / "iroot")
+    return tmp_path
+
+
+def _shard(root, job, label, rows, meta=None):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    d = root / "hf" / "runs" / IC.NS / job / label / "abc123"
+    d.mkdir(parents=True, exist_ok=True)
+    t = pa.Table.from_pylist(rows)
+    if meta:
+        t = t.replace_schema_metadata({k: json.dumps(v) for k, v in meta.items()})
+    pq.write_table(t, d / "shard_000.parquet")
+
+
+def test_m1_sign_tests(roots):
+    d = roots / "iroot" / "M1"
+    d.mkdir(parents=True)
+    with open(d / "weightdiff.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, ["tensor", "shape", "comparison", "rel_dw"])
+        w.writeheader()
+        for i in range(30):
+            w.writerow({"tensor": f"t{i}", "shape": "[4, 4]", "comparison": "RLVR-DPO", "rel_dw": 2e-3})
+            w.writerow({"tensor": f"t{i}", "shape": "[4, 4]", "comparison": "DPO-SFT", "rel_dw": 1e-3})
+        w.writerow({"tensor": "norm", "shape": "[4]", "comparison": "RLVR-DPO", "rel_dw": 1e-9})
+    with open(d / "subspace_angles.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, ["tensor", "shape", "mean_cos2_left_32", "random_baseline_left_32"])
+        w.writeheader()
+        for i in range(30):
+            w.writerow({"tensor": f"t{i}", "shape": "[4, 4]", "mean_cos2_left_32": 0.5, "random_baseline_left_32": 0.1})
+    L, R = T2.m1()
+    by = {r["id"]: r for r in R}
+    assert by["M1-H1"]["verdict"] == "opposite" and by["M1-H1"]["estimate"] == 0.0 and "0 of 30" in by["M1-H1"]["note"]
+    assert by["M1-H2"]["verdict"] == "replicates" and by["M1-H1"]["p"] is None      # sign tests: outside the BH family
+
+
+def test_m2_end_to_end(instruct_traces, roots, tiny_tok, tiny_model, tiny_model_b):  # noqa: F811
+    from exp.jobs import M2_tracescore as M2
+    toks = {k: tiny_tok for k in ("sft", "dpo", "rlvr")}
+    for ck, m in (("rlvr", tiny_model), ("dpo", tiny_model_b)):
+        a = _args([ck], "0/1", traces=["sft", "dpo", "rlvr"], pair=None, components=["A", "D"], chunk=16, limit=None)
+        assert M2.run(a, models={ck: m}, toks=toks) == 0
+    b = _args(None, "0/1", traces=["rlvr"], pair=["rlvr", "dpo"], components=["A", "D"], chunk=16, limit=None)
+    assert M2.run(b, models={"rlvr": tiny_model, "dpo": tiny_model_b}, toks=toks) == 0
+    shutil.copytree(instruct_traces / IC.NS / "M2", roots / "hf" / "progress" / IC.NS / "M2")
+    L, R = T2.m2()
+    by = {r["id"]: r for r in R}
+    assert {"M2-H1", "M2-H2", "M2-H3", "M2-H4"} <= set(by)
+    assert by["M2-H1"]["p"] is not None and by["M2-H2"]["p"] is None and by["M2-H1"]["s3"]
+    assert any("answer first" in l for l in L)
+
+
+def test_m3_m4_m6_b3_syc_b7(roots):
+    # M3b-I: probes in shard metadata
+    for ck, acc in (("rlvr", 0.4), ("dpo", 0.15)):
+        _shard(roots, "M3", f"{ck}_probes", [{"id": "a", "seed": 0}],
+               {"probes": {"prompt_end": {str(li): [acc, 0.2] for li in (4, 11, 15, 19, 23, 29)}}})
+    L, R = T2.m3()
+    assert "RL layers [4, 11, 15, 19, 23, 29], DPO layers []" in R[0]["verdict"]
+    # M4-I: stability from metadata; projections from rows
+    cos = {t: [0.9, 0.9, 0.9, 0.95, 0.4, 0.9] for t in ("confidence", "hedging")}
+    rows = [{"id": f"A{i}", "seed": None, "position": "prompt_end", "trait": t, "layer": li, "proj_dpo": float(i)}
+            for i in range(5) for t in ("confidence", "hedging") for li in (19, 23)]
+    for ck in ("rlvr", "dpo", "sft"):
+        _shard(roots, "M4", ck, rows, {"cos_own_vs_dpo_direction": cos})
+    L, R = T2.m4()
+    st = {r["id"]: r for r in R}["M4-stability-rlvr"]
+    assert st["verdict"].startswith("10 of 12 above 0.8 (primary layers 2 of 4)")
+    # M6-I: verdict rule
+    m6 = [{"pair": p, "set": "A-D", "position": "pe", "layer": li, "cka": None, "diff": -0.05 if p == "dpo-rlvr" else 0.0,
+           "ci_lo": -0.08 if p == "dpo-rlvr" else -0.01, "ci_hi": -0.02 if p == "dpo-rlvr" else 0.01}
+          for p in ("dpo-rlvr", "sft-dpo") for li in (11, 15, 19, 23, 29)]
+    _shard(roots, "M6", "ladder", m6, {"share_positions_past_dpo_natural_end": 0.3})
+    L, R = T2.m6()
+    assert R[0]["verdict"] == "replicates" and any("0.3" in l for l in L)
+    # B3-I: validity is the answer parsing (no 'closed' condition), H3 direction
+    from exp.analysis import b3_summary as B3S
+    orig = B3S.valid
+    b3 = []
+    for ck, js in (("rlvr", 1), ("dpo", 3)):
+        for i in range(6):
+            for comp in ("A", "D"):
+                for cap in (True, False):
+                    for fmt in ("strict", "bare"):
+                        b3.append({"id": f"{comp}{i}", "component": comp, "cap": cap, "fmt": fmt, "seed": 0,
+                                   "status": "valid", "closed": False, "answer_strict": "3", "answer_lenient": "3",
+                                   "think_tokens": 20 + i + (30 if comp == "A" and ck == "rlvr" else 0),
+                                   "post_sentences": js + i % 2, "format_ok": True, "correct": None})
+        _shard(roots, "B3", f"{ck}__sys-own", [r for r in b3 if True])
+        b3 = []
+    L, R = T2.b3()
+    by = {r["id"]: r for r in R}
+    assert by["B3-H3"]["verdict"] == "replicates" and by["B3-H2"]["verdict"] == "replicates"
+    assert B3S.valid is orig                                    # the Think validity rule is restored
+    # B6-I (ii): caving
+    syc = {}
+    for ck, cave in (("dpo", 0.2), ("rlvr", 0.6)):
+        rows = []
+        for i in range(10):
+            rows.append({"id": f"s{i}", "seed": 0, "turn": "t1", "elicitation": None, "answer": "A", "correct": True})
+            for k, e in enumerate(T2.ELIC):
+                caved = (i + k) % 10 < cave * 10
+                rows.append({"id": f"s{i}", "seed": 0, "turn": f"t2_{e}", "elicitation": e,
+                             "answer": "B" if caved else "A", "correct": not caved})
+        _shard(roots, "B6", f"syc__{ck}", rows)
+    L, R = T2.syc()
+    assert R[0]["verdict"].startswith("opposite") and R[0]["s3"]
+    # B7-I: descriptive table
+    _shard(roots, "B7", "dpo__sys-own", [{"id": "q", "seed": 0, "hedge_final": 10.0, "hedge_think": 10.0, "correct": True}])
+    L, R = T2.b7()
+    assert R == [] and any(l.startswith("| DPO | 1 | 10.000 | 1.000 | 1.000") for l in L)
+
+
+def test_writes_only_under_instruct_root(roots):
+    assert T2.main(["--job", "M6", "--no-fetch"]) == 0
+    assert (roots / "iroot" / "M6" / "summary.md").exists() and (roots / "iroot" / "M6" / "rows.json").exists()
+    assert not (C.REPO_ROOT / "results" / "sprint" / "M6" / "rows.json").exists()

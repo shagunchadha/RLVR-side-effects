@@ -1352,3 +1352,65 @@ responses are much shorter; smoke runs replace them.
   single-lane order; `instruct_second.txt` stays empty until the other lane arrives. The queue state is kept per
   queue, so a relaunched queue resumes at the right job on either notebook.
 - **Unchanged:** no design, order, item, seed or rule.
+
+### Note to amendment 19 (Dec 1, 2026): Instruct-DPO D run as B5-I's D reference (PI decision, before any Instruct generation)
+
+- **Problem.** B5's registered A-vs-D slope difference divides each D item's length by a DPO reference. On Think that
+  was the frozen full-run DPO generation of the item. The Instruct ladder has no frozen run.
+- **Decision (PI, Dec 1).** Add one run: the B5 D protocol on Instruct DPO (`--ladder instruct --job B5 --ckpt dpo
+  --part D`). Its design:
+  - the first 100 D base items (o0), 10 seeds;
+  - sampling 0.6 / 0.95, the same 16,000 cap;
+  - length = pre-answer tokens.
+
+  It is B5-I's D reference.
+- **Also used** as DPO-written D traces in M2-I's descriptive cross-scoring matrix. The registered D contrasts (M2-H2,
+  M2-H4) still use RL-written traces.
+- **Difference from Think, stated in the comparison.** The reference comes from the same protocol and 10 seeds as the
+  step points; Think's was a single frozen-run generation per item.
+- **Unchanged:** every other element. The run is part of B5-I (Tier 1).
+
+### Note to amendment 19 (Dec 1, 2026): how registered quantities are measured on Instruct where the code had to choose (PI rule: recorded before any run)
+
+**PI rule (Dec 1).** Any choice that changes how a registered quantity is measured on Instruct is recorded here, not
+only in the code. Items 1-2 are the PI's request; items 3-9 come from an audit of the Instruct code against that rule.
+No Instruct generation exists yet.
+
+1. **B3-I justification sentences (B3-H3) and format check: counted on the full response minus its answer line.**
+   - *Why:* on Think, the justification follows the think block, so B3 counts sentences after `</think>`. Instruct
+     writes its justification before the answer line. Counting after the answer line would give about 0 sentences for
+     every response and make B3-H3 meaningless.
+   - *Other B3-I quantities:* pre-answer length and sentence counts are as section 2a. The lenient parsers of the
+     bare cells read the full response.
+2. **B7-I final answer: the whole response.**
+   - *Why:* the B7 prompt asks for a brief answer with no `ANSWER:` line. On Think, the final answer is the text after
+     `</think>`. On Instruct there is no block and usually no answer line, so the answer-line split would leave an
+     empty "final answer" and score every item wrong.
+   - *Consequence:* the hedge rate in the answer and correctness are taken on the full response. The registered
+     "pre-answer text" rate (section 4) is the text before an answer line if one occurs, otherwise the full response,
+     so on most responses the two hedge rates coincide. The summary states the share where they do.
+3. **Response readout with no pre-answer text.** When a response starts with its answer line, the readout context is
+   prompt + `ANSWER: `, which is the answer-first context, not prompt + `
+ANSWER: `.
+   - *Why:* a context starting with a bare newline is not text the model wrote.
+   - The share of such generations is reported per arm.
+4. **Validity and "closed" on Instruct.**
+   - *Validity:* the frozen parser (`items/answer_parser.py`, unchanged) runs on the response with a virtual
+     `</think>` prepended. Its ANSWER, truncation and malformed rules therefore apply unchanged.
+   - *"closed":* means the response ended on EOS before the cap; this is what the cap-hit tables report.
+5. **The readout on invalid generations (PI, Dec 1).** It is computed for every Instruct generation (amendment 10's
+   rule) but enters no registered quantity; registered quantities use valid generations only, as for Think. It is
+   reported apart, labelled, per arm.
+6. **Traces with no pre-answer text are kept.** M3b-I, M4-I and M2-I keep every valid B1-I trace, including those that
+   answer first.
+   - *Why:* on Think, a valid trace always had think text. On Instruct, dropping answer-first responses would select
+     on response style.
+   - The count is reported.
+7. **The Tier 3 gate** uses all B1-I A responses of DPO and RL, valid or not, as registered ("responses"). The
+   valid-only median is reported beside it.
+8. **M6-I response tokens.** The 64 positions are DPO's first 64 greedy tokens with end of turn suppressed
+   (`min_new_tokens` = 64), exactly as Think's 64 think tokens. On Instruct, positions past DPO's natural end are
+   therefore text DPO would not have written; their share is reported.
+9. **M6-I between-pairs bootstrap.** A resample made of one repeated prompt has a zero centred Gram matrix (CKA 0/0).
+   Such draws are skipped and counted (`n_boot_degenerate`). At 48 and 40 prompts per set they are practically
+   impossible; the per-pair rows (Think's code) are unchanged.

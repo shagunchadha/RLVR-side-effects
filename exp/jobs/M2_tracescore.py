@@ -34,8 +34,8 @@ sent_next_tok, mean_kl_think, mean_kl_gen, kl_at_sent
 
 Instruct ladder (amendment 19, M2-I):
   traces   the B1-I A responses of each Instruct checkpoint (B1 progress files, eacl_revision_1_instruct/B1) and RL's D
-           responses from B5-I's rlvr@main D run (eacl_revision_1_instruct/B5D); D traces of SFT/DPO do not exist, and
-           the registered D contrasts (M2-H2, M2-H4) use RL-written traces only.
+           responses from B5-I's rlvr@main D run, and DPO's from the Instruct-DPO D reference run (note to amendment 19,
+           Dec 1); SFT has no D traces. The registered D contrasts (M2-H2, M2-H4) use RL-written traces only.
   "think"  the pre-answer text (exp/ladder.py: split_answer; the whole response if no answer line); its sentence ends
            are the M2 positions.
   close    P(the answer line starts) = sum over v in the first tokens of 'ANSWER' and ' ANSWER' of P(v) * P(second token
@@ -100,8 +100,8 @@ def load_traces_instruct(trace_sets, components):
         srcs = []
         if "A" in components:
             srcs += [("A", r) for r in _progress_rows("B1", f"{tc}__sys-own__*") if r["seed"] < 20]
-        if "D" in components and tc == "rlvr":
-            srcs += [("D", r) for r in _progress_rows("B5D", "rlvr@main__*")]
+        if "D" in components and tc in ("rlvr", "dpo"):     # RL: B5-I main; DPO: the Instruct-DPO D reference run
+            srcs += [("D", r) for r in _progress_rows("B5D", "rlvr@main__*" if tc == "rlvr" else "dpo__*")]
         for comp, r in srcs:
             out.append((tc, {"id": r["id"], "seed": r["seed"], "component": comp, "status": r["status"],
                              "raw_output": r["text"], "hit_eos": r["finish_reason"] == "stop",
@@ -234,8 +234,8 @@ def target_groups(tok, wrapup=False):
 def job_config(a, scorer_desc):
     cfg = _job_config(a, scorer_desc)
     if C.is_instruct():                   # amendment 19 M2-I; the Think config is unchanged
-        cfg["trace_files"] = {tc: f"eacl_revision_1_instruct/B1 ({tc}, A)" + (" + B5D rlvr@main (D)" if tc == "rlvr" else "")
-                              for tc in a.traces}
+        dsrc = {"rlvr": " + B5D rlvr@main (D)", "dpo": " + B5D dpo (D; note to amendment 19, Dec 1)"}
+        cfg["trace_files"] = {tc: f"eacl_revision_1_instruct/B1 ({tc}, A)" + dsrc.get(tc, "") for tc in a.traces}
         cfg["close"] = "sum_v P(v) P(second | v), v in first tokens of 'ANSWER', ' ANSWER'; min_p 1e-6"
         cfg["positions"] = "pre-answer sentence ends"
     return cfg

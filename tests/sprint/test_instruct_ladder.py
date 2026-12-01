@@ -326,8 +326,26 @@ def test_launcher_dry_runs(tmp_path):
 
     rc, out, calls = _dry_run(tmp_path / "b5", "B5.sh")
     assert rc == 0, out
-    assert sum("--part D" in c for c in calls) == 9 and calls[-1].endswith("--job B5 --verify-last")
+    assert sum("--part D" in c and "--limit" not in c for c in calls) == 10 and calls[-1].endswith("--job B5 --verify-last")
+    assert any(c.endswith("--ckpt dpo --part D --engine fast") for c in calls)    # Instruct-DPO D reference (PI, Dec 1)
     assert "--ckpt rlvr@step_050" in calls[0] and any("--ckpt rlvr@main" in c for c in calls)
 
     rc, out, calls = _dry_run(tmp_path / "fail", "B2.sh", fail_on="--ckpt rlvr --engine fast --limit")
     assert rc == 1 and "FAILED: B2 smoke" in out and not any("--ckpt sft" in c for c in calls)
+
+
+def test_b5_dpo_d_reference_only_on_instruct(tmp_path, tiny_tok, monkeypatch):
+    """Note to amendment 19 (Dec 1): '--ckpt dpo --part D' is the Instruct-DPO D reference; Think still refuses it."""
+    from exp.jobs import B5_dose as B5
+    monkeypatch.setenv("RESULTS_DIR", str(tmp_path / "store"))
+    monkeypatch.setenv("STORE", "local")
+    a = _args(["dpo"], None, seeds=1, max_tokens=64, gpu_mem=0.4, limit=1, n_d=100, part="D", verify_last=False,
+              temperature=0.6, top_p=0.95)
+    with pytest.raises(SystemExit, match="rlvr@"):
+        B5.run(a)
+    C.set_ladder("instruct")
+    gen = lambda llm, pids, seeds, sampling, max_tokens=16000: [  # noqa: E731
+        {"text": "Cold keeps it.\nANSWER: B", "token_ids": [1], "logprobs": [0.0], "finish_reason": "stop", "n_tokens": 1}
+        for _ in seeds]
+    assert B5.run(a, tok=tiny_tok, generate_fn=gen) == 0
+    assert list((tmp_path / "store" / "runs" / "eacl_revision_1_instruct" / "B5D" / "dpo").glob("*/shard_000.parquet"))
