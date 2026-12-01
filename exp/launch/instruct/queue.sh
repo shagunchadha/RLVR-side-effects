@@ -22,6 +22,9 @@ case "$QUEUE" in first|second) ;; *) echo "queue must be first or second, not $Q
 export RESULTS_DIR="${RESULTS_DIR:-/tmp/instruct_out}"
 ST="$RESULTS_DIR/eacl_revision_1_instruct/_queue/$QUEUE"; LOGS=/tmp/instruct_logs
 mkdir -p "$ST" "$LOGS"
+# machine-readable events for the queue-end prediction (exp.analysis.instruct_eta): UTC ISO time, queue, lane, job, event
+ev() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ),$QUEUE,$LANE,$1,$2" >> "$ST/events.csv"; }
+ev - lane_start
 pending() {   # pending jobs in strict order (done / skipped ones removed)
   for J in $(grep -v '^\s*#' "exp/launch/queues/instruct_$QUEUE.txt" 2>/dev/null | tr -d '\r'); do
     { [ -f "$ST/$J.done" ] || [ -f "$ST/$J.skipped" ]; } || echo "$J"
@@ -33,10 +36,12 @@ while true; do
   mapfile -t P < <(pending)
   next="${P[0]:-}"
   if [ -z "$next" ]; then
+    ev - queue_end
     echo "$(date +%T) iqueue $QUEUE@$LANE: QUEUE END: no jobs left (tell the PI: relaunch with new work or hand the lane back)"
     echo "EXIT=0"; exit 0
   fi
   if ! runnable "$next"; then
+    ev "$next" queue_end_no_launcher
     echo "$(date +%T) iqueue $QUEUE@$LANE: QUEUE END: next job $next has no launcher yet (tell the PI: relaunch when it is ready or hand the lane back)"
     echo "EXIT=0"; exit 0
   fi
@@ -45,6 +50,7 @@ while true; do
     echo "$(date +%T) iqueue $QUEUE@$LANE: QUEUE ENDS AFTER $next (then: ${after:-nothing queued}${after:+, no launcher yet}); warn the PI now"
   fi
   LOG="$LOGS/$(echo "${next//:/_}" | tr 'A-Z' 'a-z').log"
+  ev "$next" start
   ok=0
   for attempt in 1 2; do
     [ -f "$LOG" ] && mv "$LOG" "$LOG.prev$attempt"
@@ -54,8 +60,8 @@ while true; do
     echo "$(date +%T) iqueue $QUEUE@$LANE: $next attempt $attempt failed (rc=$RC): $(grep -E 'FAILED|Error' "$LOG" | tail -1 | cut -c1-200)"
     ${INSTRUCT_PULL:-git pull -q --ff-only} || true
   done
-  if [ $ok -eq 1 ]; then touch "$ST/$next.done"; echo "$(date +%T) iqueue $QUEUE@$LANE: $next done"
-  else touch "$ST/$next.skipped"; echo "$(date +%T) iqueue $QUEUE@$LANE: $next failed twice; SKIPPED (tell the PI)"
+  if [ $ok -eq 1 ]; then touch "$ST/$next.done"; ev "$next" done; echo "$(date +%T) iqueue $QUEUE@$LANE: $next done"
+  else touch "$ST/$next.skipped"; ev "$next" skipped; echo "$(date +%T) iqueue $QUEUE@$LANE: $next failed twice; SKIPPED (tell the PI)"
     [ "$next" = "CHECK" ] && { echo "$(date +%T) iqueue $QUEUE@$LANE: render check failed; stopping the lane"; echo "EXIT=1"; exit 1; }
   fi
 done

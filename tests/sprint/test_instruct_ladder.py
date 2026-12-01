@@ -384,6 +384,10 @@ def test_queue_ends_instead_of_idling(tmp_path):
     warn = next(i for i, l in enumerate(lines) if "QUEUE ENDS AFTER B (then: F2, no launcher yet)" in l)
     start_b = next(i for i, l in enumerate(lines) if "B attempt 1" in l)
     assert warn < start_b and "QUEUE END: next job F2 has no launcher yet" in out
+    from exp.analysis import instruct_eta as E                       # the events the queue-end prediction reads
+    evs = E.read_events(tmp_path / "a" / "out" / "eacl_revision_1_instruct" / "_queue" / "first" / "events.csv")
+    assert [(e["job"], e["event"]) for e in evs] == [("-", "lane_start"), ("A", "start"), ("A", "done"), ("B", "start"),
+                                                      ("B", "done"), ("F2", "queue_end_no_launcher")]
     rc, out, ran = _queue_run(tmp_path / "b", "second", [], [])
     assert rc == 0 and ran == [] and "QUEUE END: no jobs left" in out                 # queue second: same rule
     rc, out, ran = _queue_run(tmp_path / "c", "second", ["A", "B"], ["A", "B"], fail=("A",))
