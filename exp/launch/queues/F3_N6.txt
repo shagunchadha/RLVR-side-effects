@@ -1,8 +1,8 @@
-# F3 continuation units for N6, top to bottom (exp/jobs/F3_continue.py UNITS). Re-read after a git pull before every
-# unit, so units can be moved between lanes (never move a running one). Split by expected tokens (Dec 1).
-B4:rl_zero_general
-B4:base
-B3:sft
-B7:sft
+# F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
+# Order (PI, Dec 1): fewest capped generations first, so as little as possible runs before the early-stop decision.
 frozen:sft
-frozen_matched:sft
+frozen:rlvr
+B7:sft
+B4:rl_zero_code
+B6:cal__dpo
+B4:rl_zero_general
