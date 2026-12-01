@@ -1068,3 +1068,17 @@ Written before the parity check has run on a GPU.
 - **Raw material saved:** for every sequence, engine and intervention, the final-norm hidden states (bf16; exactly the input of the logit matmul, so every logit is recomputable with the pinned `lm_head`) and each position's top-100 logits, under `progress/eacl_revision_1/F2/parity_v2/` of `<owner>/rlvr-se-runs`. Full-vocabulary logits (~2.6 GB per tensor) are not stored.
 - **Then the decisive test:** if v2 passes, the submitted M5 design (layer 19; 24 EVAL A wordings and 25 D items; submitted conditions and seeds; 3,000-token cap) is rerun on the vLLM eager path. vLLM is cleared for F2 only if it reproduces the submitted HF-generated M5 numbers (Table 8 and Figure 3b) within their CIs.
 - **If either step fails:** F2 uses HF generate with hooks, as submitted, and the PI is given the revised GPU hours and the effect on the Dec 4 handover.
+
+### Third note to amendment 18 (Dec 1, 2026): M5 reproduction rule, written before the reproduction runs (PI)
+
+Applies to F2 step 0 (`exp/jobs/F2_m5repro.py`, job F2R): the submitted M5 design rerun on the vLLM eager hook path, after parity v2 passes. Analysis: `exp/analysis/f2_m5repro.py`.
+
+- **The 31 numbers:** Table 8 (nine conditions × Δ A think tokens, Δ D think tokens, Δ A readout P(1)+P(5), each vs the model's own seed-0 baseline, paired by item; the submitted CIs are recomputed with `m5_summary`'s bootstrap labels and equal the paper's) and Figure 3b (mean A think tokens of RLVR seed 0, RLVR "seed 2" (= seed 1), RLVR ablated, DPO; percentile bootstrap over the 24 A items).
+- **Miss:** the vLLM run's estimate lies outside the submitted 95% CI.
+- **Threshold (PI: resampled, not binomial):** the vLLM run is a fresh one-seed run, so misses are expected by chance, and the 31 numbers share generations, so misses are not independent. A simulated independent rerun's estimate is θ_b + θ_b′ − θ̂, where b, b′ are two independent joint resamples of the submitted A and D items (one draw for all 31 numbers, keeping their dependence); misses are counted against the fixed submitted CIs. 10,000 simulated reruns. **Threshold = their 95th percentile = 11** (mean 5.3), computed on CPU from the submitted shard before any vLLM M5 generation. Binomial(31, 0.17) = 9 is reported beside it.
+- **Must not reverse** (a miss in the opposite direction fails the reproduction whatever the count):
+  - ablation Δ A tokens (−669 [−1002, −352]): fails if the vLLM estimate is above −352;
+  - Figure 3b, RLVR ablated (506 [407, 662]) vs DPO (523 [470, 578]): fails if the ablated length is above its CI or DPO's is below its CI (the ablated length moving away from DPO's on the long side);
+  - ablation leaves extremity intact, Δ P(extreme) (+0.128 [−0.117, +0.371]): fails if below −0.117;
+  - App. D.5 steering signs, Δ P(extreme): RLVR −offset α = 1 (+0.350 [+0.125, +0.578]) fails if below +0.125; DPO +offset α = 1 (+0.184 [−0.013, +0.390]) fails if below −0.013.
+- **Pass:** misses ≤ 11 and no must-not-reverse failure → vLLM is cleared for F2. Otherwise F2 uses HF generate with hooks, and the PI gets the revised GPU hours and the effect on the Dec 4 handover. Every miss is listed either way.
