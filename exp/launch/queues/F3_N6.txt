@@ -1,10 +1,7 @@
 # F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
-# N6 (Dec 1): the frozen units and all big units, so the big units run on one lane (PI); five small units moved to N2.
+# N6 (Dec 1, re-planned by the PI): frozen units, then B4 General, then F4's Mix. F2 pre-empts when ready.
 frozen:sft
 frozen_matched:sft
 frozen:rlvr
-B6:cal__dpo
-B6:cal__rlvr
-B4:rl_zero_math
 B4:rl_zero_general
 F4B4:rl_zero_mix

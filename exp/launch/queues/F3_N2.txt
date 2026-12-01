@@ -1,8 +1,11 @@
 # F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
-# N2 (Dec 1): small units that N6 had not started, run after the F2 parity check so N2 never empties (operations.md);
-# F2 pre-empts them as soon as its code is ready (they resume from saved progress).
+# N2 (Dec 1, re-planned by the PI): after the F2 parity check, small units, both B6 calibration units, then B4 Math,
+# so N2 never runs dry before F2 is ready. F2 pre-empts F3 the moment it is ready (F3 resumes from saved progress).
 B6:ref__dpo
 B7:sft
 B3:sft
 B4:rl_zero_code
 B4:base
+B6:cal__dpo
+B6:cal__rlvr
+B4:rl_zero_math
