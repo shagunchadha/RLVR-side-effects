@@ -1098,3 +1098,12 @@ Written after parity v2 and before the M5 reproduction runs.
   3. if neither fits the schedule, the PI gets a reduced F2 plan (random-direction controls at layer 19 first).
 - Disclosure ledger entry of Dec 1.
 
+
+### Fifth note to amendment 18 (Dec 2, 2026): M5 reproduction, run 1 not reproduced; cause found; rerun with the submitted run's sampling
+
+Written after reproduction run 1 and before run 2 (step 1 of the fourth Dec 1 note: diagnose, fix, rerun).
+
+- **Run 1** (vLLM eager, sampling 0.6 / 0.95 with no top-k; N2, Dec 2 00:40 IST): 11 misses of 31 (threshold 11), but one claim broke: RLVR −offset (α = 1) Δ P(extreme) −0.003 (submitted +0.350). **Not reproduced.** `results/eacl_revision_1/F2/m5repro_v1_no_topk.{md,json}`. The offset and backtracking direction recomputed by M5's code matched the submitted shard exactly (AUC 0.8470, cosine 0.0323, offset norm 7.205 at layer 19).
+- **Cause:** the submitted M5 called HF `generate` with temperature and top_p only. Neither checkpoint's `generation_config.json` sets `top_k`, so transformers applied its global default **top_k = 50** (`GenerationConfig._get_default_generation_params`). The submitted M5 therefore sampled with top-k 50, unlike its registration (model-default 0.6 / 0.95) and unlike every vLLM job. Run 1 sampled without top-k, so even its unintervened baselines differ (RLVR A think tokens 1,548 vs 1,175). This is a property of the submitted M5 run, recorded in `known_issues.md` as a paper-revision item.
+- **Run 2:** identical to run 1 except vLLM samples with top_k = 50, as the submitted run did (F2R job config version 2). Same rule (third and fourth Dec 1 notes), unchanged. Run 1 is kept and reported.
+- **Not decided here:** which sampling F2's new conditions use (the registered 0.6 / 0.95 without top-k, consistent with B1 and the other jobs, or top-k 50 for comparability with the submitted M5). That goes to the PI with the run-2 result.

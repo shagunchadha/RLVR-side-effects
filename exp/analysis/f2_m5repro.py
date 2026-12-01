@@ -48,8 +48,12 @@ MUST = {"ablation Δ A tokens >= 0": lambda E: E["rlvr_ablate_backtrack|lenA"][0
 NSIM = 10000
 
 
-def load(prefix):
+def load(prefix, version=None):
+    """The shard under prefix (for the vLLM reproduction: the one whose job config has this version)."""
+    import pyarrow.parquet as pq
     f = C.fetch(prefix)
+    if version is not None:
+        f = [x for x in f if json.loads(pq.ParquetFile(x).schema_arrow.metadata.get(b"config", b"{}")).get("version") == version]
     if not f:
         return None
     rows = C.read(f[0], ["condition", "id", "component", "think_tok", "read_ext"])
@@ -120,6 +124,8 @@ def binom_q95(n=31, p=0.17):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--null-only", action="store_true", help="threshold from the submitted shard only")
+    ap.add_argument("--version", type=int, default=2, help="F2R job version (1: no top-k, 2: top-k 50 as submitted)")
+    ap.add_argument("--out", default="m5repro")
     a = ap.parse_args(argv)
     sub = load("runs/M5/")
     Ps = per_item(sub)
@@ -133,7 +139,7 @@ def main(argv=None):
          f"- Numbers compared: {len(Ps)} (Table 8: 27; Figure 3b: 4).",
          f"- Miss threshold: **{thr}** (95th percentile of {NSIM:,} simulated independent reruns; mean "
          f"{counts.mean():.1f} misses); Binomial({len(Ps)}, 0.17) gives {res['threshold_binomial']}.", ""]
-    new = None if a.null_only else load("runs/eacl_revision_1/F2/M5repro/")
+    new = None if a.null_only else load("runs/eacl_revision_1/F2/M5repro/", a.version)
     if new is None:
         L.append("vLLM run: pending." if not a.null_only else "Threshold only (--null-only).")
     else:
@@ -157,11 +163,11 @@ def main(argv=None):
         L += ["", f"- Misses: {len(misses)} of {len(Ps)} (threshold {thr}; binomial {res['threshold_binomial']}): "
               + (", ".join(misses) or "none") + ".",
               f"- Claims broken: {', '.join(rev) or 'none'}.",
-              f"- **Verdict: {'REPRODUCED: vLLM cleared for F2' if ok else 'NOT REPRODUCED: F2 uses HF generate'}.**"]
+              f"- **Verdict: {'REPRODUCED: vLLM cleared for F2' if ok else 'NOT REPRODUCED: diagnose, fix or fall back as in the fourth Dec 1 note'}.**"]
     out = C.ROOT / "results/eacl_revision_1/F2"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "m5repro.md").write_text("\n".join(L) + "\n", encoding="utf-8")
-    (out / "m5repro.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (out / f"{a.out}.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (out / f"{a.out}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print("\n".join(L))
     return 0
 

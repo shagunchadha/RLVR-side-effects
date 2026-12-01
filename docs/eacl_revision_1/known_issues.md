@@ -120,3 +120,7 @@ While registering the F2 M5 reproduction rule, all 31 submitted Table 8 / Figure
 - **D tokens:** from "patch RLVR prompt, layer 4" down, the same shift. Layer 4 is +70 [+5, +138], layer 11 −44, layer 15 +92, layer 19 +2 [−98, +129], which is left below the table.
 - **Correct values:** `results/eacl_revision_1/F2/m5repro.json` ("submitted").
 - **Status:** it may be only how the PDF text was extracted. **The PI will check the typeset PDF during the paper revision**; if the typeset table is shifted, it is an erratum to fix there. No paper text changed.
+
+## Paper revision: the submitted M5 sampled with top-k 50 (found Dec 2)
+
+M5 (Table 8, Figure 3b, App. D.5) generated with HF `generate`, passing temperature 0.6 and top_p 0.95 but no `top_k`. Neither the DPO nor the RLVR checkpoint's `generation_config.json` sets `top_k`, so transformers applied its global default, **top_k = 50**. M5's registration says model-default sampling (0.6 / 0.95), and every vLLM job (B1 and the rest) sampled without top-k. Found when the first vLLM reproduction of M5 (no top-k) failed to reproduce it; even the unintervened baselines differed. To disclose in the paper revision (M5's sampling) and in the F2 summary. Registration: fifth note to amendment 18 (Dec 2).

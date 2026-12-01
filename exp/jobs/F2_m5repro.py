@@ -47,7 +47,7 @@ def job_config(a, sampling):
     from ..revision.f2_parity import PRODUCTION_ENGINE
     cfg = M5.job_config(a, sampling)
     cfg.update(job="F2R", generation="vLLM in-process hooks", engine=dict(PRODUCTION_ENGINE),
-               request_seed="condition seed x 1000 + item index", version=1)
+               request_seed="condition seed x 1000 + item index", version=2)
     return cfg
 
 
@@ -158,8 +158,8 @@ def _patch_multi(st, prompts):
 def vgenerate(llm, tok, items, sampling, cap, seed):
     from vllm import SamplingParams
     reqs = [{"prompt_token_ids": H.prompt_ids(tok, it["messages"])} for it in items]
-    sps = [SamplingParams(temperature=sampling["temperature"], top_p=sampling["top_p"], max_tokens=cap,
-                          seed=seed * 1000 + i) for i in range(len(items))]
+    sps = [SamplingParams(temperature=sampling["temperature"], top_p=sampling["top_p"], top_k=int(sampling["top_k"]),
+                          max_tokens=cap, seed=seed * 1000 + i) for i in range(len(items))]
     outs = llm.generate(reqs, sps, use_tqdm=False)
     rows = []
     for it, o in zip(items, outs):
@@ -175,6 +175,9 @@ def run(args, load=None):
     a = args.job_args
     os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
     sampling = H.resolve_sampling(*C.ckpt("dpo"), {"temperature": None, "top_p": None, "top_k": None})
+    # version 2 (Dec 2): the submitted M5 sampled with HF generate's global default top_k = 50 (neither checkpoint's
+    # generation_config sets top_k, and M5 did not pass one); the reproduction samples as the submitted run did
+    sampling = {**sampling, "top_k": 50, "top_k_source": "transformers GenerationConfig global default, as in the submitted M5"}
     st = S.Store("eacl_revision_1/F2/M5repro", "dpo_rlvr", job_config(a, sampling))
     if st.done(0):
         print("F2R exists; skipping")
