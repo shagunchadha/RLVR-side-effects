@@ -55,3 +55,25 @@ def test_hook_counters(tiny_model):
     assert F.hooks_fired(counts, len(layers), "steer")
     assert not F.hooks_fired({"steps": 1, 0: 1}, len(layers), "none")              # layer 1 never ran
     assert not F.hooks_fired({"steps": 1, 0: 1, 1: 1}, len(layers), "steer")        # intervention never ran
+
+
+def test_v2_metrics_and_verdict():
+    torch = pytest.importorskip("torch")
+    g = torch.Generator().manual_seed(1)
+    T, V = 50, 300
+    lr0 = torch.randn(T, V, generator=g) * 3
+    lv0 = lr0 + torch.randn(T, V, generator=g) * 0.01                   # engine noise
+    shift = torch.randn(T, V, generator=g)
+    lrk, lvk = lr0 + shift, lv0 + shift                                   # identical effect in both engines
+    base = F.position_metrics(lr0, lv0)
+    eff = F.position_metrics(lr0, lv0, lrk, lvk)
+    assert base["gap"].shape == (T,) and float(eff["gap"].max()) < 0.05
+    assert F.v2_verdict(base, eff)["logit_pass"]
+    bad = F.position_metrics(lr0, lv0, lrk, lvk + torch.randn(T, V, generator=g) * 2)   # vLLM effect differs
+    r = F.v2_verdict(base, bad)
+    assert not r["logit_pass"] and not r["kl_pass"] and not r["pass"]
+    # only the top-20 HF tokens count: a huge gap on a tail token does not move the readout
+    lv_tail = lv0.clone()
+    tail = lr0.argmin(-1)
+    lv_tail[torch.arange(T), tail] += 50
+    assert float(F.position_metrics(lr0, lv_tail)["gap"].max()) < 0.05

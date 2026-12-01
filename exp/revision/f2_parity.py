@@ -22,6 +22,21 @@ Logits: lm_head(final norm) at every position from the captured final-norm hidde
 matmul, compared in fp32. Then throughput is re-timed in the production configuration (128 sampled generations up
 to 2,048 tokens, without and with a steering hook).
 Writes $RESULTS_DIR/eacl_revision_1/F2/parity.json.
+
+Version 2 (--v2; amendment 18 note of Dec 1, second parity note, PI): the max-based rule above passed on Dec 1 but is
+set aside as uninformative (its baseline gap B = 9.38 logits is set by bf16 noise on one tail token; the absolute rule
+fails with no intervention). Readouts per position, then pooled over all positions of the 20 sequences:
+  logit gap  max over the position's top-20 HF tokens (baseline: HF no-intervention top-20; effects: the union of HF
+             top-20 without and with the intervention) of |vLLM - HF| (baseline) or |E_k,vLLM - E_k,HF| (effects);
+             summarised by its 99th percentile.  Pass for k: P99(effect gap) <= P99(baseline gap) = B99.
+  top-1      share of positions where the vLLM and HF argmax tokens differ: d_0 without, d_k with intervention k.
+             Pass for k: d_k - d_0 <= d_0 (the intervention adds no more disagreement than the baseline has).
+  KL         KL(HF || vLLM) over the full vocabulary (fp32 softmax); K_0, K_k their 99th percentiles.
+             Pass for k: K_k - K_0 <= K_0.
+k passes iff all three pass; the check passes iff steer, ablate and patch pass. The raw material is saved: the
+final-norm hidden states of every sequence (bf16, exactly the input of the logit matmul, so all logits are
+recomputable) and each position's top-100 logits, per engine and intervention, under F2/parity_v2/.
+Writes $RESULTS_DIR/eacl_revision_1/F2/parity_v2.json (parity.json, version 1, is kept).
 """
 import argparse
 import json
@@ -107,6 +122,42 @@ def hooks_fired(counts, n_layers, kind):
         (kind == "none" or counts.get("intervention", 0) == steps)
 
 
+TOPK, Q = 20, 0.99
+
+
+def position_metrics(lr0, lv0, lrk=None, lvk=None, topk=TOPK):
+    """Per-position readouts for one sequence ([T, V] fp32 logits, HF r / vLLM v, without 0 / with k).
+    Without k: baseline (gap over HF top-k, argmax disagreement, KL(HF||vLLM)). With k: the effect gap over the union
+    of the HF top-k without and with k, and the disagreement and KL under k."""
+    import torch
+    if lrk is None:
+        idx = lr0.topk(topk, dim=-1).indices
+        gap = (lv0 - lr0).gather(-1, idx).abs().amax(-1)
+        lr, lv = lr0, lv0
+    else:
+        idx = torch.cat([lr0.topk(topk, dim=-1).indices, lrk.topk(topk, dim=-1).indices], -1)
+        gap = ((lvk - lv0) - (lrk - lr0)).gather(-1, idx).abs().amax(-1)
+        lr, lv = lrk, lvk
+    dis = (lr.argmax(-1) != lv.argmax(-1)).float()
+    pr = torch.log_softmax(lr, -1)
+    kl = (pr.exp() * (pr - torch.log_softmax(lv, -1))).sum(-1).clamp_min(0)
+    return {"gap": gap, "dis": dis, "kl": kl}
+
+
+def v2_verdict(base, eff):
+    """base / eff: {"gap","dis","kl"} 1-d tensors pooled over all positions (eff for one intervention)."""
+    import torch
+    B99 = float(torch.quantile(base["gap"], Q))
+    E99 = float(torch.quantile(eff["gap"], Q))
+    d0, dk = float(base["dis"].mean()), float(eff["dis"].mean())
+    K0, Kk = float(torch.quantile(base["kl"], Q)), float(torch.quantile(eff["kl"], Q))
+    r = {"B99": B99, "effect_gap_p99": E99, "logit_pass": E99 <= B99,
+         "top1_disagree_base": d0, "top1_disagree": dk, "top1_pass": dk - d0 <= d0,
+         "kl_p99_base": K0, "kl_p99": Kk, "kl_pass": Kk - K0 <= K0}
+    r["pass"] = r["logit_pass"] and r["top1_pass"] and r["kl_pass"]
+    return r
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--ckpt", default="rlvr")
@@ -114,6 +165,8 @@ def main(argv=None):
     p.add_argument("--n", type=int, default=20)
     p.add_argument("--think-tokens", type=int, default=512)
     p.add_argument("--gpu-mem", type=float, default=0.45)
+    p.add_argument("--v2", action="store_true", help="the Dec 1 second-note readouts; saves the raw material")
+    p.add_argument("--no-timing", action="store_true")
     a = p.parse_args(argv)
     os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
     import torch
@@ -241,11 +294,37 @@ def main(argv=None):
     out["pass"] = all(v["pass"] for v in out["per_kind"].values())
     out["registered_abs_rule_pass"] = all(v["registered_abs_rule_pass"] for v in out["per_kind"].values())
 
+    out_dir = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "eacl_revision_1/F2"
+    if a.v2:
+        raw = out_dir / "parity_v2"
+        raw.mkdir(parents=True, exist_ok=True)
+        for eng, D in (("hf", ref), ("vllm", vl)):
+            for k, per in D.items():
+                torch.save({iid: h.to(torch.bfloat16) for iid, h in per.items()}, raw / f"hidden_{eng}_{k}.pt")
+                tk = {iid: logits(h).topk(100, dim=-1) for iid, h in per.items()}
+                torch.save({iid: {"values": t.values, "indices": t.indices.to(torch.int32)} for iid, t in tk.items()},
+                           raw / f"top100_{eng}_{k}.pt")
+        pool = lambda ms: {m: torch.cat([x[m] for x in ms]) for m in ("gap", "dis", "kl")}  # noqa: E731
+        base = pool([position_metrics(logits(ref["none"][i]), logits(vl["none"][i])) for i, _p, _s in seqs])
+        out["v2"] = {"rule": "per kind: P99 top-20 effect gap <= P99 top-20 baseline gap; top-1 disagreement d_k - d_0 "
+                             "<= d_0; P99 KL(HF||vLLM) K_k - K_0 <= K_0 (amendment 18, second parity note, Dec 1)",
+                     "n_positions": int(base["gap"].numel()), "per_kind": {}}
+        for k in ("steer", "ablate", "patch"):
+            eff = pool([position_metrics(logits(ref["none"][i]), logits(vl["none"][i]), logits(ref[k][i]),
+                                         logits(vl[k][i])) for i, _p, _s in seqs])
+            r = v2_verdict(base, eff)
+            out["v2"]["per_kind"][k] = r
+            print(f"v2 {k:7s} effect gap P99 {r['effect_gap_p99']:.4f} vs B99 {r['B99']:.4f}; top-1 disagree "
+                  f"{r['top1_disagree']:.4f} vs base {r['top1_disagree_base']:.4f}; KL P99 {r['kl_p99']:.2e} vs base "
+                  f"{r['kl_p99_base']:.2e}: {'PASS' if r['pass'] else 'FAIL'}")
+        out["v2"]["pass"] = all(r["pass"] for r in out["v2"]["per_kind"].values())
+        print("F2 PARITY v2", "PASSED" if out["v2"]["pass"] else "FAILED")
+
     # ------------------------------------------------------------------ re-time in the production configuration
-    prompts = ([{"prompt_token_ids": s[1]} for s in seqs] * 7)[:128]
+    prompts = [] if a.no_timing else ([{"prompt_token_ids": s[1]} for s in seqs] * 7)[:128]
     spg = [SamplingParams(temperature=0.6, top_p=0.95, max_tokens=2048, seed=i) for i in range(len(prompts))]
     timing = {}
-    for k in ("none", "steer"):
+    for k in (() if a.no_timing else ("none", "steer")):
         def run(_model, k=k):
             store["hs"] = [] if k == "none" else [store["layers"][a.layer].register_forward_hook(
                 hook_fn("steer", vec=vec), with_kwargs=True)]
@@ -258,8 +337,9 @@ def main(argv=None):
         ntok = sum(len(x.outputs[0].token_ids) for x in outs)
         timing[k] = {"tokens": ntok, "seconds": round(dt, 1), "tok_per_s": round(ntok / dt, 1)}
         print(f"timing {k}: {ntok} tokens in {dt:.0f}s = {ntok / dt:.0f} tok/s")
-    out["timing_eager"] = timing
-    dst = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "eacl_revision_1/F2/parity.json"
+    if timing:
+        out["timing_eager"] = timing
+    dst = out_dir / ("parity_v2.json" if a.v2 else "parity.json")
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps(out, indent=1))
     print("F2 PARITY", "PASSED" if out["pass"] else "FAILED",
