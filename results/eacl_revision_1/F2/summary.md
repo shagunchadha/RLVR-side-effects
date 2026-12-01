@@ -1,0 +1,24 @@
+# F2 summary: interventions (registration amendment 18, F2)
+
+**Status: in progress.** The engine check is done; the F2 production job has not run.
+
+## Must be reported here (PI instructions, Dec 1–2)
+
+- **Engine check, in full:**
+  - parity v1: passed, but set aside as uninformative;
+  - parity v2: failed under its rule, verdict not rescored; its √2 flaw was found after the result;
+  - M5 reproduction run 1 (registered sampling, no top-k): not reproduced, 11 of 31 misses, one claim broken;
+  - M5 reproduction run 2 (top-k 50, chosen after run 1's result): reproduced, 7 of 31 misses.
+  - Sources: the fourth to sixth notes to amendment 18 and the Dec 1–2 ledger entries.
+- **Sampling:** F2 samples without top-k, as registered. The submitted M5 sampled with HF's default top-k 50; disclose this.
+- **App. D.5 under the CI rule, whatever F2 shows.** Report this comparison explicitly:
+
+  | | RLVR −offset (α = 1), Δ P(extreme) | DPO +offset (α = 1), Δ P(extreme) |
+  |---|---|---|
+  | submitted M5 (HF, top-k 50, 24 items, 1 seed) | +0.350 [+0.125, +0.578] | +0.184 [−0.013, +0.390] |
+  | reproduction run 1 (vLLM, no top-k) | −0.003 [−0.219, +0.200] | +0.078 [−0.070, +0.229] |
+  | reproduction run 2 (vLLM, top-k 50) | +0.043 [−0.144, +0.227] | +0.053 [−0.081, +0.206] |
+  | F2 (no top-k, 48 + 50 items, 5 seeds, layer 19) | pending | pending |
+
+  Run 1 suggests App. D.5 may depend on top-k 50. If F2 gives "no evidence" in either direction, tell the PI.
+- **Section 4 ablation vs the −0.18 RLVR−DPO gap:** report F2's ablation Δ P(extreme) against that gap. In run 1 its interval did not rule out −0.18. Sampling audit, item 1, in `docs/eacl_revision_1/known_issues.md`.
