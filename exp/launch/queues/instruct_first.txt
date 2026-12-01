@@ -1,0 +1,12 @@
+# Instruct queue "first" (amendment 19, PI Dec 1): runs on whichever lane is handed over first (expected N6; the
+# handover line in docs/eacl_revision_1/status.md names it). Single-lane order:
+# render check, then B1-I -> B8-I -> CAP-I (units in instruct_CAP_first.txt; DPO and RL AIME first) -> B5-I -> B2-I -> B6-I (iii, iv).
+# When the second lane arrives, the remaining Tier 1 is split between this file and instruct_second.txt, then Tier 2.
+# Jobs are exp/launch/instruct/<JOB>.sh. Edit only at a job boundary; never move a running job.
+CHECK
+B1
+B8
+CAP
+B5
+B2
+B6

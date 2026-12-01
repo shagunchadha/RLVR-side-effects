@@ -256,13 +256,13 @@ def test_instruct_queues_and_launchers():
     import shutil
     import subprocess
     from exp.run import INSTRUCT_READY
-    assert _queue("instruct_N2.txt") == ["CHECK", "B1", "B8", "CAP", "B5", "B2", "B6"]       # PI, Dec 1
-    assert _queue("instruct_N6.txt") == [] and _queue("instruct_CAP_N6.txt") == []
-    cap = _queue("instruct_CAP_N2.txt")
+    assert _queue("instruct_first.txt") == ["CHECK", "B1", "B8", "CAP", "B5", "B2", "B6"]    # PI, Dec 1
+    assert _queue("instruct_second.txt") == [] and _queue("instruct_CAP_second.txt") == []
+    cap = _queue("instruct_CAP_first.txt")
     assert cap[:4] == ["dpo:aime2024", "rlvr:aime2024", "dpo:aime2025", "rlvr:aime2025"]       # DPO and RL AIME first
     from exp.jobs.F1_capability import BENCH
     assert sorted(cap) == sorted(f"{c}:{b}" for c in ("sft", "dpo", "rlvr") for b in BENCH)   # all 15 units, once
-    for job in _queue("instruct_N2.txt"):
+    for job in _queue("instruct_first.txt"):
         f = LAUNCH / "instruct" / f"{job}.sh"
         assert f.exists(), job
     bash = shutil.which("bash")
@@ -278,7 +278,8 @@ def test_instruct_queues_and_launchers():
     common = (LAUNCH / "instruct" / "common.sh").read_text()
     assert "--ladder instruct" in common and "RESULTS_DIR:-/tmp/instruct_out" in common and "INSTRUCT_W:-/tmp/instruct_w" in common
     q = (LAUNCH / "instruct" / "queue.sh").read_text()
-    assert "eacl_revision_1_instruct/_queue" in q and "instruct_N2" in q
+    assert "eacl_revision_1_instruct/_queue/$QUEUE" in q and "instruct_$QUEUE.txt" in q   # lane-agnostic (PI, Dec 1)
+    assert not list((LAUNCH / "queues").glob("instruct_*N2*")) and not list((LAUNCH / "queues").glob("instruct_*N6*"))
 
 
 def _dry_run(tmp_path, script, *args, fail_on=None):
@@ -313,12 +314,12 @@ def test_launcher_dry_runs(tmp_path):
     rc, out, calls2 = _dry_run(tmp_path, "B1.sh")
     assert rc == 0 and len(calls2) - len(calls) == 6, "smokes are not repeated after a restart"
 
-    rc, out, calls = _dry_run(tmp_path / "cap", "CAP.sh", "N2")
+    rc, out, calls = _dry_run(tmp_path / "cap", "CAP.sh", "first")
     assert rc == 0, out
     units = [c for c in calls if "--limit" not in c]
     assert len(units) == 15 and sum("--limit" in c for c in calls) == 3      # 15 units, one smoke per checkpoint
     assert units[0].endswith("--ckpt dpo --bench aime2024") and units[1].endswith("--ckpt rlvr --bench aime2024")
-    rc, out, again = _dry_run(tmp_path / "cap", "CAP.sh", "N2")
+    rc, out, again = _dry_run(tmp_path / "cap", "CAP.sh", "first")
     assert rc == 0 and len(again) == len(calls), "finished units are not rerun"
 
     rc, out, calls = _dry_run(tmp_path / "b5", "B5.sh")

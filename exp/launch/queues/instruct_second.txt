@@ -1,0 +1,2 @@
+# Instruct queue "second" (amendment 19): empty until the second lane is handed over (after its F3 work).
+# Then: render check, and the share of the remaining Tier 1 moved here from instruct_first.txt / instruct_CAP_first.txt.

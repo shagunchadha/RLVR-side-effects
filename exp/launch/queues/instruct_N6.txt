@@ -1,2 +1,0 @@
-# Instruct lane N6 (amendment 19): empty until N6 is handed over after F3 (handover line in docs/eacl_revision_1/status.md).
-# Then: render check, and the share of the remaining Tier 1 moved here from instruct_N2.txt / instruct_CAP_N2.txt.

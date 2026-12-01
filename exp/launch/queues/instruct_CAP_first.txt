@@ -1,0 +1,18 @@
+# CAP-I units for queue "first": <ckpt>:<bench>, top to bottom (amendment 19; F1's order). DPO and RL AIME first, then MATH-500
+# and IF for all three checkpoints, SFT AIME last. Re-read after a git pull before every unit; when the second lane arrives, units not
+# yet started move to instruct_CAP_second.txt (never a running one).
+dpo:aime2024
+rlvr:aime2024
+dpo:aime2025
+rlvr:aime2025
+dpo:math500
+rlvr:math500
+sft:math500
+dpo:ifeval
+rlvr:ifeval
+sft:ifeval
+dpo:ifbench
+rlvr:ifbench
+sft:ifbench
+sft:aime2024
+sft:aime2025

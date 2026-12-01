@@ -102,6 +102,10 @@ def nltk_data(tmp_path_factory):
 
 @pytest.mark.parametrize("mod", ["instructions_test", "instructions_util_test"])
 def test_google_ifeval_unit_tests(mod, nltk_data):
+    # Google's tests call langdetect unseeded; on "THIS IS AN ENGLISH SENTENCE. EVERY LETTER IS CAPITALIZED!!!" it
+    # answers 'de' in about 4.5% of calls, so test_english_capital_checker failed intermittently (Dec 1). Seed exactly
+    # as the scoring path does before every check (scorers._seed_checkers); no checker code changes.
+    SC._seed_checkers()
     m = __import__(f"exp.vendor.ifeval_google.{mod}", fromlist=["x"])
     res = unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.loadTestsFromModule(m))
     assert res.wasSuccessful(), [str(f[0]) for f in res.failures + res.errors][:5]
@@ -166,3 +170,23 @@ def test_if_unclosed_think_follows_nothing():
     item = {"key": 1, "instruction_id_list": ["punctuation:no_comma"], "prompt": "Say hi without commas.", "kwargs": [{}]}
     s = SC.ifeval_scores(item, "<think>hi there")
     assert s == {"prompt_strict": False, "inst_strict": [False], "prompt_loose": False, "inst_loose": [False], "closed": False}
+
+
+def test_if_scoring_is_seeded_even_after_the_state_is_disturbed(nltk_data):
+    """Root cause of the Dec 1 flake: unseeded langdetect calls Google's all-caps English test sentence German in about
+    4.5% of calls. The scoring path re-seeds random and langdetect before every check, so its verdict is fixed even if
+    something else reseeds or resets them between calls. Deterministic across item order and PYTHONHASHSEED was
+    also checked on 839 official examples (docs/eacl_revision_1_instruct/known_issues.md)."""
+    import random
+    import langdetect
+    item = next(it for it in json.loads((Path(__file__).parents[2] / "items_revision" / "F1_ifeval.json")
+                                        .read_text(encoding="utf-8"))["items"] if it["id"] == "ifeval-1021")
+    # without the seed this verdict flips in about 9% of calls (measured Dec 1: 18 of 200), so 60 identical verdicts
+    # would arise by chance with probability about 0.3% if the scoring path were unseeded
+    text = "<think></think>THIS IS AN ENGLISH SENTENCE. EVERY LETTER IS CAPITALIZED!!! AMAZING."
+    seen = set()
+    for i in range(60):
+        random.seed(1000 + i)
+        langdetect.DetectorFactory.seed = None
+        seen.add(json.dumps(SC.ifeval_scores(item, text), sort_keys=True, default=str))
+    assert len(seen) == 1

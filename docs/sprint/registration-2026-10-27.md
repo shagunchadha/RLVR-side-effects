@@ -1343,3 +1343,12 @@ responses are much shorter; smoke runs replace them.
 - `results/eacl_revision_1_instruct/<job>/summary.md` and a line in `docs/eacl_revision_1_instruct/status.md`;
 - Think and Instruct estimates side by side;
 - commit and push to `eacl_revision_1_instruct`.
+
+### Note to amendment 19 (Dec 1, 2026): lane-agnostic queues (operational, PI)
+
+- **Change.** The single-lane order of §7 runs on **whichever lane is handed over first**, not on N2. The Think
+  runbook expects N6 first (`docs/eacl_revision_1/operations.md`, re-planned Dec 1).
+- **Queues are named by order:** `exp/launch/queues/instruct_first.txt` (and `instruct_CAP_first.txt`) holds the
+  single-lane order; `instruct_second.txt` stays empty until the other lane arrives. The queue state is kept per
+  queue, so a relaunched queue resumes at the right job on either notebook.
+- **Unchanged:** no design, order, item, seed or rule.
