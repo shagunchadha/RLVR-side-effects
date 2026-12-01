@@ -110,4 +110,13 @@ If our AIME 2024 or AIME 2025 score differs from the developers' (DPO→RLVR 74.
 
 ## F1: MATH-500 contradicts the hard-maths claim; paper wording deferred (PI, Nov 30)
 
-MATH-500 RLVR - DPO is +2.1 [+0.9, +3.3] points (math-verify at 65,536; n = 500, Wilcoxon p = 0.0005), so by the registered rule "RLVR is no better at hard maths than its DPO parent" is contradicted on MATH-500. AIME24 (-0.5 [-4.1, +2.5]) and AIME25 (-2.7 [-6.7, +1.2]) still hold. The developers' own numbers show the same gap (95.1 - 92.4). Options put to the PI: narrow the claim to competition maths (AIME); keep it and report the MATH-500 exception; or decide with the rest of F1 and F5. **PI decision: deferred, to be revisited later.** No paper text changed.
+MATH-500 RLVR - DPO is +2.1 [+0.9, +3.3] points (math-verify at 65,536; n = 500, Wilcoxon p = 0.0005), so by the registered rule "RLVR is no better at hard maths than its DPO parent" is contradicted on MATH-500. AIME24 (-0.5 [-4.1, +2.5]) and AIME25 (-2.7 [-6.7, +1.2]) do not contradict it, but are non-results: no evidence that RLVR is better, and an advantage of up to +2.5 / +1.2 points is not ruled out. The developers' own numbers show the same gap (95.1 - 92.4). Options put to the PI: narrow the claim to competition maths (AIME); keep it and report the MATH-500 exception; or decide with the rest of F1 and F5. **PI decision: deferred, to be revisited later.** No paper text changed.
+
+## Paper revision: Table 8 (App. D.5) may have shifted rows in the A- and D-token columns (found Dec 1)
+
+While registering the F2 M5 reproduction rule, all 31 submitted Table 8 / Figure 3b numbers were recomputed exactly from the M5 shard (`exp/analysis/f2_m5repro.py`; `results/eacl_revision_1/F2/m5repro.json`). In a text extraction of the submitted PDF, Table 8's columns do not line up with them:
+
+- **A tokens:** from "RLVR, −offset (α = 1)" down, each value appears one row too low. The extraction shows "−30 [−464, +366]" on the DPO +offset α = 1 row, but −30 is RLVR −offset's value; DPO +offset α = 1 is +192 [+23, +368]; the layer-19 patch value (+22 [−43, +88]) is left below the table.
+- **D tokens:** from "patch RLVR prompt, layer 4" down, the same shift. Layer 4 is +70 [+5, +138], layer 11 −44, layer 15 +92, layer 19 +2 [−98, +129], which is left below the table.
+- **Correct values:** `results/eacl_revision_1/F2/m5repro.json` ("submitted").
+- **Status:** it may be only how the PDF text was extracted. **The PI will check the typeset PDF during the paper revision**; if the typeset table is shifted, it is an erratum to fix there. No paper text changed.
