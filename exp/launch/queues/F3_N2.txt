@@ -1,2 +1,8 @@
-# F3 units for N2: none (Dec 1). All F3 units are queued on N6 (exp/launch/queues/F3_N6.txt); N2 runs F2.
-# To move a unit here, delete it from F3_N6.txt and add it below (never a unit that is running).
+# F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
+# N2 (Dec 1): small units that N6 had not started, run after the F2 parity check so N2 never empties (operations.md);
+# F2 pre-empts them as soon as its code is ready (they resume from saved progress).
+B6:ref__dpo
+B7:sft
+B3:sft
+B4:rl_zero_code
+B4:base
