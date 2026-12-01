@@ -1,0 +1,102 @@
+job,arm,cap,n,capped,frac,over_1pct,note
+frozen full run,sft A,4000,144,3,0.020833333333333332,False,"per component, for information"
+frozen full run,sft B,4000,40,0,0.0,False,"per component, for information"
+frozen full run,sft C,4000,80,0,0.0,False,"per component, for information"
+frozen full run,sft D,4000,300,4,0.013333333333333334,False,"per component, for information"
+frozen full run,sft E,16000,50,0,0.0,False,"per component, for information"
+frozen full run,sft (all components),"4,000 / E 16,000",614,7,0.011400651465798045,True,continued as a sensitivity analysis; frozen results stay the frozen results
+frozen full run,dpo A,4000,144,0,0.0,False,"per component, for information"
+frozen full run,dpo B,4000,40,0,0.0,False,"per component, for information"
+frozen full run,dpo C,4000,80,1,0.0125,False,"per component, for information"
+frozen full run,dpo D,4000,300,2,0.006666666666666667,False,"per component, for information"
+frozen full run,dpo E,16000,50,0,0.0,False,"per component, for information"
+frozen full run,dpo (all components),"4,000 / E 16,000",614,3,0.004885993485342019,False,
+frozen full run,rlvr A,4000,144,5,0.034722222222222224,False,"per component, for information"
+frozen full run,rlvr B,4000,40,1,0.025,False,"per component, for information"
+frozen full run,rlvr C,4000,80,3,0.0375,False,"per component, for information"
+frozen full run,rlvr D,4000,300,3,0.01,False,"per component, for information"
+frozen full run,rlvr E,16000,50,1,0.02,False,"per component, for information"
+frozen full run,rlvr (all components),"4,000 / E 16,000",614,13,0.021172638436482084,True,continued as a sensitivity analysis; frozen results stay the frozen results
+frozen matched-prompt SFT rerun,sft A,4000,144,1,0.006944444444444444,False,"per component, for information"
+frozen matched-prompt SFT rerun,sft B,4000,40,0,0.0,False,"per component, for information"
+frozen matched-prompt SFT rerun,sft C,4000,80,3,0.0375,False,"per component, for information"
+frozen matched-prompt SFT rerun,sft D,4000,300,6,0.02,False,"per component, for information"
+frozen matched-prompt SFT rerun,sft E,16000,50,0,0.0,False,"per component, for information"
+frozen matched-prompt SFT rerun,sft (all components),"4,000 / E 16,000",614,10,0.016286644951140065,True,"continued as a sensitivity analysis, as the frozen run"
+B1,dpo__sys-own,16000,960,0,0.0,False,
+B1,dpo__sys-own (bridge 0.7/0.9),16000,240,0,0.0,False,
+B1,rlvr__sys-own (bridge 0.7/0.9),16000,240,0,0.0,False,
+B1,rlvr__sys-own,16000,960,0,0.0,False,
+B1,sft__sys-dpo_default,16000,960,5,0.005208333333333333,False,
+B1,sft__sys-own (bridge 0.7/0.9),16000,240,2,0.008333333333333333,False,
+B1,sft__sys-own,16000,960,4,0.004166666666666667,False,
+B2,dpo__sys-own,16000,1680,0,0.0,False,
+B2,rlvr__sys-own,16000,1680,0,0.0,False,
+B2,sft__sys-own,16000,1680,6,0.0035714285714285713,False,
+B3,dpo__sys-own cap=True fmt=strict,16000,980,0,0.0,False,
+B3,dpo__sys-own cap=True fmt=bare,16000,980,1,0.0010204081632653062,False,
+B3,dpo__sys-own cap=False fmt=strict,16000,980,0,0.0,False,
+B3,dpo__sys-own cap=False fmt=bare,16000,980,1,0.0010204081632653062,False,
+B3,rlvr__sys-own cap=True fmt=strict,16000,980,0,0.0,False,
+B3,rlvr__sys-own cap=True fmt=bare,16000,980,0,0.0,False,
+B3,rlvr__sys-own cap=False fmt=strict,16000,980,0,0.0,False,
+B3,rlvr__sys-own cap=False fmt=bare,16000,980,0,0.0,False,
+B3,sft__sys-own cap=True fmt=strict,16000,980,4,0.004081632653061225,False,
+B3,sft__sys-own cap=True fmt=bare,16000,980,4,0.004081632653061225,False,
+B3,sft__sys-own cap=False fmt=strict,16000,980,24,0.024489795918367346,True,
+B3,sft__sys-own cap=False fmt=bare,16000,980,17,0.017346938775510204,True,
+B4,base,2048,1140,79,0.06929824561403508,True,
+B4,rl_zero_code,16000,1140,42,0.03684210526315789,True,
+B4,rl_zero_general,16000,1140,318,0.2789473684210526,True,
+B4,rl_zero_if,16000,1140,0,0.0,False,
+B4,rl_zero_math,16000,1140,246,0.21578947368421053,True,
+B5,rlvr@main__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_0025__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_0050__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_0075__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_0150__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_0250__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_0425__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_0775__sys-own,16000,480,0,0.0,False,
+B5,rlvr@step_1375__sys-own,16000,480,0,0.0,False,
+B5D,rlvr@main,16000,1000,0,0.0,False,
+B5D,rlvr@step_0025,16000,1000,0,0.0,False,
+B5D,rlvr@step_0050,16000,1000,0,0.0,False,
+B5D,rlvr@step_0075,16000,1000,0,0.0,False,
+B5D,rlvr@step_0150,16000,1000,0,0.0,False,
+B5D,rlvr@step_0250,16000,1000,0,0.0,False,
+B5D,rlvr@step_0425,16000,1000,0,0.0,False,
+B5D,rlvr@step_0775,16000,1000,0,0.0,False,
+B5D,rlvr@step_1375,16000,1000,0,0.0,False,
+B6,cal__dpo,16000,1500,132,0.088,True,
+B6,cal__rlvr,16000,1500,153,0.102,True,
+B6,pos__dpo,16000,536,144,0.26865671641791045,True,"B6 (i): superseded by F1, not continued"
+B6,pos__rlvr,16000,536,156,0.291044776119403,True,"B6 (i): superseded by F1, not continued"
+B6,ref__dpo,16000,1000,17,0.017,True,
+B6,ref__rlvr,16000,1000,1,0.001,False,
+B7,dpo__sys-own,16000,500,2,0.004,False,
+B7,rlvr__sys-own,16000,500,0,0.0,False,
+B7,sft__sys-dpo_default,16000,500,23,0.046,True,
+B8,dpo__sys-own,16000,1200,0,0.0,False,
+B8,rlvr__sys-own,16000,1200,0,0.0,False,
+B8,sft__sys-dpo_default,16000,1200,9,0.0075,False,
+PH,prefix dpo -> dpo,16000,882,0,0.0,False,
+PH,prefix rlvr -> dpo,16000,882,0,0.0,False,
+PH,prefix dpo -> rlvr,16000,882,0,0.0,False,
+PH,prefix rlvr -> rlvr,16000,882,0,0.0,False,
+M5,rlvr_base_s0,3000,49,1,0.02040816326530612,True,"covered by F2 (runs at 32,768 from the start)"
+M5,rlvr_base_s1,3000,49,1,0.02040816326530612,True,"covered by F2 (runs at 32,768 from the start)"
+M5,rlvr_minus_offset_0.5,3000,49,3,0.061224489795918366,True,"covered by F2 (runs at 32,768 from the start)"
+M5,rlvr_minus_offset_1.0,3000,49,2,0.04081632653061224,True,"covered by F2 (runs at 32,768 from the start)"
+M5,rlvr_minus_offset_2.0,3000,49,9,0.1836734693877551,True,"covered by F2 (runs at 32,768 from the start)"
+M5,rlvr_ablate_backtrack,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_base_s0,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_plus_offset_0.5,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_plus_offset_1.0,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_plus_offset_2.0,3000,49,5,0.10204081632653061,True,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_patch_L4,3000,49,1,0.02040816326530612,True,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_patch_L11,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_patch_L15,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_patch_L19,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_patch_L23,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
+M5,dpo_patch_L29,3000,49,0,0.0,False,"covered by F2 (runs at 32,768 from the start)"
