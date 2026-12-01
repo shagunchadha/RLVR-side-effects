@@ -39,3 +39,19 @@ def test_hooks_match_m5_and_patch_uses_positions(tiny_model):
     assert not torch.allclose(base[:4], got[:4])
     # positions >= 4 still change (they attend to the patched positions) but a patch longer than the input is harmless
     _final(tiny_model, ids, F.hook_fn("patch", patch=torch.zeros(len(ids) + 5, d)))
+
+
+def test_hook_counters(tiny_model):
+    torch = pytest.importorskip("torch")
+    layers = F.find_layers(tiny_model)
+    counts = {}
+    hs = F.counting(layers, F.find_norm(tiny_model, layers), counts)
+    d = tiny_model.config.hidden_size
+    hs.append(layers[1].register_forward_hook(F.counted(F.hook_fn("steer", vec=torch.ones(d)), counts), with_kwargs=True))
+    with torch.no_grad():
+        tiny_model(input_ids=torch.tensor([[5, 6, 7]]), use_cache=False)
+    for h in hs:
+        h.remove()
+    assert F.hooks_fired(counts, len(layers), "steer")
+    assert not F.hooks_fired({"steps": 1, 0: 1}, len(layers), "none")              # layer 1 never ran
+    assert not F.hooks_fired({"steps": 1, 0: 1, 1: 1}, len(layers), "steer")        # intervention never ran

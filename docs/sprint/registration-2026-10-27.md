@@ -1042,3 +1042,16 @@ The PI decided this on Nov 28, **before any F1 scoring** (generation had started
   - the Mix model card describes it as an Olmo 3 model loaded with standard transformers ≥ 4.57.
 - **Change (PI, Dec 1: "relabel + extra check"):** Mix is loaded from a local copy of the pinned snapshot in which only `config.json` carries exactly General's six-key fix (`exp/config.py: RELABEL`, `exp/harness.py: relabelled_path`); the weights and all other files are the pinned ones. The relabel is recorded in the B4 Mix job config. No other checkpoint is affected.
 - **Extra check, before the smoke** (`exp/revision/mix_relabel_check.py`, run by `exp/launch/F4_N6.sh`): HF loading reports no missing, unexpected or mismatched weights; the relabelled attention config equals RL-Zero Math's; logits on 5 B4 prompts are finite with sane next-token entropy, and 40 greedy tokens are logged. Any failure stops the lane. It runs on N6's GPU rather than the CPU (same checks, faster).
+
+### Note to amendment 18 (Dec 1, 2026): F2 generation-path check, fixed before it runs (PI)
+
+Written before the parity check has run on a GPU.
+
+- **Engine configuration:** the check runs in exactly the configuration F2 will use in production: vLLM 0.31.0 in-process (`VLLM_ENABLE_V1_MULTIPROCESSING=0`), `enforce_eager=True`, `compilation_config=0` (no torch.compile, no CUDA graphs: Python forward hooks on compiled or graph-captured modules can silently not fire), prefix caching off (a cached prompt computed under one intervention must never be reused under another), chunked prefill on, bf16. Throughput is re-timed in this configuration, and the F2 GPU-hour estimate is revised from it.
+- **Hooks must be shown to fire:** counting hooks on every decoder layer record calls per layer per forward step, in HF and vLLM; every layer must be called the same number of times, and the intervention hook at least once per step. A large steering vector (20× the median residual norm direction used in the check) must change the logits by more than 1.0 at some position, in both HF and vLLM. Any failure fails the check.
+- **Tolerance rule:**
+  1. Baseline gap B = max over the 20 prompts and all positions of |logit_vLLM − logit_HF| with no intervention.
+  2. For each intervention k (steer, ablate, patch), the effect E_k = logits(k) − logits(no intervention), computed within each engine. **Pass for k: max |E_k,vLLM − E_k,HF| ≤ B.**
+  3. The registered absolute rule (max |logit_vLLM − logit_HF| ≤ 0.05 under every intervention) is computed and reported too. If the effect rule passes but the absolute rule fails, the PI is told before F2 uses vLLM.
+  4. If any intervention fails rule 2, F2 uses HF generate with hooks, as submitted.
+- **Reproduction comes first:** passing parity does not replace the reproduction check. Before any new F2 condition runs, F2's production path reruns the submitted M5 design on its original subset (layer 19; the 24 EVAL A wordings and 25 D items; the submitted conditions, seeds and the 3,000-token cap) and must reproduce the submitted M5 numbers (Table 8 and Figure 3b) within their CIs. Any mismatch goes to the PI before F2 continues.
