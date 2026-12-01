@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # F2 step 0 on N2 (amendment 18, F2, Dec 1 parity notes): the submitted M5 design rerun on the vLLM eager hook path
 # (exp/jobs/F2_m5repro.py), RLVR phase then DPO phase. Decides F2's engine (fourth Dec 1 note). A smoke first
-# (2 items, 64 new tokens, both phases, throwaway local dir) exercises every hook kind, including the flat-batch patch.
+# (2 items, 1,500 new tokens, so the readout runs, both phases, throwaway local dir) exercises every hook kind, including the flat-batch patch.
 #   run by exp/launch/lane.sh (log /tmp/f2r_n2.log)
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -18,11 +18,13 @@ step() { echo "=== $(date +%T) F2R $*"; $PY -m exp.run --job F2R "$@" || { echo 
 # no traces (Dec 1)
 $PY -c "from exp import hfsync, store; hfsync.pull('$RESULTS_DIR', store.resolve_hf_repo(), jobs=['B1'])"   || { echo "FAILED: F2R B1 pull"; exit 1; }
 export M3_B1_ROOT="$RESULTS_DIR"
-if [ ! -f /tmp/.f2r_smoke_ok ]; then
+if [ ! -f /tmp/.f2r_smoke2_ok ]; then
   rm -rf /tmp/f2r_smoke
-  for ph in rlvr dpo; do STORE=local RESULTS_DIR=/tmp/f2r_smoke step --phase $ph --limit 2 --cap 64 || exit 1; done
-  touch /tmp/.f2r_smoke_ok
+  for ph in rlvr dpo; do for sg in gen read; do
+    STORE=local RESULTS_DIR=/tmp/f2r_smoke step --phase $ph --stage $sg --limit 2 --cap 1500 || exit 1
+  done; done
+  touch /tmp/.f2r_smoke2_ok
 fi
-step --phase rlvr || exit 1
-step --phase dpo || exit 1
+# vLLM generation and HF readouts in separate processes (vLLM patches the HF model class in place)
+for ph in rlvr dpo; do step --phase $ph --stage gen || exit 1; step --phase $ph --stage read || exit 1; done
 rm -rf "$HF_HUB_CACHE"; echo "=== $(date +%T) F2R_N2 done"

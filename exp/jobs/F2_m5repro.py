@@ -2,9 +2,10 @@
 two Dec 1 parity notes). vLLM is cleared for F2 only if this reproduces the submitted HF-generated M5 numbers (Table 8
 and Figure 3b) within their CIs; the comparison is exp/analysis/f2_m5repro.py.
 
-    python -m exp.run --job F2R --phase rlvr     prep (DPO + RLVR prompt residuals, offset, backtracking direction;
-                                                 HF, exactly M5's code) + the six RLVR conditions
-    python -m exp.run --job F2R --phase dpo      the ten DPO conditions, then the shard
+    python -m exp.run --job F2R --phase rlvr --stage gen    prep (DPO + RLVR prompt residuals, offset, backtracking
+                                                            direction; HF, M5's code) + the six RLVR conditions (vLLM)
+    python -m exp.run --job F2R --phase rlvr --stage read   their readouts and measures (HF; a separate process)
+    python -m exp.run --job F2R --phase dpo --stage gen|read   the ten DPO conditions; read writes the shard
 
 Identical to M5 (exp/jobs/M5_causal.py): items (24 EVAL A wordings + 25 D items), layer 19, patch layers 4 11 15 19 23
 29, alphas 0.5 1 2, conditions and their seeds (one per condition; RLVR baseline also seed 1), model-default sampling
@@ -38,6 +39,7 @@ from . import M5_causal as M5
 def add_args(p):
     M5.add_args(p)
     p.add_argument("--phase", choices=("rlvr", "dpo"), required=True)
+    p.add_argument("--stage", choices=("gen", "read"), required=True)
     p.add_argument("--gpu-mem", type=float, default=0.55)
 
 
@@ -239,57 +241,79 @@ def run(args, load=None):
         conds = [("dpo_base_s0", "none", 0.0, None, 0, {})]
         conds += [(f"dpo_plus_offset_{al}", "steer", al, a.layer, 0, {"vec": al * offset[a.layer]}) for al in M5.ALPHAS]
         conds += [(f"dpo_patch_L{li}", "patch", 0.0, li, 0, {}) for li in a.patch_layers]
+    # Two processes per phase (Dec 1): loading vLLM's Transformers backend patches the HF model class in place (its
+    # compile decorator), after which an HF model in the same process cannot run a forward. So --stage gen generates
+    # in vLLM and stores the raw generations; --stage read (no vLLM import) measures them in HF, as M5 did.
+    gprog = R.Progress(root / "gen_progress_shard0of1.csv", st.hash)
+    if a.stage == "gen":
+        todo_c = [c for c in conds if any(key(c[0], it) not in gprog.done for it in ev)]
+        if todo_c:
+            from ..revision.f2_parity import PRODUCTION_ENGINE
+            R.preflight(2 * 15, dirs=[cache])
+            maxlen = max(len(H.prompt_ids(tok, it["messages"])) for it in ev) + a.cap + 16
+            llm = H.load_vllm(*C.ckpt(ck), max_model_len=maxlen, gpu_memory_utilization=a.gpu_mem,
+                              engine=PRODUCTION_ENGINE)
+            vh = VHooks(llm)
+            for cond, kind, _alpha, layer, seed, kw in todo_c:
+                todo = [it for it in ev if key(cond, it) not in gprog.done]
+                if kind == "patch":
+                    prompts = {it["id"]: (tuple(H.prompt_ids(tok, it["messages"])),
+                                          full[it["id"]][layer].astype(np.float32)) for it in todo}
+                    vh.set("patch", layer, prompts=prompts)
+                elif kind != "none":
+                    vh.set(kind, layer, **kw)
+                t0 = time.time()
+                try:
+                    gen = vgenerate(llm, tok, todo, sampling, a.cap, seed)
+                finally:
+                    got = vh.patched() if kind == "patch" else None
+                    vh.clear()
+                if kind == "patch":
+                    bad = {i: (got.get(i, 0), len(prompts[i][0])) for i in prompts
+                           if got.get(i, 0) < len(prompts[i][0]) or got.get(i, 0) % len(prompts[i][0])}
+                    if bad:
+                        raise SystemExit(f"F2R {cond}: prompts not patched a whole number of times: {bad}")
+                for it, text, n_new in gen:
+                    gprog.add(key(cond, it), {"cond": cond, "id": it["id"], "text": text, "n_new": n_new},
+                              (time.time() - t0) / len(todo))
+                R.log(f"F2R gen {cond}: {len(todo)} generations in {time.time() - t0:.0f}s"
+                      + (f"; patched positions per prompt {sorted(set(got.values()))[:5]}" if kind == "patch" else ""))
+            del llm
+        return 0
+
     todo_c = [c for c in conds if any(key(c[0], it) not in prog.done for it in ev)]
     if todo_c:
-        from ..revision.f2_parity import PRODUCTION_ENGINE
-        R.preflight(2 * 15, dirs=[cache])
+        missing = [key(c[0], it) for c in todo_c for it in ev if key(c[0], it) not in gprog.done]
+        if missing:
+            raise SystemExit(f"F2R read: {len(missing)} generations not yet generated (run --stage gen first)")
         hf = H.load_hf(*C.ckpt(ck))                         # readouts, as submitted
         iv = M5.Intervene(hf)
-        maxlen = max(len(H.prompt_ids(tok, it["messages"])) for it in ev) + a.cap + 16
-        llm = H.load_vllm(*C.ckpt(ck), max_model_len=maxlen, gpu_memory_utilization=a.gpu_mem, engine=PRODUCTION_ENGINE)
-        vh = VHooks(llm)
         for cond, kind, alpha, layer, seed, kw in todo_c:
-            todo = [it for it in ev if key(cond, it) not in prog.done]
-            ps, pfull = None, None
-            if kind == "patch":
-                pfull = {i: v[layer] for i, v in full.items()}
-                prompts = {it["id"]: (tuple(H.prompt_ids(tok, it["messages"])), pfull[it["id"]].astype(np.float32))
-                           for it in todo}
-                vh.set("patch", layer, prompts=prompts)
-            elif kind != "none":
-                vh.set(kind, layer, **kw)
             t0 = time.time()
-            try:
-                gen = vgenerate(llm, tok, todo, sampling, a.cap, seed)
-            finally:
-                got = vh.patched() if kind == "patch" else None
-                vh.clear()
-            if kind == "patch":
-                bad = {i: (got.get(i, 0), len(prompts[i][0])) for i in prompts
-                       if got.get(i, 0) < len(prompts[i][0]) or got.get(i, 0) % len(prompts[i][0])}
-                if bad:
-                    raise SystemExit(f"F2R {cond}: prompts not patched a whole number of times: {bad}")
+            ps, pfull = None, None
             if kind == "steer":
                 iv.steer(layer, kw["vec"])
             elif kind == "ablate":
                 iv.ablate(layer, kw["unit"])
             elif kind == "patch":
+                pfull = {i: v[layer] for i, v in full.items()}
                 ps = M5.PatchRows()
                 iv.patch(layer, ps)
-            for it, text, n_new in gen:
+            todo = [it for it in ev if key(cond, it) not in prog.done]
+            for it in todo:
+                g = gprog.done[key(cond, it)]
                 row = {"condition": cond, "model": ck, "alpha": alpha, "layer": layer, "id": it["id"],
                        "component": it["component"], "seed": seed,
-                       **M5.measure(hf, tok, it, text, n_new, a.cap, ps, pfull)}
+                       **M5.measure(hf, tok, it, g["text"], int(g["n_new"]), a.cap, ps, pfull)}
                 prog.add(key(cond, it), row, (time.time() - t0) / len(todo))
             iv.clear()
-            R.log(f"F2R {cond}: {len(todo)} generations in {time.time() - t0:.0f}s"
-                  + (f"; patched positions per prompt {sorted(set(got.values()))[:5]}" if kind == "patch" else ""))
-        del llm, hf, iv
+            R.log(f"F2R read {cond}: {len(todo)} readouts in {time.time() - t0:.0f}s")
+        del hf, iv
         M5._free()
 
     allc = M5.rlvr_conditions() + ["dpo_base_s0"] + [f"dpo_plus_offset_{al}" for al in M5.ALPHAS] + \
         [f"dpo_patch_L{li}" for li in a.patch_layers]
-    if a.phase == "dpo" and all(key(c, it) in prog.done for c in allc for it in ev):
+    if a.phase == "dpo" and a.stage == "read" and all(key(c, it) in prog.done for c in allc for it in ev):
         rows = [prog.done[key(c, it)] for c in allc for it in ev]
         loc = st.write(0, 1, rows, model_repo=";".join(C.ckpt(k)[0] for k in ("dpo", "rlvr")),
                        model_sha=";".join(C.ckpt(k)[1] for k in ("dpo", "rlvr")),
