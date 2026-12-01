@@ -123,8 +123,10 @@ def _safe_push(root, repo, lane, logs):
         return False
 
 
-def run(root, repo, lane, log, every, cmd):
-    pull(root, repo)
+def run(root, repo, lane, log, every, cmd, jobs=None):
+    """jobs: restrict the initial pull to progress/<job>/** (the Instruct lane pulls only eacl_revision_1_instruct,
+    amendment 19); None = everything, as before."""
+    pull(root, repo, jobs)
     _log(f"run: {' '.join(cmd)} (log {log}; push every {every}s)")
     with open(log, "a") as f:
         p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
@@ -168,7 +170,7 @@ def main(argv=None):
         cmd = rest
         if not cmd or not a.log:
             sys.exit("run needs --log and a command after --")
-        return run(a.root, a.hf_repo, a.lane, a.log, a.every, cmd)
+        return run(a.root, a.hf_repo, a.lane, a.log, a.every, cmd, a.jobs)
     return 0
 
 

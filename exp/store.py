@@ -54,8 +54,34 @@ def parse_shard(s):
     return int(i), int(n)
 
 
+INSTRUCT_NS = "eacl_revision_1_instruct"
+
+
+def ns_job(job):
+    """The job's path prefix under the active ladder (amendment 19). Think: unchanged. Instruct: every job lives under
+    eacl_revision_1_instruct/ (runs/, and progress/ through the job's local root), never under a Think path; the
+    Think revision's own eacl_revision_1/ prefix (F1) is replaced, not nested."""
+    if not C.is_instruct():
+        return job
+    if job.startswith(INSTRUCT_NS + "/"):
+        return job
+    return f"{INSTRUCT_NS}/{job.removeprefix('eacl_revision_1/')}"
+
+
+def ladder_cfg(cfg):
+    """Think: the config unchanged (same dict, same hash). Instruct: a copy with "ladder": "instruct", so no Instruct
+    config can hash like a Think one even where the job's own fields coincide."""
+    if not C.is_instruct():
+        return cfg
+    if "ladder" in cfg and cfg["ladder"] != "instruct" and not isinstance(cfg["ladder"], dict):
+        raise ValueError(f"config already has ladder={cfg['ladder']!r}")
+    key = "ladder" if not isinstance(cfg.get("ladder"), dict) else "ladder_name"   # M1/M2 use 'ladder' for the pins
+    return {**cfg, key: "instruct"}
+
+
 class Store:
     def __init__(self, job, ckpt, cfg, backend=None, root=None, hf_repo=None):
+        job, cfg = ns_job(job), ladder_cfg(cfg)
         self.job, self.ckpt, self.cfg = job, ckpt, cfg
         self.hash = C.config_hash(cfg)
         self.backend = (backend or os.environ.get("STORE", "local")).lower()

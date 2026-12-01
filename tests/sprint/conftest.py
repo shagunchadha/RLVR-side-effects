@@ -97,3 +97,13 @@ def _no_host_preflight(request, monkeypatch):
 
 
 A_MESSAGES = [{"role": "user", "content": CORPUS[0]}]
+
+
+@pytest.fixture(autouse=True)
+def _think_ladder_by_default():
+    """Every test starts and ends on the Think ladder (amendment 19): a test that sets --ladder instruct can never
+    leak it into another test."""
+    from exp import config as C
+    C.set_ladder("think")
+    yield
+    C.set_ladder("think")

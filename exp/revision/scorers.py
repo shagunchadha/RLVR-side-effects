@@ -21,6 +21,7 @@ import os
 import re
 import signal
 
+from exp import config as C
 from exp.vendor.lm_eval_math import hendrycks_utils as HU
 from exp.vendor.lm_eval_math import minerva_utils as MU
 
@@ -41,7 +42,12 @@ if not _POSIX_ALARM:
 
 
 def strip_think(text):
-    """(response after the first '</think>', closed?) - an unclosed think block has no response."""
+    """(response after the first '</think>', closed?) - an unclosed think block has no response.
+    Instruct ladder (amendment 19, CAP-I response rule): Instruct writes no think block, so the scored response is the
+    full generated text and it always counts as closed. Without this, every Instruct answer would score as empty. A
+    stray '</think>' in an Instruct generation is not treated as a block; it is counted in the summary."""
+    if C.is_instruct():
+        return text, True
     if "</think>" not in text:
         return "", False
     return text.split("</think>", 1)[1], True

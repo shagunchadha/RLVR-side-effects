@@ -18,6 +18,9 @@ Resume: every finished generation of either stage is appended to its progress fi
 The engine (harness.FAST_ENGINE, gpu_memory_utilization) is recorded per process segment in the shard metadata and
 is NOT part of the config hash: engine settings change throughput, not the sampling distribution, so retuning them
 resumes from saved progress instead of starting over. Everything that defines the samples is in the hash.
+Instruct ladder (amendment 19, CAP-I): '--ladder instruct' runs exactly this protocol on the Instruct checkpoints;
+outputs go under eacl_revision_1_instruct/F1. Generation is unchanged; only the scored response differs (the full
+text, since Instruct writes no think block; exp/revision/scorers.py: response).
 Shard columns: id, seed, n_prompt_tok, n_tokens_32k, finish_32k, continued, no_room, n_tokens, finish_reason,
 unresolved, text (stage-1 text, or the decoded stage-1 + stage-2 token ids for continued generations).
 """
@@ -83,7 +86,7 @@ def run(args, llm=None, tok=None, generate_fn=None):
     if st.done(0):
         print(f"F1 {a.bench} {ck}: shard exists; skipping")
         return 0
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / NS / f"{a.bench}__{ck}__{st.hash}"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job(NS) / f"{a.bench}__{ck}__{st.hash}"
     g1 = R.Progress(root / "gen_32k.csv", st.hash)
     g2 = R.Progress(root / "gen_cont.csv", st.hash)
     seg_f = root / "segments.json"

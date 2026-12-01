@@ -24,7 +24,7 @@ from .. import parsers as P
 from .. import prompts_sprint as PS
 from .. import resources as R
 from .. import store as S
-from ._gen import run_requests
+from ._gen import engine_cfg, generate_rows, load_engine, run_requests  # noqa: F401
 
 ITEMS = C.REPO_ROOT / "items_sprint" / "items_B2.json"
 
@@ -36,6 +36,8 @@ def add_args(p):
     p.add_argument("--max-tokens", type=int, default=16000)
     p.add_argument("--gpu-mem", type=float, default=0.85)
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--engine", default="submitted", choices=["submitted", *H.ENGINES],
+                   help="fast = the revision fast path (amendment 18 F0b); used by the Instruct ladder (amendment 19)")
 
 
 def load_items():
@@ -50,7 +52,8 @@ def load_items():
 def job_config(ck, a, sampling, items_sha):
     return {"job": "B2", "ckpt": list(C.ckpt(ck)), "system": a.system, "seeds": a.seeds, "sampling": sampling,
             "max_tokens": a.max_tokens, "items": "items_sprint/items_B2.json", "items_sha256": items_sha,
-            "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1}
+            "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1,
+            **engine_cfg(a)}
 
 
 def run(args, llm=None, tok=None, generate_fn=None):
@@ -58,6 +61,8 @@ def run(args, llm=None, tok=None, generate_fn=None):
     if not args.ckpt or len(args.ckpt) != 1:
         raise SystemExit("B2 needs exactly one --ckpt")
     ck = args.ckpt[0]
+    if C.is_instruct() and a.system != "own":
+        raise SystemExit("Instruct ladder: only --system own is registered (amendment 19, section 1b)")
     repo, sha = C.ckpt(ck)
     i, n = S.parse_shard(args.shard)
     items, items_sha = load_items()
@@ -73,7 +78,7 @@ def run(args, llm=None, tok=None, generate_fn=None):
              "gold": u.get("gold"), "ckpt": ck, "system": a.system, "seed": s,
              "messages": PS.with_system(u["messages"], a.system)} for u in us for s in range(a.seeds)]
     key = lambda r: f"{r['id']}|{r['seed']}"  # noqa: E731
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "B2" / f"{ck}__sys-{a.system}__{st.hash}"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("B2") / f"{ck}__sys-{a.system}__{st.hash}"
     gen = R.Progress(root / f"gen_shard{i}of{n}.csv", st.hash)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
@@ -82,15 +87,20 @@ def run(args, llm=None, tok=None, generate_fn=None):
     if todo and llm is None and generate_fn is None:
         R.preflight(2 * 15, dirs=[cache])
         mpl = max(len(H.prompt_ids(tok, r["messages"])) for r in reqs) + a.max_tokens
-        llm = H.load_vllm(repo, sha, max_model_len=mpl, gpu_memory_utilization=a.gpu_mem)
-        res.now(f"vLLM loaded (max_model_len {mpl})")
-    chunk = a.chunk * a.seeds
-    for c in range(0, len(todo), chunk):
+        llm = load_engine(repo, sha, mpl, a)
+        res.now(f"vLLM loaded (max_model_len {mpl}, engine {getattr(a, 'engine', 'submitted')})")
+    fast = getattr(a, "engine", "submitted") != "submitted"
+    chunk = len(todo) if fast else a.chunk * a.seeds        # fast path: one stream, progress per generation
+    for c in range(0, len(todo), max(chunk, 1)):
         batch = todo[c:c + chunk]
         t0 = time.time()
-        for row in run_requests(llm, tok, batch, sampling, a.max_tokens, generate_fn):
+
+        def on_row(row):
             row["lp_chosen"] = [round(x, 5) for x in row["lp_chosen"]]
             gen.add(key(row), row, (time.time() - t0) / len(batch))
+            if fast:
+                res.maybe(f"gen {len(gen.done)}/{len(reqs)}")
+        generate_rows(llm, tok, batch, sampling, a.max_tokens, a, generate_fn, on_row)
         R.log(f"B2 gen {len(gen.done)}/{len(reqs)}")
         res.maybe(f"gen {len(gen.done)}/{len(reqs)}")
     res.now("done")

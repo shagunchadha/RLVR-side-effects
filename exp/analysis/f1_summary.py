@@ -40,6 +40,13 @@ DEV = {  # registration, F1: model card and Table 24
     "dpo": {"math500": 92.4, "aime2024": 74.6, "aime2025": 62.7, "ifeval": 75.9, "ifbench": 28.3},
     "rlvr": {"math500": 95.1, "aime2024": 71.6, "aime2025": 64.6, "ifeval": 88.2, "ifbench": 41.6},
 }
+# Instruct ladder (amendment 19, CAP-I): the developers' Olmo 3 Instruct 7B values, report Table 26 = model card
+DEV_INSTRUCT = {
+    "sft": {"math500": 65.1, "aime2024": 6.7, "aime2025": 7.2, "ifeval": 81.7, "ifbench": 27.4},
+    "dpo": {"math500": 79.6, "aime2024": 23.5, "aime2025": 20.4, "ifeval": 82.0, "ifbench": 29.3},
+    "rlvr": {"math500": 87.3, "aime2024": 44.3, "aime2025": 32.5, "ifeval": 85.6, "ifbench": 32.3},
+}
+NS_INSTRUCT = "eacl_revision_1_instruct/F1"
 FLAG = 5.0
 MATHS = ("math500", "aime2024", "aime2025")
 
@@ -114,7 +121,9 @@ def caps(rows):
     c32 = sum(r["finish_32k"] == "length" for r in rows)
     unres = sum(bool(r["unresolved"]) for r in rows)
     return {"n": n, "capped_32k": c32, "unresolved_65k": unres,
-            "mean_tokens": float(np.mean([r["n_tokens"] for r in rows])) if n else float("nan")}
+            "mean_tokens": float(np.mean([r["n_tokens"] for r in rows])) if n else float("nan"),
+            # Instruct (amendment 19): generations containing a stray '</think>' (scored on the full text regardless)
+            "with_think_tag": sum("</think>" in (r["text"] or "") for r in rows)}
 
 
 def like_metric(bench):
@@ -125,8 +134,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--local", default=str(ROOT / "results" / "eacl_revision_1" / "_hf"))
     ap.add_argument("--no-fetch", action="store_true")
-    ap.add_argument("--out", default=str(ROOT / "results" / "eacl_revision_1" / "F1"))
+    ap.add_argument("--out", default=None, help="default results/eacl_revision_1/F1 (think) or .../eacl_revision_1_instruct/CAP-I")
+    ap.add_argument("--ladder", default="think", choices=["think", "instruct"],
+                    help="instruct = CAP-I (amendment 19): Instruct shards, Table 26 values, full-text response rule")
     a = ap.parse_args(argv)
+    global NS, DEV
+    if a.ladder == "instruct":
+        from .. import config as C
+        C.set_ladder("instruct")             # scorers: the full text is the response (no think block)
+        NS, DEV = NS_INSTRUCT, DEV_INSTRUCT
+        if a.local == str(ROOT / "results" / "eacl_revision_1" / "_hf"):
+            a.local = str(ROOT / "results" / "eacl_revision_1_instruct" / "_hf")
+    a.out = a.out or str(ROOT / "results" / ("eacl_revision_1_instruct/CAP-I" if a.ladder == "instruct" else "eacl_revision_1/F1"))
     if not a.no_fetch:
         fetch(a.local)
     us = units(a.local)
@@ -175,6 +194,9 @@ def main(argv=None):
     for (b, ck), c in sorted(capinfo.items()):
         L.append(f"| {b} {ck.upper()} | {c['n']} | {c['mean_tokens']:.0f} | {c['capped_32k']} ({100*c['capped_32k']/c['n']:.1f}%) | "
                  f"{c['unresolved_65k']} ({100*c['unresolved_65k']/c['n']:.1f}%) |")
+    if a.ladder == "instruct":
+        L += ["", "Instruct generations containing a stray `</think>` (scored on the full text, amendment 19 CAP-I): "
+              + ", ".join(f"{b} {ck.upper()} {c['with_think_tag']}" for (b, ck), c in sorted(capinfo.items())) + "."]
     L += ["", "## Paired contrasts (per item; bootstrap over items, Wilcoxon)", "",
           "Primary: RLVR - DPO. Paper claim at stake: \"RLVR is no better at hard maths than its DPO parent\" is "
           "contradicted if RLVR - DPO on AIME25, AIME24 or MATH-500 has a 95% CI above 0 (primary metric, math-verify).", "",

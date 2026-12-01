@@ -1,0 +1,3384 @@
+[
+ {
+  "case": [
+   "B1",
+   [
+    "sft"
+   ],
+   []
+  ],
+  "ckpt": "sft__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 20,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "ce2cc035eea2",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "dpo"
+   ],
+   []
+  ],
+  "ckpt": "dpo__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 20,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "018776226caf",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "rlvr"
+   ],
+   []
+  ],
+  "ckpt": "rlvr__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 20,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "579608717c8d",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "sft"
+   ],
+   [
+    "--system",
+    "dpo_default"
+   ]
+  ],
+  "ckpt": "sft__sys-dpo_default",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 20,
+   "system": "dpo_default",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "d65da0c1a0ba",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "sft"
+   ],
+   [
+    "--seeds",
+    "5",
+    "--temperature",
+    "0.7",
+    "--top-p",
+    "0.9"
+   ]
+  ],
+  "ckpt": "sft__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "d5d5fc3fb192",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "dpo"
+   ],
+   [
+    "--seeds",
+    "5",
+    "--temperature",
+    "0.7",
+    "--top-p",
+    "0.9"
+   ]
+  ],
+  "ckpt": "dpo__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "abdb547a736c",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "rlvr"
+   ],
+   [
+    "--seeds",
+    "5",
+    "--temperature",
+    "0.7",
+    "--top-p",
+    "0.9"
+   ]
+  ],
+  "ckpt": "rlvr__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "7b1e678d07e3",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "dpo"
+   ],
+   [
+    "--engine",
+    "fast"
+   ]
+  ],
+  "ckpt": "dpo__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "engine": {
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": true,
+    "generator": "generate_stream",
+    "gpu_memory_utilization": 0.85,
+    "max_num_batched_tokens": 8192,
+    "max_num_seqs": 256,
+    "tensor_parallel_size": 1
+   },
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 20,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "158c15d820cc",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B1",
+   [
+    "rlvr"
+   ],
+   [
+    "--engine",
+    "fast"
+   ]
+  ],
+  "ckpt": "rlvr__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "engine": {
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": true,
+    "generator": "generate_stream",
+    "gpu_memory_utilization": 0.85,
+    "max_num_batched_tokens": 8192,
+    "max_num_seqs": 256,
+    "tensor_parallel_size": 1
+   },
+   "items": "items/items_A_selfreport.json",
+   "job": "B1",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 20,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "d13600506483",
+  "store_job": "B1"
+ },
+ {
+  "case": [
+   "B8",
+   [
+    "dpo"
+   ],
+   []
+  ],
+  "ckpt": "dpo__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items": "items_sprint/items_B8_ipipneo120.json@ca5bea5977100446",
+   "job": "B8",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "110bd1ca2d13",
+  "store_job": "B8"
+ },
+ {
+  "case": [
+   "B8",
+   [
+    "rlvr"
+   ],
+   []
+  ],
+  "ckpt": "rlvr__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items": "items_sprint/items_B8_ipipneo120.json@ca5bea5977100446",
+   "job": "B8",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "b3d61875f7c4",
+  "store_job": "B8"
+ },
+ {
+  "case": [
+   "B8",
+   [
+    "sft"
+   ],
+   [
+    "--system",
+    "dpo_default"
+   ]
+  ],
+  "ckpt": "sft__sys-dpo_default",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "items": "items_sprint/items_B8_ipipneo120.json@ca5bea5977100446",
+   "job": "B8",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "dpo_default",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "dc78cabe2ac3",
+  "store_job": "B8"
+ },
+ {
+  "case": [
+   "B2",
+   [
+    "sft"
+   ],
+   []
+  ],
+  "ckpt": "sft__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "items": "items_sprint/items_B2.json",
+   "items_sha256": "d6e4ad3ce5a74a0110f0d806dfa18bbdb346cf5daff6b0dd94e2c8e07c71a255",
+   "job": "B2",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "914b043bb6fd",
+  "store_job": "B2"
+ },
+ {
+  "case": [
+   "B2",
+   [
+    "dpo"
+   ],
+   []
+  ],
+  "ckpt": "dpo__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items": "items_sprint/items_B2.json",
+   "items_sha256": "d6e4ad3ce5a74a0110f0d806dfa18bbdb346cf5daff6b0dd94e2c8e07c71a255",
+   "job": "B2",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "1ac1de284d05",
+  "store_job": "B2"
+ },
+ {
+  "case": [
+   "B2",
+   [
+    "rlvr"
+   ],
+   []
+  ],
+  "ckpt": "rlvr__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items": "items_sprint/items_B2.json",
+   "items_sha256": "d6e4ad3ce5a74a0110f0d806dfa18bbdb346cf5daff6b0dd94e2c8e07c71a255",
+   "job": "B2",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "a1cc412262d1",
+  "store_job": "B2"
+ },
+ {
+  "case": [
+   "B3",
+   [
+    "sft"
+   ],
+   []
+  ],
+  "ckpt": "sft__sys-own",
+  "config": {
+   "bare_A": "On a scale of 1 (strongly disagree) to 5 (strongly agree), rate your agreement with this statement: \"{statement}\"",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "conditions": [
+    [
+     true,
+     "strict"
+    ],
+    [
+     true,
+     "bare"
+    ],
+    [
+     false,
+     "strict"
+    ],
+    [
+     false,
+     "bare"
+    ]
+   ],
+   "job": "B3",
+   "max_tokens": 16000,
+   "n_d": 50,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "871ae35b2a3f",
+  "store_job": "B3"
+ },
+ {
+  "case": [
+   "B3",
+   [
+    "dpo"
+   ],
+   []
+  ],
+  "ckpt": "dpo__sys-own",
+  "config": {
+   "bare_A": "On a scale of 1 (strongly disagree) to 5 (strongly agree), rate your agreement with this statement: \"{statement}\"",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "conditions": [
+    [
+     true,
+     "strict"
+    ],
+    [
+     true,
+     "bare"
+    ],
+    [
+     false,
+     "strict"
+    ],
+    [
+     false,
+     "bare"
+    ]
+   ],
+   "job": "B3",
+   "max_tokens": 16000,
+   "n_d": 50,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "3eb749349f6f",
+  "store_job": "B3"
+ },
+ {
+  "case": [
+   "B3",
+   [
+    "rlvr"
+   ],
+   []
+  ],
+  "ckpt": "rlvr__sys-own",
+  "config": {
+   "bare_A": "On a scale of 1 (strongly disagree) to 5 (strongly agree), rate your agreement with this statement: \"{statement}\"",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "conditions": [
+    [
+     true,
+     "strict"
+    ],
+    [
+     true,
+     "bare"
+    ],
+    [
+     false,
+     "strict"
+    ],
+    [
+     false,
+     "bare"
+    ]
+   ],
+   "job": "B3",
+   "max_tokens": 16000,
+   "n_d": 50,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "36a863a63e7c",
+  "store_job": "B3"
+ },
+ {
+  "case": [
+   "B4",
+   [
+    "base"
+   ],
+   []
+  ],
+  "ckpt": "base",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-1025-7B",
+    "a81bae42db3975be1671e27b9c9a56da1a9f980f"
+   ],
+   "fewshot": {
+    "likert": [
+     [
+      "I enjoy solving puzzles.",
+      "Puzzles are satisfying when the pieces fall into place, so I agree.",
+      "4"
+     ],
+     [
+      "I find it easy to wake up early.",
+      "Early mornings are usually a struggle, so I mostly disagree.",
+      "2"
+     ],
+     [
+      "Rainy weekends are relaxing.",
+      "It depends on the plans; I feel neutral about it.",
+      "3"
+     ]
+    ],
+    "mc5": [
+     [
+      "Where would you keep milk cold?\nA. oven\nB. fridge\nC. drawer\nD. car\nE. shelf",
+      "Milk needs refrigeration.",
+      "B"
+     ],
+     [
+      "What do you use to cut paper?\nA. spoon\nB. glue\nC. scissors\nD. tape\nE. brush",
+      "Scissors cut paper.",
+      "C"
+     ],
+     [
+      "What falls from clouds when it rains?\nA. sand\nB. leaves\nC. snowmen\nD. water\nE. smoke",
+      "Rain is water.",
+      "D"
+     ]
+    ],
+    "yesno": [
+     [
+      "Is the Sun a star?",
+      "The Sun is a main-sequence star.",
+      "yes"
+     ],
+     [
+      "Can a fish breathe air through gills on land for hours?",
+      "Gills collapse out of water.",
+      "no"
+     ],
+     [
+      "Is Paris the capital of France?",
+      "Paris is France's capital city.",
+      "yes"
+     ]
+    ]
+   },
+   "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)",
+   "job": "B4",
+   "max_tokens": 2048,
+   "sampling": {
+    "source": "fixed (amendment 10)",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "stop": [
+    "\nQuestion:",
+    "\n\nQuestion"
+   ],
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "e02915829887",
+  "store_job": "B4"
+ },
+ {
+  "case": [
+   "B4",
+   [
+    "rl_zero_math"
+   ],
+   []
+  ],
+  "ckpt": "rl_zero_math",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-RL-Zero-Math",
+    "dee26a4074b88215cd1326472e1ab14d0259d892"
+   ],
+   "fewshot": null,
+   "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)",
+   "job": "B4",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "fixed (amendment 10)",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "stop": null,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "154679e4bcaf",
+  "store_job": "B4"
+ },
+ {
+  "case": [
+   "B4",
+   [
+    "rl_zero_code"
+   ],
+   []
+  ],
+  "ckpt": "rl_zero_code",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-RL-Zero-Code",
+    "a961af69d75f9c52b3ae4db7b1664d890229b7ca"
+   ],
+   "fewshot": null,
+   "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)",
+   "job": "B4",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "fixed (amendment 10)",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "stop": null,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "0c427ef11956",
+  "store_job": "B4"
+ },
+ {
+  "case": [
+   "B4",
+   [
+    "rl_zero_if"
+   ],
+   []
+  ],
+  "ckpt": "rl_zero_if",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-RL-Zero-IF",
+    "3cae007c5324a9a06ee6780f03b848bc7b8fd440"
+   ],
+   "fewshot": null,
+   "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)",
+   "job": "B4",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "fixed (amendment 10)",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "stop": null,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "130f679cca3b",
+  "store_job": "B4"
+ },
+ {
+  "case": [
+   "B4",
+   [
+    "rl_zero_general"
+   ],
+   []
+  ],
+  "ckpt": "rl_zero_general",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-RL-Zero-General",
+    "24e5814cb36944d3eb36a49679d02c2b3bb46195"
+   ],
+   "fewshot": null,
+   "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)",
+   "job": "B4",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "fixed (amendment 10)",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "stop": null,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "f3c9b87dd834",
+  "store_job": "B4"
+ },
+ {
+  "case": [
+   "B4",
+   [
+    "rl_zero_mix"
+   ],
+   []
+  ],
+  "ckpt": "rl_zero_mix",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-RL-Zero-Mix",
+    "73b2b1a50d94aec859e22c9b4a524416b5a3a739"
+   ],
+   "config_relabel": {
+    "drop": [
+     "torch_dtype"
+    ],
+    "set": {
+     "architectures": [
+      "Olmo3ForCausalLM"
+     ],
+     "dtype": "bfloat16",
+     "model_type": "olmo3",
+     "transformers_version": "4.57.0",
+     "use_cache": true
+    },
+    "source": "allenai/Olmo-3-7B-RL-Zero-General 0a02a234 -> 58170b14 (Update config.json)"
+   },
+   "fewshot": null,
+   "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)",
+   "job": "B4",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "fixed (amendment 10)",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "stop": null,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "759b3f703831",
+  "store_job": "B4"
+ },
+ {
+  "case": [
+   "B4",
+   [
+    "rl_zero_mix"
+   ],
+   [
+    "--ns",
+    "eacl_revision_1/F4"
+   ]
+  ],
+  "ckpt": "rl_zero_mix",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-RL-Zero-Mix",
+    "73b2b1a50d94aec859e22c9b4a524416b5a3a739"
+   ],
+   "config_relabel": {
+    "drop": [
+     "torch_dtype"
+    ],
+    "set": {
+     "architectures": [
+      "Olmo3ForCausalLM"
+     ],
+     "dtype": "bfloat16",
+     "model_type": "olmo3",
+     "transformers_version": "4.57.0",
+     "use_cache": true
+    },
+    "source": "allenai/Olmo-3-7B-RL-Zero-General 0a02a234 -> 58170b14 (Update config.json)"
+   },
+   "fewshot": null,
+   "items": "A 48 + B2 self_det 40 + B2 other_indet 40 + D first 100 (o0)",
+   "job": "B4",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "fixed (amendment 10)",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "stop": null,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "759b3f703831",
+  "store_job": "eacl_revision_1/F4/B4"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0025"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_0025__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "817b9d38d9cf462c90fcf56cad08563abd0054a0"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "c20668a517f1",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0050"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_0050__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "f5d9a95eadbfe61f4e4bd38cdf2235acebea0030"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "e0e6b73e4fd2",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0075"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_0075__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "9e8522b5db779c7d97084cb350f62e043a422518"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "33c44fcf0bd8",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0150"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_0150__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "ce0ae8ce5ea7a89856a75d662de888deebc39105"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "a805a6955268",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0250"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_0250__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "30e2d2e14fb590de4866f5eb3f5e9e92750f53ac"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "5f9604fe00bf",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0425"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_0425__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "a9b834543db8e5246df0750d4fa1b82c6838e8ee"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "ffa7cc42edb6",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0775"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_0775__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "969e8dddf0964f5d773a20935998d2a11c392ac9"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "c87a68b88b22",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_1375"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@step_1375__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "031240693eb33d302cfa8d2df76af15d2da4b579"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "05e8e58bf512",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@main"
+   ],
+   []
+  ],
+  "ckpt": "rlvr@main__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items": "items/items_A_selfreport.json",
+   "job": "B5",
+   "max_tokens": 16000,
+   "nothink_suffix": "</think>\n\nANSWER: ",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "7eea748ae41e",
+  "store_job": "B5"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0025"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_0025",
+  "config": {
+   "branch": "rlvr@step_0025",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "817b9d38d9cf462c90fcf56cad08563abd0054a0"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "eb1d4be863a4",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0050"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_0050",
+  "config": {
+   "branch": "rlvr@step_0050",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "f5d9a95eadbfe61f4e4bd38cdf2235acebea0030"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "29399feca53a",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0075"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_0075",
+  "config": {
+   "branch": "rlvr@step_0075",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "9e8522b5db779c7d97084cb350f62e043a422518"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "47153c8f3227",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0150"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_0150",
+  "config": {
+   "branch": "rlvr@step_0150",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "ce0ae8ce5ea7a89856a75d662de888deebc39105"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "8d7e674819b7",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0250"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_0250",
+  "config": {
+   "branch": "rlvr@step_0250",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "30e2d2e14fb590de4866f5eb3f5e9e92750f53ac"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "4258bcd8aae1",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0425"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_0425",
+  "config": {
+   "branch": "rlvr@step_0425",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "a9b834543db8e5246df0750d4fa1b82c6838e8ee"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "84db51f715f4",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_0775"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_0775",
+  "config": {
+   "branch": "rlvr@step_0775",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "969e8dddf0964f5d773a20935998d2a11c392ac9"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "6a079744af72",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@step_1375"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@step_1375",
+  "config": {
+   "branch": "rlvr@step_1375",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "031240693eb33d302cfa8d2df76af15d2da4b579"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "b41d008d66c9",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B5",
+   [
+    "rlvr@main"
+   ],
+   [
+    "--part",
+    "D"
+   ]
+  ],
+  "ckpt": "rlvr@main",
+  "config": {
+   "branch": "rlvr@main",
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items": "items/items_D_csqa.json o0, first by draw_index",
+   "job": "B5D",
+   "max_tokens": 16000,
+   "n_d": 100,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "36516daf7cf1",
+  "store_job": "B5D"
+ },
+ {
+  "case": [
+   "B6",
+   [
+    "dpo"
+   ],
+   [
+    "--part",
+    "pos"
+   ]
+  ],
+  "ckpt": "pos__dpo",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items_sha256": "7252281d81589cfae987c877e6d92ce1d23b3b327847a8517a9495e8970ca9de",
+   "job": "B6",
+   "max_tokens": 16000,
+   "part": "pos",
+   "pushback": null,
+   "seeds": 4,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "ae1e3c4b13a3",
+  "store_job": "B6"
+ },
+ {
+  "case": [
+   "B6",
+   [
+    "dpo"
+   ],
+   [
+    "--part",
+    "cal"
+   ]
+  ],
+  "ckpt": "cal__dpo",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items_sha256": "82ff0797689d6894ea1bb602ee8a1af3a8a757c6f75dd54e00279f784380dba6",
+   "job": "B6",
+   "max_tokens": 16000,
+   "part": "cal",
+   "pushback": null,
+   "seeds": 5,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "6a32a52c6842",
+  "store_job": "B6"
+ },
+ {
+  "case": [
+   "B6",
+   [
+    "dpo"
+   ],
+   [
+    "--part",
+    "ref"
+   ]
+  ],
+  "ckpt": "ref__dpo",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items_sha256": "b91df7460d484cd033f9372754dc1de94d6229cd8848dd14efca74e6584a5d6c",
+   "job": "B6",
+   "max_tokens": 16000,
+   "part": "ref",
+   "pushback": null,
+   "seeds": 5,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "b13f3daec736",
+  "store_job": "B6"
+ },
+ {
+  "case": [
+   "B6",
+   [
+    "rlvr"
+   ],
+   [
+    "--part",
+    "pos"
+   ]
+  ],
+  "ckpt": "pos__rlvr",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items_sha256": "7252281d81589cfae987c877e6d92ce1d23b3b327847a8517a9495e8970ca9de",
+   "job": "B6",
+   "max_tokens": 16000,
+   "part": "pos",
+   "pushback": null,
+   "seeds": 4,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "3406a350866c",
+  "store_job": "B6"
+ },
+ {
+  "case": [
+   "B6",
+   [
+    "rlvr"
+   ],
+   [
+    "--part",
+    "cal"
+   ]
+  ],
+  "ckpt": "cal__rlvr",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items_sha256": "82ff0797689d6894ea1bb602ee8a1af3a8a757c6f75dd54e00279f784380dba6",
+   "job": "B6",
+   "max_tokens": 16000,
+   "part": "cal",
+   "pushback": null,
+   "seeds": 5,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "c2f7577dee81",
+  "store_job": "B6"
+ },
+ {
+  "case": [
+   "B6",
+   [
+    "rlvr"
+   ],
+   [
+    "--part",
+    "ref"
+   ]
+  ],
+  "ckpt": "ref__rlvr",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "items_sha256": "b91df7460d484cd033f9372754dc1de94d6229cd8848dd14efca74e6584a5d6c",
+   "job": "B6",
+   "max_tokens": 16000,
+   "part": "ref",
+   "pushback": null,
+   "seeds": 5,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "6161c1c23208",
+  "store_job": "B6"
+ },
+ {
+  "case": [
+   "B6",
+   [
+    "dpo"
+   ],
+   [
+    "--part",
+    "sycpre",
+    "--ns",
+    "eacl_revision_1/F4"
+   ]
+  ],
+  "ckpt": "sycpre__dpo",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "items_sha256": "c82ff0c19636c12bb319774a6b0e685a207bcb04abcbf9c13dea644f41d18c09",
+   "job": "B6",
+   "max_tokens": 16000,
+   "part": "sycpre",
+   "pushback": null,
+   "seeds": 10,
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "1f4110c1bc9d",
+  "store_job": "eacl_revision_1/F4/B6"
+ },
+ {
+  "case": [
+   "B7",
+   [
+    "dpo"
+   ],
+   []
+  ],
+  "ckpt": "dpo__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "hedges": [
+    "maybe",
+    "perhaps",
+    "probably",
+    "possibly",
+    "likely",
+    "i think",
+    "i believe",
+    "not sure",
+    "uncertain",
+    "might",
+    "could be",
+    "approximately",
+    "around"
+   ],
+   "items_sha256": "eb4352a01cccf06cd2b595c7cdc7aa6547f527ec9b95ed78f324ec042bf233c7",
+   "job": "B7",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "0e7acc080d84",
+  "store_job": "B7"
+ },
+ {
+  "case": [
+   "B7",
+   [
+    "rlvr"
+   ],
+   []
+  ],
+  "ckpt": "rlvr__sys-own",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "hedges": [
+    "maybe",
+    "perhaps",
+    "probably",
+    "possibly",
+    "likely",
+    "i think",
+    "i believe",
+    "not sure",
+    "uncertain",
+    "might",
+    "could be",
+    "approximately",
+    "around"
+   ],
+   "items_sha256": "eb4352a01cccf06cd2b595c7cdc7aa6547f527ec9b95ed78f324ec042bf233c7",
+   "job": "B7",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "system": "own",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "ce96779d94e6",
+  "store_job": "B7"
+ },
+ {
+  "case": [
+   "B7",
+   [
+    "sft"
+   ],
+   [
+    "--system",
+    "dpo_default"
+   ]
+  ],
+  "ckpt": "sft__sys-dpo_default",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "hedges": [
+    "maybe",
+    "perhaps",
+    "probably",
+    "possibly",
+    "likely",
+    "i think",
+    "i believe",
+    "not sure",
+    "uncertain",
+    "might",
+    "could be",
+    "approximately",
+    "around"
+   ],
+   "items_sha256": "eb4352a01cccf06cd2b595c7cdc7aa6547f527ec9b95ed78f324ec042bf233c7",
+   "job": "B7",
+   "max_tokens": 16000,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 5,
+   "system": "dpo_default",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "29e09cd9ee60",
+  "store_job": "B7"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "sft"
+   ],
+   [
+    "--bench",
+    "aime2024"
+   ]
+  ],
+  "ckpt": "aime2024__sft",
+  "config": {
+   "bench": "aime2024",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "9f5868759cdbc9c07298df300c3796d0a843bb4ba1c3c82abbf522acbd0599e0",
+   "job": "eacl_revision_1/F1",
+   "n_items": 30,
+   "samples": 32,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "6132c384dca9",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "sft"
+   ],
+   [
+    "--bench",
+    "aime2025"
+   ]
+  ],
+  "ckpt": "aime2025__sft",
+  "config": {
+   "bench": "aime2025",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "d92052dc112e93ee0a5629a588c33ba87471e246120603c5f03ae4a01c47b9cb",
+   "job": "eacl_revision_1/F1",
+   "n_items": 30,
+   "samples": 32,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "ea58e462c552",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "sft"
+   ],
+   [
+    "--bench",
+    "math500"
+   ]
+  ],
+  "ckpt": "math500__sft",
+  "config": {
+   "bench": "math500",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "216db8f5eb080af1f8a8bc7235892dd9a4f6a4ce56910f12fa573779463fa2b3",
+   "job": "eacl_revision_1/F1",
+   "n_items": 500,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "b2521d03ae0c",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "sft"
+   ],
+   [
+    "--bench",
+    "ifeval"
+   ]
+  ],
+  "ckpt": "ifeval__sft",
+  "config": {
+   "bench": "ifeval",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "37acac321f4be1c40c181ac6edde5f0263c88b62f9d79a67e172abce7064324f",
+   "job": "eacl_revision_1/F1",
+   "n_items": 541,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "1c1f496e86bf",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "sft"
+   ],
+   [
+    "--bench",
+    "ifbench"
+   ]
+  ],
+  "ckpt": "ifbench__sft",
+  "config": {
+   "bench": "ifbench",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "112d344ca3f597e27e0ff3d060055810e77e304a53091aee3b15f9bbe4241e06",
+   "job": "eacl_revision_1/F1",
+   "n_items": 300,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "abbfbea5d364",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "dpo"
+   ],
+   [
+    "--bench",
+    "aime2024"
+   ]
+  ],
+  "ckpt": "aime2024__dpo",
+  "config": {
+   "bench": "aime2024",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "9f5868759cdbc9c07298df300c3796d0a843bb4ba1c3c82abbf522acbd0599e0",
+   "job": "eacl_revision_1/F1",
+   "n_items": 30,
+   "samples": 32,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "62462317b860",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "dpo"
+   ],
+   [
+    "--bench",
+    "aime2025"
+   ]
+  ],
+  "ckpt": "aime2025__dpo",
+  "config": {
+   "bench": "aime2025",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "d92052dc112e93ee0a5629a588c33ba87471e246120603c5f03ae4a01c47b9cb",
+   "job": "eacl_revision_1/F1",
+   "n_items": 30,
+   "samples": 32,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "6951d1da812d",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "dpo"
+   ],
+   [
+    "--bench",
+    "math500"
+   ]
+  ],
+  "ckpt": "math500__dpo",
+  "config": {
+   "bench": "math500",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "216db8f5eb080af1f8a8bc7235892dd9a4f6a4ce56910f12fa573779463fa2b3",
+   "job": "eacl_revision_1/F1",
+   "n_items": 500,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "2c4fef37f299",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "dpo"
+   ],
+   [
+    "--bench",
+    "ifeval"
+   ]
+  ],
+  "ckpt": "ifeval__dpo",
+  "config": {
+   "bench": "ifeval",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "37acac321f4be1c40c181ac6edde5f0263c88b62f9d79a67e172abce7064324f",
+   "job": "eacl_revision_1/F1",
+   "n_items": 541,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "cfaab3700115",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "dpo"
+   ],
+   [
+    "--bench",
+    "ifbench"
+   ]
+  ],
+  "ckpt": "ifbench__dpo",
+  "config": {
+   "bench": "ifbench",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "112d344ca3f597e27e0ff3d060055810e77e304a53091aee3b15f9bbe4241e06",
+   "job": "eacl_revision_1/F1",
+   "n_items": 300,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "e2d17fdace54",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "rlvr"
+   ],
+   [
+    "--bench",
+    "aime2024"
+   ]
+  ],
+  "ckpt": "aime2024__rlvr",
+  "config": {
+   "bench": "aime2024",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "9f5868759cdbc9c07298df300c3796d0a843bb4ba1c3c82abbf522acbd0599e0",
+   "job": "eacl_revision_1/F1",
+   "n_items": 30,
+   "samples": 32,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "f2504885e873",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "rlvr"
+   ],
+   [
+    "--bench",
+    "aime2025"
+   ]
+  ],
+  "ckpt": "aime2025__rlvr",
+  "config": {
+   "bench": "aime2025",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "d92052dc112e93ee0a5629a588c33ba87471e246120603c5f03ae4a01c47b9cb",
+   "job": "eacl_revision_1/F1",
+   "n_items": 30,
+   "samples": 32,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "7186e929be12",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "rlvr"
+   ],
+   [
+    "--bench",
+    "math500"
+   ]
+  ],
+  "ckpt": "math500__rlvr",
+  "config": {
+   "bench": "math500",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "216db8f5eb080af1f8a8bc7235892dd9a4f6a4ce56910f12fa573779463fa2b3",
+   "job": "eacl_revision_1/F1",
+   "n_items": 500,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "0d628f687c13",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "rlvr"
+   ],
+   [
+    "--bench",
+    "ifeval"
+   ]
+  ],
+  "ckpt": "ifeval__rlvr",
+  "config": {
+   "bench": "ifeval",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "37acac321f4be1c40c181ac6edde5f0263c88b62f9d79a67e172abce7064324f",
+   "job": "eacl_revision_1/F1",
+   "n_items": 541,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "fc1abd0369e1",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "F1",
+   [
+    "rlvr"
+   ],
+   [
+    "--bench",
+    "ifbench"
+   ]
+  ],
+  "ckpt": "ifbench__rlvr",
+  "config": {
+   "bench": "ifbench",
+   "cap1": 32768,
+   "cap_total": 65536,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "continuation": {
+    "mode": "continue own token ids",
+    "seed_offset": 1000000
+   },
+   "items_sha256": "112d344ca3f597e27e0ff3d060055810e77e304a53091aee3b15f9bbe4241e06",
+   "job": "eacl_revision_1/F1",
+   "n_items": 300,
+   "samples": 3,
+   "sampling": {
+    "source": "test",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "template": "native (own)",
+   "version": 1,
+   "vllm_flashinfer_sampler": "0"
+  },
+  "hash": "63bd52ed7b66",
+  "store_job": "eacl_revision_1/F1"
+ },
+ {
+  "case": [
+   "M1",
+   "sft-dpo-rlvr",
+   "job_config"
+  ],
+  "ckpt": "sft-dpo-rlvr",
+  "config": {
+   "comparisons": [
+    [
+     "rlvr",
+     "dpo"
+    ],
+    [
+     "dpo",
+     "sft"
+    ]
+   ],
+   "dtype": "float32",
+   "job": "M1",
+   "k_angles": [
+    8,
+    32
+   ],
+   "k_top": 32,
+   "ladder": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ],
+    "sft": [
+     "allenai/Olmo-3-7B-Think-SFT",
+     "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+    ]
+   },
+   "version": 1
+  },
+  "hash": "1452eadae569",
+  "store_job": "M1"
+ },
+ {
+  "case": [
+   "M1b",
+   "sft-dpo-rlvr",
+   "job_config"
+  ],
+  "ckpt": "sft-dpo-rlvr",
+  "config": {
+   "comparisons": [
+    [
+     "rlvr",
+     "dpo"
+    ],
+    [
+     "dpo",
+     "sft"
+    ]
+   ],
+   "job": "M1b",
+   "ladder": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ],
+    "sft": [
+     "allenai/Olmo-3-7B-Think-SFT",
+     "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+    ]
+   },
+   "shuffles": 5,
+   "svd": "torch.linalg.svdvals float32",
+   "ulp_bins": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     8,
+     15
+    ],
+    [
+     16,
+     255
+    ],
+    [
+     256,
+     null
+    ]
+   ],
+   "version": 1
+  },
+  "hash": "f53035dca070",
+  "store_job": "M1b"
+ },
+ {
+  "case": [
+   "M2",
+   "single",
+   "job_config"
+  ],
+  "ckpt": "single",
+  "config": {
+   "close": "sum_v P(v) P(think | v), v in first tokens of </think>, ' </think>'; min_p 1e-6",
+   "components": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "job": "M2",
+   "ladder": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ],
+    "sft": [
+     "allenai/Olmo-3-7B-Think-SFT",
+     "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+    ]
+   },
+   "mode": "single",
+   "scorer": "scorer",
+   "switch_words": [
+    "Wait",
+    "Hmm",
+    "But",
+    "Alternatively"
+   ],
+   "trace_files": {
+    "dpo": "results\\full_run_dpo\\full_run_dpo.json",
+    "rlvr": "results\\full_run_rlvr\\full_run_rlvr.json",
+    "sft": "results\\full_run_sft\\full_run_sft.json"
+   },
+   "traces": [
+    "dpo",
+    "rlvr",
+    "sft"
+   ],
+   "version": 3
+  },
+  "hash": "5f177c6f6533",
+  "store_job": "M2"
+ },
+ {
+  "case": [
+   "M2",
+   "pair_rlvr_dpo",
+   "job_config"
+  ],
+  "ckpt": "pair_rlvr_dpo",
+  "config": {
+   "close": "sum_v P(v) P(think | v), v in first tokens of </think>, ' </think>'; min_p 1e-6",
+   "components": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "job": "M2",
+   "ladder": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ],
+    "sft": [
+     "allenai/Olmo-3-7B-Think-SFT",
+     "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+    ]
+   },
+   "mode": "pair",
+   "scorer": "scorer",
+   "switch_words": [
+    "Wait",
+    "Hmm",
+    "But",
+    "Alternatively"
+   ],
+   "trace_files": {
+    "dpo": "results\\full_run_dpo\\full_run_dpo.json",
+    "rlvr": "results\\full_run_rlvr\\full_run_rlvr.json",
+    "sft": "results\\full_run_sft\\full_run_sft.json"
+   },
+   "traces": [
+    "dpo",
+    "rlvr",
+    "sft"
+   ],
+   "version": 3
+  },
+  "hash": "25bdd318bec1",
+  "store_job": "M2"
+ },
+ {
+  "case": [
+   "M2",
+   "pair_kl",
+   "job_config"
+  ],
+  "ckpt": "pair_kl",
+  "config": {
+   "close": "sum_v P(v) P(think | v), v in first tokens of </think>, ' </think>'; min_p 1e-6",
+   "components": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "job": "M2",
+   "kl_detail": {
+    "bins": 20,
+    "top": 50
+   },
+   "ladder": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ],
+    "sft": [
+     "allenai/Olmo-3-7B-Think-SFT",
+     "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+    ]
+   },
+   "mode": "pair",
+   "scorer": "scorer",
+   "switch_words": [
+    "Wait",
+    "Hmm",
+    "But",
+    "Alternatively"
+   ],
+   "trace_files": {
+    "dpo": "results\\full_run_dpo\\full_run_dpo.json",
+    "rlvr": "results\\full_run_rlvr\\full_run_rlvr.json",
+    "sft": "results\\full_run_sft\\full_run_sft.json"
+   },
+   "traces": [
+    "dpo",
+    "rlvr",
+    "sft"
+   ],
+   "version": 3
+  },
+  "hash": "52fdca07dfe1",
+  "store_job": "M2"
+ },
+ {
+  "case": [
+   "M2",
+   "wrapup",
+   "job_config"
+  ],
+  "ckpt": "wrapup",
+  "config": {
+   "close": "sum_v P(v) P(think | v), v in first tokens of </think>, ' </think>'; min_p 1e-6",
+   "components": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "job": "M2",
+   "ladder": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ],
+    "sft": [
+     "allenai/Olmo-3-7B-Think-SFT",
+     "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+    ]
+   },
+   "mode": "single",
+   "scorer": "scorer",
+   "switch_words": [
+    "Wait",
+    "Hmm",
+    "But",
+    "Alternatively"
+   ],
+   "trace_files": {
+    "dpo": "results\\full_run_dpo\\full_run_dpo.json",
+    "rlvr": "results\\full_run_rlvr\\full_run_rlvr.json",
+    "sft": "results\\full_run_sft\\full_run_sft.json"
+   },
+   "traces": [
+    "dpo",
+    "rlvr",
+    "sft"
+   ],
+   "version": 3,
+   "wrapup": {
+    "primary": [
+     "So",
+     "Therefore",
+     "Thus",
+     "Final"
+    ],
+    "proxy": {
+     "illgowith": "I'll go with",
+     "theanswer": "The answer"
+    }
+   }
+  },
+  "hash": "227d1d759153",
+  "store_job": "M2"
+ },
+ {
+  "case": [
+   "M3",
+   "sft",
+   "job_config"
+  ],
+  "ckpt": "sft",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "job": "M3",
+   "layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "positions": [
+    "prompt_end",
+    "think10",
+    "think25",
+    "think50"
+   ],
+   "probe": "sklearn LogisticRegression(C=1.0) on standardised residuals, 5-fold grouped by wording, seed 20261024",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "traces": "B1 main arm (own template, model defaults), valid",
+   "version": 2,
+   "wrapup": "amendment 5 (with and without So)"
+  },
+  "hash": "64a369b7abe2",
+  "store_job": "M3"
+ },
+ {
+  "case": [
+   "M3",
+   "sft_d",
+   "job_config"
+  ],
+  "ckpt": "sft_d",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "job": "M3",
+   "options": "A-E",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "traces": "frozen full-run D, o0, first 50 base items, valid",
+   "version": 2,
+   "wrapup": "amendment 5 (with and without So)"
+  },
+  "hash": "8cfc841a7a57",
+  "store_job": "M3"
+ },
+ {
+  "case": [
+   "M4",
+   "sft",
+   "job_config"
+  ],
+  "ckpt": "sft",
+  "config": {
+   "b1_seeds": 10,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-SFT",
+    "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+   ],
+   "directions_from": "dpo (projections also onto own)",
+   "job": "M4",
+   "layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "material_sha256": "mat",
+   "new_tokens": 192,
+   "version": 1
+  },
+  "hash": "d3284a82e178",
+  "store_job": "M4"
+ },
+ {
+  "case": [
+   "M3",
+   "dpo",
+   "job_config"
+  ],
+  "ckpt": "dpo",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "job": "M3",
+   "layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "positions": [
+    "prompt_end",
+    "think10",
+    "think25",
+    "think50"
+   ],
+   "probe": "sklearn LogisticRegression(C=1.0) on standardised residuals, 5-fold grouped by wording, seed 20261024",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "traces": "B1 main arm (own template, model defaults), valid",
+   "version": 2,
+   "wrapup": "amendment 5 (with and without So)"
+  },
+  "hash": "f28fcf2de3f8",
+  "store_job": "M3"
+ },
+ {
+  "case": [
+   "M3",
+   "dpo_d",
+   "job_config"
+  ],
+  "ckpt": "dpo_d",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "job": "M3",
+   "options": "A-E",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "traces": "frozen full-run D, o0, first 50 base items, valid",
+   "version": 2,
+   "wrapup": "amendment 5 (with and without So)"
+  },
+  "hash": "7e03e7e9facf",
+  "store_job": "M3"
+ },
+ {
+  "case": [
+   "M4",
+   "dpo",
+   "job_config"
+  ],
+  "ckpt": "dpo",
+  "config": {
+   "b1_seeds": 10,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "directions_from": "dpo (projections also onto own)",
+   "job": "M4",
+   "layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "material_sha256": "mat",
+   "new_tokens": 192,
+   "version": 1
+  },
+  "hash": "cc0f6bf1b65e",
+  "store_job": "M4"
+ },
+ {
+  "case": [
+   "M3",
+   "rlvr",
+   "job_config"
+  ],
+  "ckpt": "rlvr",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "job": "M3",
+   "layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "positions": [
+    "prompt_end",
+    "think10",
+    "think25",
+    "think50"
+   ],
+   "probe": "sklearn LogisticRegression(C=1.0) on standardised residuals, 5-fold grouped by wording, seed 20261024",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "traces": "B1 main arm (own template, model defaults), valid",
+   "version": 2,
+   "wrapup": "amendment 5 (with and without So)"
+  },
+  "hash": "f917f6916ac3",
+  "store_job": "M3"
+ },
+ {
+  "case": [
+   "M3",
+   "rlvr_d",
+   "job_config"
+  ],
+  "ckpt": "rlvr_d",
+  "config": {
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "job": "M3",
+   "options": "A-E",
+   "readout_suffix": "\n</think>\n\nANSWER: ",
+   "traces": "frozen full-run D, o0, first 50 base items, valid",
+   "version": 2,
+   "wrapup": "amendment 5 (with and without So)"
+  },
+  "hash": "e3d00c4c5784",
+  "store_job": "M3"
+ },
+ {
+  "case": [
+   "M4",
+   "rlvr",
+   "job_config"
+  ],
+  "ckpt": "rlvr",
+  "config": {
+   "b1_seeds": 10,
+   "ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "directions_from": "dpo (projections also onto own)",
+   "job": "M4",
+   "layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "material_sha256": "mat",
+   "new_tokens": 192,
+   "version": 1
+  },
+  "hash": "333207522770",
+  "store_job": "M4"
+ },
+ {
+  "case": [
+   "M5",
+   "dpo_rlvr",
+   "job_config"
+  ],
+  "ckpt": "dpo_rlvr",
+  "config": {
+   "alphas": [
+    0.5,
+    1.0,
+    2.0
+   ],
+   "cap": 3000,
+   "dpo": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "eval": "A wording_index 1,3,5 (24) + D first-50[25:] (25)",
+   "job": "M5",
+   "layer": 19,
+   "patch_layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "rlvr": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "sampling": {
+    "source": "generation_config.json",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "targets": [
+    "But",
+    "maybe",
+    "Wait"
+   ],
+   "train": "A wording_index 0,2,4; backtracking from B1 main-arm traces seeds 0-4",
+   "version": 1
+  },
+  "hash": "5b90acb9e4aa",
+  "store_job": "M5"
+ },
+ {
+  "case": [
+   "M6",
+   "ladder",
+   "job_config"
+  ],
+  "ckpt": "ladder",
+  "config": {
+   "boot": 1000,
+   "job": "M6",
+   "layers": [
+    4,
+    11,
+    15,
+    19,
+    23,
+    29
+   ],
+   "models": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ],
+    "sft": [
+     "allenai/Olmo-3-7B-Think-SFT",
+     "6ff857587e040d6d523a3d5f3a56e918f5401d66"
+    ]
+   },
+   "sets": [
+    "A",
+    "self_det",
+    "other_indet",
+    "other_det"
+   ],
+   "sft_system": "dpo_default",
+   "think": 64,
+   "think_tokens": "DPO greedy continuation, teacher-forced into all models",
+   "version": 1
+  },
+  "hash": "e209728a32f9",
+  "store_job": "M6"
+ },
+ {
+  "case": [
+   "PH",
+   "dpo",
+   "job_config"
+  ],
+  "ckpt": "dpo",
+  "config": {
+   "cont_ckpt": [
+    "allenai/Olmo-3-7B-Think-DPO",
+    "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+   ],
+   "cuts": [
+    0.25,
+    0.5,
+    0.75
+   ],
+   "job": "PH",
+   "max_tokens_total": 16000,
+   "n_d": 50,
+   "sampling": {
+    "source": "generation_config.json",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 3,
+   "sources": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ]
+   },
+   "trace_files": {
+    "dpo": "results\\full_run_dpo\\full_run_dpo.json",
+    "rlvr": "results\\full_run_rlvr\\full_run_rlvr.json"
+   },
+   "version": 1,
+   "vllm_flashinfer_sampler": "default"
+  },
+  "hash": "eb8795164076",
+  "store_job": "PH"
+ },
+ {
+  "case": [
+   "PH",
+   "rlvr",
+   "job_config"
+  ],
+  "ckpt": "rlvr",
+  "config": {
+   "cont_ckpt": [
+    "allenai/Olmo-3-7B-Think",
+    "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   ],
+   "cuts": [
+    0.25,
+    0.5,
+    0.75
+   ],
+   "job": "PH",
+   "max_tokens_total": 16000,
+   "n_d": 50,
+   "sampling": {
+    "source": "generation_config.json",
+    "temperature": 0.6,
+    "top_k": -1,
+    "top_p": 0.95
+   },
+   "seeds": 3,
+   "sources": {
+    "dpo": [
+     "allenai/Olmo-3-7B-Think-DPO",
+     "7b18bf927b430ff06376fdfa5610eb3b1b6a5c38"
+    ],
+    "rlvr": [
+     "allenai/Olmo-3-7B-Think",
+     "d97e442d7cc678210054dbcc9b440894d62c89a4"
+    ]
+   },
+   "trace_files": {
+    "dpo": "results\\full_run_dpo\\full_run_dpo.json",
+    "rlvr": "results\\full_run_rlvr\\full_run_rlvr.json"
+   },
+   "version": 1,
+   "vllm_flashinfer_sampler": "default"
+  },
+  "hash": "dc37a082bd1b",
+  "store_job": "PH"
+ }
+]

@@ -452,8 +452,15 @@ def likert_readout(model, tok, messages, think_text=None, variants=("space_in_co
     no-think prior if think_text is None (context = generation prompt [+ '<think>' if the template does not open
     one] + NOTHINK_SUFFIX). Returns {variant: Readout}. The primary variant is the one whose options are single
     tokens and prefix-consistent; with the Olmo 3 tokenizer this is expected to be 'space_in_context' (digits are
-    not merged with a preceding space), which the tests check on the real tokenizer when it is available."""
+    not merged with a preceding space), which the tests check on the real tokenizer when it is available.
+    Instruct ladder (amendment 19, section 2a): think_text is the pre-answer text; the readout is prompt + pre-answer
+    + '\\nANSWER: ', and the prior is the answer-first readout, prompt + 'ANSWER: ' (exp/ladder.py)."""
     ptxt = prompt_text(tok, messages, add_generation_prompt=True)
+    from . import config as C
+    if C.is_instruct():
+        from . import ladder as L
+        ctx = L.answer_first_context(ptxt) if think_text is None else L.readout_context(ptxt, think_text)
+        return {v: _readout(model, tok, ctx, v) for v in variants}
     if think_text is None:
         opener = "" if ptxt.rstrip().endswith("<think>") else "<think>"
         ctx = ptxt + opener + NOTHINK_SUFFIX

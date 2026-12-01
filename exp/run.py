@@ -1,6 +1,6 @@
 """Sprint job dispatcher.
 
-    python -m exp.run --job <ID> [--ckpt KEY ...] [--shard i/n] [job-specific options]
+    python -m exp.run --job <ID> [--ckpt KEY ...] [--shard i/n] [--ladder think|instruct] [job-specific options]
     python -m exp.run --list
 
 Every job except B0 (Hub metadata only) first runs the version gate (exp.versioncheck) and aborts on a mismatch
@@ -33,6 +33,10 @@ JOBS = {
     "F1": ("exp.jobs.F1_capability", True, True, "revision F1: capability control, Olmo 3 protocol, 32K + continuation to 65,536 (amendment 18)"),
 }
 
+# Jobs adapted to the Instruct ladder (amendment 19, sections 2a and 4). Any other job refuses --ladder instruct, so a
+# job whose think-block quantities have not been redefined can never run on Instruct by accident.
+INSTRUCT_READY = {"B1", "B8", "B5", "B2", "B6", "F1"}
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -41,13 +45,20 @@ def main(argv=None):
     ap.add_argument("--ckpt", nargs="*", default=None, help="checkpoint keys from exp.config.CHECKPOINTS")
     ap.add_argument("--shard", default=None, help="i/n: run only shard i of n (default 0/1)")
     ap.add_argument("--allow-env-mismatch", action="store_true", help="run despite a failed version gate (recorded)")
+    ap.add_argument("--ladder", default="think", choices=["think", "instruct"],
+                    help="checkpoint ladder (amendment 19): think = the submitted study, unchanged; instruct = the "
+                         "7B Instruct ladder (sft/dpo/rlvr resolve to its pins; outputs under eacl_revision_1_instruct/)")
     args, rest = ap.parse_known_args(argv)
+    from . import config as C
+    C.set_ladder(args.ladder)
     if args.list or not args.job:
         for k, (mod, gpu, gated, desc) in JOBS.items():
             print(f"{k:3s} gpu={'yes' if gpu else 'no ':3s} gate={'yes' if gated else 'no ':3s} {desc}")
         return 0
     if args.job not in JOBS:
         sys.exit(f"unknown job {args.job!r}; use --list")
+    if args.ladder == "instruct" and args.job not in INSTRUCT_READY:
+        sys.exit(f"job {args.job} is not adapted to the Instruct ladder (amendment 19); adapted: {sorted(INSTRUCT_READY)}")
     mod_name, needs_gpu, gated, _ = JOBS[args.job]
     mod = importlib.import_module(mod_name)
     if hasattr(mod, "add_args"):

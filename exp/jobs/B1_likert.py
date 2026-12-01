@@ -60,7 +60,10 @@ def job_config(ck, a, sampling, job="B1", items_desc="items/items_A_selfreport.j
             "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1,
             # the key is present only for the fast path, so every submitted config (and its hash) is unchanged
             **({"engine": {**H.engine_args(a.engine), "gpu_memory_utilization": a.gpu_mem, "generator": "generate_stream"}}
-               if getattr(a, "engine", "submitted") != "submitted" else {})}
+               if getattr(a, "engine", "submitted") != "submitted" else {}),
+            # Instruct ladder only (amendment 19, section 2a): the readouts that replace the think-block ones
+            **({"readout_suffix": "pre-answer text (rstrip) + '\\n' + 'ANSWER: '", "nothink_suffix": "ANSWER: ",
+                "length": "pre-answer tokens (amendment 10 rule)"} if C.is_instruct() else {})}
 
 
 def readout_cols(prefix, ro, alt_prefix):
@@ -79,6 +82,9 @@ def run(args, llm=None, model=None, tok=None, generate_fn=None, job="B1", load_i
     if not args.ckpt or len(args.ckpt) != 1:
         raise SystemExit("B1 needs exactly one --ckpt")
     ck = args.ckpt[0]
+    if C.is_instruct() and a.system != "own":
+        raise SystemExit("Instruct ladder: all three checkpoints share one default system prompt, so only "
+                         "--system own is registered (amendment 19, section 1b)")
     repo, sha = C.ckpt(ck)
     i, n = S.parse_shard(args.shard)
     sampling = H.resolve_sampling(repo, sha, {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k}) \
@@ -92,7 +98,7 @@ def run(args, llm=None, model=None, tok=None, generate_fn=None, job="B1", load_i
     chunk = getattr(a, "chunk", 4)
     items = S.shard_slice(load_items() if load_items else C.load_items("A"), i, n)[: a.limit]
     tok = tok or H.load_tokenizer(repo, sha)
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / job / f"{ck}__sys-{a.system}__{st.hash}"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job(job) / f"{ck}__sys-{a.system}__{st.hash}"
     gen = R.Progress(root / f"gen_shard{i}of{n}.csv", st.hash)
     read = R.Progress(root / f"read_shard{i}of{n}.csv", st.hash)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."

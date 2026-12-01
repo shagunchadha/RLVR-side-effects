@@ -41,6 +41,43 @@ RELABEL = {("allenai/Olmo-3-7B-RL-Zero-Mix", "73b2b1a50d94aec859e22c9b4a524416b5
 
 THINK_LADDER = ("sft", "dpo", "rlvr")
 
+# ---------------------------------------------------------------------- ladders (registration amendment 19)
+# The 7B Instruct ladder, pinned in docs/checkpoint_map.md section 5. Its RL step branches resolve through the B0
+# inventory like Think's ('instruct_rl@step_050').
+CHECKPOINTS.update({
+    "instruct_sft": ("allenai/Olmo-3-7B-Instruct-SFT", "e1452fc572d51966ff4aaeb25118b891eb93e549"),
+    "instruct_dpo": ("allenai/Olmo-3-7B-Instruct-DPO", "b33130b7de49f0c2553b5c2b3bc8409ff3e627d1"),
+    "instruct_rl": ("allenai/Olmo-3-7B-Instruct", "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc"),
+})
+LADDERS = ("think", "instruct")
+# Under --ladder instruct the stage keys every job uses (sft / dpo / rlvr, and rlvr@<branch>) resolve to the
+# Instruct checkpoints, so the jobs and launchers are reused unchanged. Under think (the default) nothing changes.
+LADDER_KEYS = {"instruct": {"sft": "instruct_sft", "dpo": "instruct_dpo", "rlvr": "instruct_rl"}}
+_ACTIVE = {"ladder": "think"}
+
+
+def set_ladder(name):
+    if name not in LADDERS:
+        raise ValueError(f"unknown ladder {name!r}; known: {LADDERS}")
+    _ACTIVE["ladder"] = name
+
+
+def ladder():
+    return _ACTIVE["ladder"]
+
+
+def is_instruct():
+    return _ACTIVE["ladder"] == "instruct"
+
+
+def stage_key(key):
+    """The checkpoint key a stage key resolves to under the active ladder ('rlvr@step_050' -> 'instruct_rl@step_050')."""
+    m = LADDER_KEYS.get(_ACTIVE["ladder"])
+    if not m:
+        return key
+    base, sep, branch = key.partition("@")
+    return m.get(base, base) + sep + branch
+
 # tokens whose per-position probability M2 reads (each is resolved to its first token, with and without a leading space)
 THINK_END = "</think>"
 SWITCH_WORDS = ("Wait", "Hmm", "But", "Alternatively")
@@ -48,7 +85,9 @@ SWITCH_WORDS = ("Wait", "Hmm", "But", "Alternatively")
 
 def ckpt(key):
     """(repo, sha) of a checkpoint key; '<key>@<branch>' (e.g. rlvr@step_0025, B5) resolves the branch to the commit
-    recorded by B0 in results/sprint/B0_inventory.json, so branch checkpoints are also loaded by (repo, sha) only."""
+    recorded by B0 in results/sprint/B0_inventory.json, so branch checkpoints are also loaded by (repo, sha) only.
+    Under --ladder instruct, stage keys resolve to the Instruct ladder first (stage_key; amendment 19)."""
+    key = stage_key(key)
     if "@" in key:
         base, branch = key.split("@", 1)
         repo = ckpt(base)[0]
