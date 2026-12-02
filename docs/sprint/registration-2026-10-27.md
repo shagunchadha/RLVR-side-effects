@@ -1139,3 +1139,10 @@ Written before it runs.
 - **Recompute:** the DPO-standardised A-vs-D slope difference with the new D reference (per item, mean over its 10 seeds), by B5's own analysis functions; **report old and new** side by side. The submitted B5 numbers are unchanged.
 - **Lane:** queued on N2 right after the three frozen-run units (queue entry `run:B5REF`); F2 still takes priority when ready.
 
+### Ninth note to amendment 18 (Dec 2, 2026): F2 random-direction details (PI)
+
+Written before any F2 condition runs. Two points the F2 design left open, decided by the PI:
+
+- **Covariance for the random directions:** Σ at each layer is the residual covariance over all think-token positions of the **fold-1 TRAIN** traces (wordings 0, 2, 4; B1 main-arm RLVR and DPO traces, seeds 0–4), read in the RLVR model: the same traces the backtracking direction is fit on for fold 1, matching "D items take the fold-1 vectors". One set of 5 directions per layer (seed 20261024 + layer), used for every item and both folds.
+- **Random steering directions:** the same 5 covariance-shaped unit directions as the random ablations at that layer, each rescaled to α·‖offset‖ (the fold's offset norm at that layer). One set of random directions per layer serves both controls.
+
