@@ -24,7 +24,7 @@ from .. import parsers as P
 from .m5_summary import ratio_ci
 
 N_RAND = 5
-B1_GAP = -0.181                        # minus the submitted RLVR - DPO readout gap (Section 4's "about -0.18")
+B1_GAP = -0.181                        # minus the submitted RLVR - DPO readout gap (Section 4's "about -0.18"); secondary
 OUT = [("lenA", "A think tokens", "A", 0), ("lenD", "D think tokens", "D", 0),
        ("rext", "A readout P(1)+P(5)", "A", 3), ("sext", "A sampled extreme share", "A", 3)]
 COLS = ["condition", "kind", "model", "alpha", "rand", "layer", "fold", "id", "component", "seed", "capped_32k",
@@ -140,6 +140,14 @@ def contradicted(delta, spec):
     return cls(delta) == "below" and cls(spec) == "below"
 
 
+def section4(ab, gap):
+    """Section 4: does ablation's interval rule out removing the whole RLVR - DPO gap? Primary comparator: F2's own baseline
+    gap (PI, addendum to the fourteenth note); beside it, the submitted B1 gap."""
+    own = "no gap to remove" if gap["lo"] <= 0 else "holds" if ab["lo"] > -gap["mean"] else "does not hold"
+    b1 = "holds" if ab["lo"] > B1_GAP else "does not hold"
+    return {"own_gap": own, "b1_gap": b1, "differ": own != b1}
+
+
 def analyse(rows, layers):
     by = collections.defaultdict(list)
     for r in rows:
@@ -193,7 +201,7 @@ def analyse(rows, layers):
         J["ablated_minus_dpo"] = {k: diff(M["rlvr_ablate_backtrack|L19"][k], M["dpo_base"][k], f"F2|ablated-dpo|{k}") for k, *_ in OUT}
         ab = J["effects"]["rlvr_ablate_backtrack|L19|rext"]
         sp = J["specificity"]["rlvr_ablate_backtrack|L19|rext"]
-        J["claims"] = {"section4_rules_out_gap": ab["lo"] > B1_GAP, "section4_contradicted": contradicted(ab, sp),
+        J["claims"] = {"section4": section4(ab, J["baseline_gap"]["rext"]), "section4_contradicted": contradicted(ab, sp),
                        "d5_rlvr": cls(J["effects"]["rlvr_minus_offset_1.0|L19|rext"]),
                        "d5_dpo": cls(J["effects"]["dpo_plus_offset_1.0|L19|rext"])}
     return J
@@ -218,10 +226,11 @@ def report(J, meta):
         r, d = E["rlvr_minus_offset_1.0|L19|rext"], E["dpo_plus_offset_1.0|L19|rext"]
         c = J["claims"]
         L += ["## Paper claims (layer 19)", "",
-              f"1. **Section 4, \"the interval rules out the ablation removing the whole RLVR−DPO difference (about −0.18)\":** "
-              f"{'holds' if c['section4_rules_out_gap'] else '**does not hold**'}. Ablation Δ P(extreme) {f(ab, 3)}, n = {ab['n']}; "
-              f"the interval {'excludes' if c['section4_rules_out_gap'] else 'includes or passes'} {B1_GAP}. F2's own RLVR − DPO "
-              f"baseline gap is {f(J['baseline_gap']['rext'], 3)}; ablated RLVR − DPO {f(J['ablated_minus_dpo']['rext'], 3)}.",
+              f"1. **Section 4, \"the interval rules out the ablation removing the whole RLVR−DPO difference\":** against F2's own "
+              f"baseline gap (primary) **{c['section4']['own_gap']}**; against the submitted B1 gap **{c['section4']['b1_gap']}**"
+              f"{'. **The two verdicts differ: flag to the PI.**' if c['section4']['differ'] else '.'} "
+              f"Ablation Δ P(extreme) {f(ab, 3)}, n = {ab['n']}; F2's RLVR − DPO baseline gap {f(J['baseline_gap']['rext'], 3)}; "
+              f"B1's +0.181. Gap left after ablation (ablated RLVR − DPO, paired by item): {f(J['ablated_minus_dpo']['rext'], 3)}.",
               f"2. **App. D.5, \"adding the offset raises extremity in both directions\":** RLVR −offset (α = 1): {words(r, 'an increase')}. "
               f"DPO +offset (α = 1): {words(d, 'an increase')}.",
               f"3. **Figure 3, \"extremity survives ablation\", and the Section 4 ablation claim** (registered contradiction rule: Δ below 0 "

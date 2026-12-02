@@ -46,6 +46,14 @@ def test_claim_rules():
     assert S.ratio_verdict(r(1.1, 1.4), True) == "result" and S.ratio_verdict(r(1.1, 1.4), False) == "opposite"
 
 
+def test_section4_comparators():
+    r = lambda m, lo, hi: {"mean": m, "lo": lo, "hi": hi, "n": 48}  # noqa: E731
+    ab = r(-.05, -.15, .05)
+    assert S.section4(ab, r(.20, .1, .3)) == {"own_gap": "holds", "b1_gap": "holds", "differ": False}
+    assert S.section4(ab, r(.10, .05, .15)) == {"own_gap": "does not hold", "b1_gap": "holds", "differ": True}
+    assert S.section4(ab, r(.10, -.05, .25))["own_gap"] == "no gap to remove"
+
+
 def test_full_analysis_recovers_planted_effects():
     g = np.random.default_rng(0)
     its = F2.items()
@@ -69,7 +77,7 @@ def test_full_analysis_recovers_planted_effects():
     e = J["effects"]["rlvr_ablate_backtrack|L19|rext"]
     assert abs(e["mean"] + 0.10) < 0.01 and e["hi"] < 0 and e["n"] == 48 and e["dz"] < -3 and e["dz_lo"] < e["dz"] < e["dz_hi"]
     assert abs(J["specificity"]["rlvr_ablate_backtrack|L19|rext"]["mean"] + 0.09) < 0.01
-    assert J["claims"]["section4_contradicted"] and J["claims"]["section4_rules_out_gap"]
+    assert J["claims"]["section4_contradicted"] and J["claims"]["section4"]["b1_gap"] == "holds"
     q = J["ratio"]["dpo_plus_offset_1.0|L19"]
     assert abs(q["mean"] - 1.5) < 0.03 and S.ratio_verdict(q, True) == "result"
     t = J["change"]["rlvr_ablate_backtrack|L19|AD"]

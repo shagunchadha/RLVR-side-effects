@@ -1224,3 +1224,14 @@ F2's statistics are registered (amendment 18, F2). This note fixes what that tex
   - App. D.5, "raises extremity in both directions": each direction is a result only if its CI is above 0.
   - Figure 3 and Section 4, "without reducing extremity": contradicted only if ablation's Δ P(extreme) has its CI below 0 **and** the specificity difference (real − mean of the 5 random ablations) has its CI below 0. If Δ's CI includes 0, the wording is "no evidence of a reduction", with the largest reduction not ruled out.
 - **Layers 15 and 23** get the same tables; the claims are decided at layer 19 only, as registered. No correction for multiple comparisons (exploratory).
+
+#### Addendum to the fourteenth note (Dec 2, 2026; PI), written before any F2 outcome is read
+
+The PI approved the fourteenth note with one change, to the Section 4 claim ("rules out the ablation removing the whole RLVR−DPO difference"). It replaces that bullet's comparator.
+
+- **Primary comparator:** F2's own layer-19-unit RLVR − DPO baseline readout gap (same items, sampling and readout as the ablation). The claim holds if the lower limit of ablation's Δ P(extreme) is above minus that gap's estimate.
+- **Beside it:** the same rule with the submitted B1 gap (−0.181).
+- **If the two verdicts differ,** both are reported and the PI is told.
+- **Implementation details:**
+  - if the CI of F2's own gap reaches 0 or below, there is no established gap to remove, and the primary verdict is "no gap to remove" rather than holds or does not hold;
+  - the rule uses the gap's point estimate, as the submitted sentence does. The paired difference ablated RLVR − DPO baseline, with its CI, is reported beside it because it also carries the gap's own uncertainty; it decides nothing.
