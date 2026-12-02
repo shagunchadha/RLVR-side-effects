@@ -13,8 +13,7 @@ def row(c, i, comp, seed, tok=100, ext=0.5, ans="3", model="rlvr", layer=19, **k
 
 def test_reparse_drops_the_end_token():
     k = {"a": "likert"}
-    r = {"id": "a", "text": "<think>x</think>
-ANSWER: 3<|endoftext|>", "n_new": 9, "unresolved": False}
+    r = {"id": "a", "text": "<think>x</think>\nANSWER: 3<|endoftext|>", "n_new": 9, "unresolved": False}
     assert S.reparse(r, k) == ("valid", "3")
     assert S.reparse({**r, "text": "<think>x", "unresolved": True}, k)[0] == "truncated"
     assert S.reparse({**r, "text": "<think>x<|endoftext|>"}, k)[0] == "early_stop"
