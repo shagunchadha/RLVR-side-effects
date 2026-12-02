@@ -1205,3 +1205,22 @@ F5 is amendment 13's protocol, run by M6's own code for inputs, models, position
 - **Added pair difference, (DPO↔RLVR) − (SFT↔DPO) of the A − D gaps:** both pairs use the **same** resampled prompts in every resample (1,000 resamples, generator `default_rng(20261024)` started afresh for each position and layer). It stays exploratory.
 - **Verdict per position:** amendment 13's condition is applied at layers 15, 19, 23 and 29 together, separately for the last prompt token and for the 64 think positions.
 - **Stored intervals:** the written shard is read back, and the job fails if any A − D interval is missing.
+
+### Fourteenth note to amendment 18 (Dec 2, 2026): F2 analysis choices, written before any F2 outcome is read
+
+F2's statistics are registered (amendment 18, F2). This note fixes what that text leaves open. When it was written, the RLVR layer-19 unit had finished and the DPO layer-19 unit was running; no outcome of either had been read, only progress counts, timings and the routing check. Implementation: `exp/analysis/f2_summary.py`.
+
+- **Per-item values:** the mean over the 5 seeds with a defined value. A generation that never closes its think block has no readout, and one without a valid answer has no sampled extremity. Items with no defined value in either arm of a contrast are left out, and n is reported.
+- **Length of an unfinished generation:** its token count as it stands, a lower bound. Cap hits (32,768), unfinished generations (65,536) and unclosed think blocks are reported per condition.
+- **Answers are re-parsed** from the stored text with the trailing end-of-text token removed, as in the submitted M5 summary (disclosure ledger); the job's own `status` and `answer` columns are not used.
+- **Extremity:** P(1) + P(5) from the readout is the measure used for the paper claims; the sampled extreme share is reported beside it (amendment 5).
+- **A/D length ratio at α = 1:** the submitted definition and bootstrap (A and D items resampled independently), on per-item means. A result needs the CI to exclude 1 in the registered direction. The same ratio is listed for each random direction.
+- **Answer change under ablation:** per item, the share of differing answers over all pairs (ablation seed i, baseline seed j ≠ i); seed-to-seed, over all baseline pairs i < j. A and D items together decide, as submitted. Three outcomes:
+  - *met*: the ablation rate's CI is below 10% and its difference from the seed-to-seed rate is not above 0 (CI not entirely above 0);
+  - *not met*: the rate's CI is above 10%, or the difference's CI is above 0;
+  - *unresolved*: otherwise.
+- **Claims (layer 19), under the CI rule:**
+  - Section 4, "rules out the ablation removing the whole RLVR−DPO difference": holds only if the lower limit of ablation's Δ P(extreme) is above −0.181 (the submitted B1 readout gap). F2's own baseline gap is reported beside it.
+  - App. D.5, "raises extremity in both directions": each direction is a result only if its CI is above 0.
+  - Figure 3 and Section 4, "without reducing extremity": contradicted only if ablation's Δ P(extreme) has its CI below 0 **and** the specificity difference (real − mean of the 5 random ablations) has its CI below 0. If Δ's CI includes 0, the wording is "no evidence of a reduction", with the largest reduction not ruled out.
+- **Layers 15 and 23** get the same tables; the claims are decided at layer 19 only, as registered. No correction for multiple comparisons (exploratory).
