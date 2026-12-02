@@ -9,6 +9,8 @@ Rules marked *(added)* come from the sprint docs, the launch scripts, earlier no
 - **Account and notebooks:**
   - One molab account only. At most 2 GPU notebooks (N2, N6); never open a third, because opening one ends another. No other accounts.
   - *(added)* Sandboxes end after 12 h, and can be reclaimed silently earlier (HTTP 410). Plan relaunches; every job resumes from saved progress.
+  - *(added Dec 2)* **Ending a sandbox early works:** "Shutdown notebook" on the molab dashboard, then reopening the notebook, gave a new sandbox (new ID, 1 min uptime; N2, Dec 2, 21:15 IST). Use it to move a relaunch to a convenient time; in-flight generations are lost as at any restart. That the new sandbox gets a full 12 h is expected, not yet observed.
+  - *(added Dec 2)* **Check a sandbox with `/health`, not the root page:** after the shutdown the old root still answered 401, while `/health` answered 410 "sandbox terminated".
 - **Lane cells:** each lane runs as a blocking foreground cell in its notebook. The cell runs until the lane writes `EXIT=`, so the notebook counts as busy even if the laptop dies. A lane is never a detached process with no running cell.
   - *(added)* The cell is named `lane`, uses only underscore-local names plus `lane_result`, and never overwrites the PI's cells (the HF-token cell and the older launch cells).
   - *(added)* **How to start it.** Start the `lane` cell through the notebook's own run endpoint, as the UI does. Do not run it from a code-mode or scratchpad request: when that request's stream ends (a long call, a proxy timeout), the cell run it started is interrupted. Tonight's first attempts were interrupted this way.
