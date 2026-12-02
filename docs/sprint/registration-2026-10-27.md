@@ -1235,3 +1235,20 @@ The PI approved the fourteenth note with one change, to the Section 4 claim ("ru
 - **Implementation details:**
   - if the CI of F2's own gap reaches 0 or below, there is no established gap to remove, and the primary verdict is "no gap to remove" rather than holds or does not hold;
   - the rule uses the gap's point estimate, as the submitted sentence does. The paired difference ablated RLVR − DPO baseline, with its CI, is reported beside it because it also carries the gap's own uncertainty; it decides nothing.
+
+### Fifteenth note to amendment 18 (Dec 3, 2026): alpha = 2 random-direction controls are not continued past 32,768 (PI)
+
+Written and committed **before the change is applied and before any F2 outcome is read**. It departs from F2's registered cap rule (32,768 new tokens, then every cap-hit continued to 65,536).
+
+- **Known when this was written:** cap counts only, for the two layer-19 units. RLVR: 1 of 7,350 generations hit the cap. DPO: 117 of 7,350, of which **113 are alpha = 2 random-direction controls** (`dpo_plus_rand{0-4}_2.0`: 49 A, 64 D) and 4 are other conditions (offset 0.5: 1 A; offset 1.0: 1 D; offset 2.0: 1 D; random 1 at alpha 1: 1 D). No length, readout, answer or contrast of F2 has been read.
+- **Why:** cost and no return. DPO layer 19's continuations run at about 7 per 42 minutes, so about 11 more hours for this unit alone, and 7 of the 7 generations continued so far were still unfinished at 65,536.
+- **Rule:** generations of the alpha = 2 random-direction steering controls are **not continued** in any F2 unit, at any layer, for any checkpoint. (The registered design has these controls on DPO only; the rule is written for all units.) Every other condition is continued as registered.
+- **Status:** a capped generation that is not continued counts as **unfinished**, with its 32,768 tokens as they stand. Continuations of these controls already complete when the change is applied (7 in all conditions together when this was written; the final count is reported) keep their 65,536 data and are also unfinished if they did not end.
+- **Reporting:** the cap rate and the unfinished count of **every** condition.
+- **Alpha = 2 specificity (DPO +offset at alpha = 2 against the five random directions) gets bounds,** for each outcome: every unfinished generation in either arm of the contrast is set to its extremes, all towards the lowest and all towards the highest specificity.
+  - Think length, if the think block is not closed: from its length as it stands to 65,536. If it is closed, its length is fixed.
+  - Readout P(1) + P(5), if the think block is not closed, and the sampled extreme share, if there is no valid answer because the generation is unfinished: 0 or 1.
+  - The bounds run from the lowest lower CI limit to the highest upper CI limit over the two extremes. Both estimates are reported too.
+  - **If the bounds span 0, the Table 8 alpha = 2 row reads "unresolved (bounds [...])" for that outcome, not a direction.**
+- **Not affected:** the three paper claims, the two registered primaries and every alpha <= 1, ablation and patching contrast.
+- **Implementation:** the job configuration and its hash are unchanged, so the saved generations stay valid; each shard's metadata records the rule and the number of generations not continued.
