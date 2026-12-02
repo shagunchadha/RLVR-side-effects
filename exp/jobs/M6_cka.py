@@ -60,17 +60,11 @@ def job_config(a):
             "think_tokens": "DPO greedy continuation, teacher-forced into all models", "version": 1}
 
 
-def run(args, load=None, tok=None):
+def activations(a, ps, tok, load, run_hash):
+    """Residuals of every prompt in the three models, one model at a time, saved under $M6_WORK/<run_hash>. Returns
+    ({checkpoint: arrays}, resource log). Shared with the revision rerun (exp/jobs/F5_cka.py)."""
     import torch
-    a = args.job_args
-    st = S.Store("M6", "ladder", job_config(a))
-    if st.done(0):
-        print("M6 exists; skipping")
-        return 0
-    load = load or (lambda ck: H.load_hf(*C.ckpt(ck)))
-    tok = tok or H.load_tokenizer(*C.ckpt("dpo"))
-    ps = prompts()[: a.limit] if a.limit else prompts()
-    work = Path(os.environ.get("M6_WORK", "/tmp/m6_work")) / st.hash
+    work = Path(os.environ.get("M6_WORK", "/tmp/m6_work")) / run_hash
     work.mkdir(parents=True, exist_ok=True)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
@@ -103,7 +97,19 @@ def run(args, load=None, tok=None):
         np.savez(f, **{f"pe_{li}": np.stack(pe[li]) for li in a.layers}, **{f"th_{li}": np.stack(th[li]) for li in a.layers})
         del m
         _free()
-    Z = {ck: np.load(work / f"{ck}.npz") for ck in ("dpo", "rlvr", "sft")}
+    return {ck: np.load(work / f"{ck}.npz") for ck in ("dpo", "rlvr", "sft")}, res
+
+
+def run(args, load=None, tok=None):
+    a = args.job_args
+    st = S.Store("M6", "ladder", job_config(a))
+    if st.done(0):
+        print("M6 exists; skipping")
+        return 0
+    load = load or (lambda ck: H.load_hf(*C.ckpt(ck)))
+    tok = tok or H.load_tokenizer(*C.ckpt("dpo"))
+    ps = prompts()[: a.limit] if a.limit else prompts()
+    Z, res = activations(a, ps, tok, load, st.hash)
     sets = np.array([s for s, _, _ in ps])
     rng = np.random.default_rng(20261024)
     rows = []

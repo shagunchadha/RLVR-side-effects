@@ -31,6 +31,7 @@ JOBS = {
     "B3": ("exp.jobs.B3_instructions", True, True, "reasoning-cap x answer-format factorial on A + 50 D items"),
     "F0b": ("exp.jobs.F0b_fastpath", True, True, "revision F0b: fast generation path, B1-H1 validation + 32K AIME throughput (amendment 18)"),
     "F3": ("exp.jobs.F3_continue", True, True, "revision F3: cap-hit continuation of every job x arm above 1% (amendment 18)"),
+    "F5": ("exp.jobs.F5_cka", True, True, "revision F5: M6 (linear CKA) rerun with its bootstrap intervals stored (amendment 18)"),
     "F2": ("exp.jobs.F2_interventions", True, True, "revision F2: cross-fitted interventions at layers 15/19/23 with random-direction controls (amendment 18)"),
     "F2R": ("exp.jobs.F2_m5repro", True, True, "revision F2 step 0: submitted M5 rerun on the vLLM eager hook path (amendment 18, Dec 1 parity notes)"),
     "F1": ("exp.jobs.F1_capability", True, True, "revision F1: capability control, Olmo 3 protocol, 32K + continuation to 65,536 (amendment 18)"),

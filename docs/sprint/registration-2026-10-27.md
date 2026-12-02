@@ -1196,3 +1196,12 @@ Written after the bounds were computed (`results/eacl_revision_1/F3/bounds.md`, 
 - **Caps are never mixed:** every length comparison that involves base or Math uses the original caps on both sides (16,000; base 2,048), also where the other domain has been continued. Continued lengths are compared only between domains that were both continued.
 - **Not affected:** both B6 calibration arms and Mix are continued as queued.
 - If either unit runs later, its comparisons are recomputed and reported in place of the bounds, with this note cited.
+
+### Thirteenth note to amendment 18 (Dec 2, 2026): F5 implementation, written before it runs
+
+F5 is amendment 13's protocol, run by M6's own code for inputs, models, positions, layers and activations (`exp/jobs/F5_cka.py`). Implementation details that the F5 text leaves open:
+
+- **Arithmetic:** the CKA and its bootstrap are computed in torch float64 on the GPU instead of numpy float64 on the CPU (the submitted run spent about 2.7 of its 2.8 hours there). Same formula, same random draws in the same order.
+- **Added pair difference, (DPO↔RLVR) − (SFT↔DPO) of the A − D gaps:** both pairs use the **same** resampled prompts in every resample (1,000 resamples, generator `default_rng(20261024)` started afresh for each position and layer). It stays exploratory.
+- **Verdict per position:** amendment 13's condition is applied at layers 15, 19, 23 and 29 together, separately for the last prompt token and for the 64 think positions.
+- **Stored intervals:** the written shard is read back, and the job fails if any A − D interval is missing.
