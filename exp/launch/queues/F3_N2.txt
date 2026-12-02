@@ -13,7 +13,5 @@ run:B5REF
 B7:sft
 B3:sft
 B4:rl_zero_code
-B4:base
-B6:cal__dpo
-B6:cal__rlvr
-B4:rl_zero_math
+# HELD (PI, Dec 2): B4:base, B6:cal__dpo, B6:cal__rlvr, B4:rl_zero_math wait for the CPU bounds check; only units
+# whose registered verdicts could flip are put back, in order of importance.
