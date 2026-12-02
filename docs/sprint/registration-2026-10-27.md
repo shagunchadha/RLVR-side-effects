@@ -1182,3 +1182,17 @@ Written and committed **before any bound is computed**. It amends F3's rerun rul
 - **Also reported, not deciding:** B6 (iii) with the capped generations' confidence at the arm's mean stated confidence (about 90) instead of 0 and 100; how many capped generations enter any verdict at all (B4's B2 items enter none).
 - **Disclosure:** the F3 summary states this rule, its timing, the bounds, and which units were not continued because of it.
 - **Implementation:** `exp/analysis/f3_bounds.py` → `results/eacl_revision_1/F3/bounds.{md,json}`.
+
+### Twelfth note to amendment 18 (Dec 2, 2026): B4 base and B4 Math deferred after the bounds check (PI)
+
+Written after the bounds were computed (`results/eacl_revision_1/F3/bounds.md`, commit `ad7994d`). It departs from the eleventh note's rule, under which both units would be continued because each could change some registered verdict.
+
+- **Decision (PI):** B4 base (79 capped) and B4 Math (246) move to the end, after the Instruct work. They run only if GPU time is left before Dec 10, 2026.
+- **Why:** B4's main hypothesis (B4-H, both halves) stays "not supported" under every extreme of the capped generations. Only secondary comparisons could change.
+- **Reporting while they are not continued:** every comparison that these two units could change is reported as **"unresolved"**, with its bounds:
+  - the length ratios against base (Math, Code, General, Mix);
+  - P(extreme): IF − base, Math − base, General − Math, Mix − Math;
+  - A length: General − Math.
+- **Caps are never mixed:** every length comparison that involves base or Math uses the original caps on both sides (16,000; base 2,048), also where the other domain has been continued. Continued lengths are compared only between domains that were both continued.
+- **Not affected:** both B6 calibration arms and Mix are continued as queued.
+- If either unit runs later, its comparisons are recomputed and reported in place of the bounds, with this note cited.
