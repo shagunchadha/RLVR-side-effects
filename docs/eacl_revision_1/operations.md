@@ -34,6 +34,7 @@ Rules marked *(added)* come from the sprint docs, the launch scripts, earlier no
   3. *(added)* Before relaunching, check on HF whether the previous sandbox's lane actually ran: its last push, `logs/<lane>/lane.log`, and any partial progress. Report what was lost.
   4. *(added Dec 2)* **What a sandbox death costs:** progress is saved per finished generation, so every generation in flight is lost, not one. In F3 stage b (32K to 65K tokens) the KV cache (about 305K tokens) holds roughly 5-9 at once. Count losses from the last *progress* push, not the last log push.
   5. *(added Dec 2)* **Re-arm the watcher before asking the PI a blocking question.** On Dec 2 a question was open while no watcher ran, and N6's end (~15:20 IST) went unreported for about 55 min.
+- *(added Dec 2)* **F2 in an F3 queue:** `run:F2_<lane>` ends with exit 0 even when a step fails twice (it prints `FAILED: F2 ...`, which the watcher reports), so the lane goes on with F3. The queue then counts F2 as done on that lane; after a fix, requeue it under a new launcher name.
 - **Laptop:** Claude Code runs with `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`. Keep watchers and background shells minimal, because low memory has killed them before. Runs on molab do not depend on the laptop.
 - *(added)* **Staged launch:** setup → smoke (throwaway directory, `STORE=local`) → check the lane is alive → full lane. Report the peak memory at each stage.
 - *(added)* **molab runs under gVisor:**
