@@ -54,6 +54,22 @@ def test_section4_comparators():
     assert S.section4(ab, r(.10, -.05, .25))["own_gap"] == "no gap to remove"
 
 
+def test_alpha2_bounds():
+    its = [f"i{n}" for n in range(20)]
+    mk = lambda c, x: [row(c, i, "A", s, ext=x, tok=1000) for i in its for s in range(5)]  # noqa: E731
+    real, rands = mk("r", 0.6), [mk(f"x{j}", 0.5) for j in range(5)]
+    b = S.bounds(real, rands, "rext", "A", "t")
+    assert b["verdict"] == "above random" and b["unfinished"] == 0 and abs(b["low"]["mean"] - b["high"]["mean"]) < 1e-9
+    for rs in rands:                                             # 2 of 5 seeds unfinished everywhere
+        for r in rs:
+            if r["seed"] < 2:
+                r.update(unresolved=True, closed=False, read_ext=None, status="truncated", answer=None, think_tok=32768)
+    b = S.bounds(real, rands, "rext", "A", "t")
+    assert abs(b["low"]["mean"] - (0.6 - 0.7)) < 1e-9 and abs(b["high"]["mean"] - 0.3) < 1e-9 and b["verdict"] == "unresolved"
+    b = S.bounds(real, rands, "lenA", "A", "t")
+    assert abs(b["low"]["mean"] - (1000 - (2 * 65536 + 3000) / 5)) < 1e-6 and b["verdict"] == "below random"
+
+
 def test_full_analysis_recovers_planted_effects():
     g = np.random.default_rng(0)
     its = F2.items()

@@ -24,6 +24,7 @@ from .. import parsers as P
 from .m5_summary import ratio_ci
 
 N_RAND = 5
+MAX_TOK = 65536
 B1_GAP = -0.181                        # minus the submitted RLVR - DPO readout gap (Section 4's "about -0.18"); secondary
 OUT = [("lenA", "A think tokens", "A", 0), ("lenD", "D think tokens", "D", 0),
        ("rext", "A readout P(1)+P(5)", "A", 3), ("sext", "A sampled extreme share", "A", 3)]
@@ -85,6 +86,31 @@ def specificity(real, rands, label):
     """Per item: value(real) - mean over the random directions (the baseline cancels), over items present in all."""
     us = sorted(set(real).intersection(*rands))
     return stat([real[u] - np.mean([r[u] for r in rands]) for u in us], label)
+
+
+def extreme_means(rows, key, comp, hi):
+    """item_means with every unfinished generation at its highest (hi) or lowest value (fifteenth note)."""
+    out = []
+    for r in rows:
+        r = dict(r)
+        if r["unresolved"]:
+            if key in ("lenA", "lenD") and not r["closed"] and hi:
+                r["think_tok"] = MAX_TOK
+            if key == "rext" and not r["closed"]:
+                r["read_ext"] = float(hi)
+            if key == "sext" and r["status"] != "valid":
+                r["status"], r["answer"] = "valid", "5" if hi else "3"
+        out.append(r)
+    return item_means(out, key, comp)
+
+
+def bounds(real, rands, key, comp, label):
+    """Specificity with all unfinished generations towards its lowest and towards its highest value; envelope of the CIs."""
+    e = {w: specificity(extreme_means(real, key, comp, h), [extreme_means(r, key, comp, not h) for r in rands], f"{label}|{w}")
+         for w, h in (("low", False), ("high", True))}
+    lo, hi = min(x["lo"] for x in e.values()), max(x["hi"] for x in e.values())
+    return {**e, "lo": lo, "hi": hi, "unfinished": sum(r["unresolved"] for x in [real] + rands for r in x if r["component"] == comp),
+            "verdict": "unresolved" if lo <= 0 <= hi else "above random" if lo > 0 else "below random"}
 
 
 def answers(rows):
@@ -153,7 +179,7 @@ def analyse(rows, layers):
     for r in rows:
         by[(r["condition"], r["layer"])].append(r)
     base = {m: by[(f"{m}_base", 19)] for m in ("rlvr", "dpo")}
-    J = {"layers": layers, "levels": {}, "effects": {}, "specificity": {}, "ratio": {}, "change": {}, "random_spread": {}}
+    J = {"layers": layers, "bounds2": {}, "levels": {}, "effects": {}, "specificity": {}, "ratio": {}, "change": {}, "random_spread": {}}
     M = {}
 
     def means(rs, tag):
@@ -183,6 +209,9 @@ def analyse(rows, layers):
                 rr = [M[f"{rn.format(j)}|L{li}"][k] for j in range(N_RAND)]
                 J["specificity"][f"{c}|L{li}|{k}"] = specificity(M[f"{c}|L{li}"][k], rr, f"F2|spec|{c}|L{li}|{k}")
                 J["random_spread"][f"{c}|L{li}|{k}"] = [J["effects"][f"{rn.format(j)}|L{li}|{k}"]["mean"] for j in range(N_RAND)]
+        for k, _n, comp, _d in OUT:
+            J["bounds2"][f"L{li}|{k}"] = bounds(by[("dpo_plus_offset_2.0", li)], [by[(f"dpo_plus_rand{j}_2.0", li)] for j in range(N_RAND)],
+                                               k, comp, f"F2|bounds|L{li}|{k}")
         for c, rn, m in fams[1:3]:
             L_ = lambda t: {**M[t]["lenA"], **M[t]["lenD"]}  # noqa: E731
             b = L_(f"{m}_base")
@@ -273,6 +302,15 @@ def report(J, meta):
             L.append(f"| {c} | " + " | ".join(
                 f"{f(S[f'{c}|L{li}|{k}'], nd)} (" + ", ".join(f"{x:+.{nd}f}" for x in J["random_spread"][f"{c}|L{li}|{k}"]) + ")"
                 for k, _n, _c, nd in OUT) + " |")
+    L += ["", "## DPO +offset at α = 2 against the five random directions: bounds (fifteenth note)", "",
+          "The α = 2 random controls are not continued past 32,768 tokens, so every unfinished generation is set to its extremes. Only this "
+          "table decides the α = 2 specificity; the α = 2 rows in the tables above use unfinished generations as they stand.", "",
+          "| layer | outcome | unfinished | estimate, lowest extreme | estimate, highest extreme | reading |", "|---|---|---|---|---|---|"]
+    for li in J["layers"]:
+        for k, n, _c, nd in OUT:
+            b = J["bounds2"][f"L{li}|{k}"]
+            L.append(f"| {li} | {n} | {b['unfinished']} | {b['low']['mean']:+.{nd}f} | {b['high']['mean']:+.{nd}f} | **{b['verdict']}** "
+                     f"(bounds [{b['lo']:+.{nd}f}, {b['hi']:+.{nd}f}]) |")
     L += ["", "## Removed norm per token, ablation (held-out traces)", "",
           "The random ablations remove a different amount per token than the real one; read the specificity rows with this.", "",
           "| fold | layer | real direction | random directions (5) |", "|---|---|---|---|"]
@@ -281,13 +319,14 @@ def report(J, meta):
         if int(li) in J["layers"]:
             L.append(f"| {fo} | {li} | {m['removed_norm_real']:.2f} | " + ", ".join(f"{x:.2f}" for x in m["removed_norm_rand"]) + " |")
     L += ["", "## Levels, cap hits and unfinished generations", "",
-          "Lengths of unfinished generations are lower bounds (65,536 total context); a generation that never closes its think block has "
+          "Cap-hits at 32,768 are continued to 65,536 total context, except the α = 2 random controls (fifteenth note). Lengths of "
+          "unfinished generations are lower bounds; a generation that never closes its think block has "
           "no readout and, without a valid answer, no sampled-extremity value.", "",
           "| condition | A think tokens | D think tokens | A P(extreme), readout | A extreme share, sampled | capped at 32,768 (A, D) | "
           "unfinished (A, D) | think never closed (A, D) | valid answers (A, D) |", "|---|---|---|---|---|---|---|---|---|"]
     nf = lambda x, nd: "–" if x is None else f"{x:.{nd}f}"  # noqa: E731
     for c, v in J["levels"].items():
-        L.append(f"| {c} | {nf(v['lenA'], 0)} | {nf(v['lenD'], 0)} | {nf(v['rext'], 3)} | {nf(v['sext'], 3)} | {v['capped_A']}, {v['capped_D']} | "
+        L.append(f"| {c} | {nf(v['lenA'], 0)} | {nf(v['lenD'], 0)} | {nf(v['rext'], 3)} | {nf(v['sext'], 3)} | {v['capped_A']} ({v['capped_A'] / v['n_A']:.1%}), {v['capped_D']} ({v['capped_D'] / v['n_D']:.1%}) | "
                  f"{v['unresolved_A']}, {v['unresolved_D']} | {v['no_think_end_A']}, {v['no_think_end_D']} | "
                  f"{v['valid_A']}/{v['n_A']}, {v['valid_D']}/{v['n_D']} |")
     return "\n".join(L) + "\n"

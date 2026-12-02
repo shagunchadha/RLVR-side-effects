@@ -27,3 +27,4 @@
   2. App. D.5: "adding the offset raises extremity in both directions", F2's α = 1 RLVR −offset and DPO +offset Δ P(extreme);
   3. Figure 3: "extremity survives ablation", F2's ablation Δ P(extreme), and the registered contradiction rule (negative with a CI below 0 and below the random-ablation control).
 - **Random-ablation strength:** report the mean removed norm per token, real vs each random direction (prep metadata in the shards). At layer 19 the real direction removes about 2.8 per token and the random ones 1.2–2.8 (mean 1.7), so the random-ablation control is on average weaker than the real ablation; say so next to the specificity result.
+- **Alpha = 2 random controls not continued past 32,768 (fifteenth note):** report the cap rate of every condition, the number not continued, the 65K continuations kept, and the alpha = 2 specificity with its bounds. If the bounds span 0, the Table 8 alpha = 2 row reads "unresolved (bounds [...])" for that outcome.

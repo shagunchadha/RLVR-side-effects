@@ -93,6 +93,12 @@ def conditions(unit):
     return out
 
 
+def is_continued(cond):
+    """False for the alpha = 2 random-direction controls: their cap-hits are not continued past cap1 (fifteenth note)."""
+    _name, kind, alpha, j = cond
+    return not (kind == "steer" and j is not None and abs(alpha) == 2)
+
+
 def resolve(cond, fold, layer, V):
     """(kind, vector or None) applied to an item of `fold`. V: {'offset': {(fold, layer)}, 'unit': ..., 'rand': {layer}}."""
     _name, kind, alpha, j = cond
@@ -501,7 +507,7 @@ def gen(a, unit, root, h, V, sha, llm=None, stream=None):
     # seed by seed: if the job is cut short, every condition has the same seeds
     reqs = [(c, it, s) for s in range(a.seeds) for c in conds for it in its]
     todo = [x for x in reqs if gkey(x[0][0], x[1], x[2]) not in ga.done]
-    capped = lambda: [x for x in reqs if ga.done.get(gkey(x[0][0], x[1], x[2]), {}).get("finish") == "length"  # noqa: E731
+    capped = lambda: [x for x in reqs if is_continued(x[0]) and ga.done.get(gkey(x[0][0], x[1], x[2]), {}).get("finish") == "length"  # noqa: E731
                       and gkey(x[0][0], x[1], x[2]) not in gb.done]
     R.log(f"F2 {unit}: {len(reqs)} generations ({len(conds)} conditions x {len(its)} items x {a.seeds} seeds); "
           f"done {len(ga.done)}, continued {len(gb.done)}; prep {sha}")
@@ -561,10 +567,13 @@ def gen(a, unit, root, h, V, sha, llm=None, stream=None):
     R.log(f"F2 {unit}: gen done in {time.time() - t0:.0f}s, {ntok[0]} tokens, {len(ga.done)} generations")
 
 
-def final(tok, ra, rb):
+def final(tok, ra, rb, cont=True):
     """(text, n_new, finished, capped at stage a)"""
     if ra["finish"] != "length":
         return ra["text"], ra["n"], True, False
+    if rb is None and not cont:                                          # unfinished at cap1 (fifteenth note)
+        text, n = stitch(tok, ra["ids"])
+        return text, n, False, True
     if rb is None:
         raise SystemExit("F2: a capped generation was not continued; rerun --stage gen")
     text, n = stitch(tok, ra["ids"] + rb["ids"])
@@ -606,11 +615,11 @@ def read(a, args, unit, root, h, st, V, meta, sha, hf=None):
                     iv.patch(layer, ps)
                 for it, s in todo:
                     k = gkey(c[0], it, s)
-                    text, n_new, fin, cap_a = final(tok, ga.done[k], gb.done.get(k))
+                    text, n_new, fin, cap_a = final(tok, ga.done[k], gb.done.get(k), is_continued(c))
                     # the parser's cap: reached exactly when the generation never ended
                     row = {"condition": c[0], "kind": c[1], "model": ck, "alpha": c[2], "rand": -1 if c[3] is None else c[3],
                            "layer": layer, "fold": fold, "id": it["id"], "component": it["component"], "seed": s,
-                           "capped_32k": cap_a, "unresolved": not fin,
+                           "capped_32k": cap_a, "unresolved": not fin, "continued": k in gb.done,
                            **M5.measure(hf, tok, it, text, n_new, n_new + 1 if fin else n_new, ps, pf)}
                     prog.add(k, row, time.time() - t0)
                     n += 1
@@ -621,7 +630,10 @@ def read(a, args, unit, root, h, st, V, meta, sha, hf=None):
     rows = [prog.done[k] for k in keys]
     loc = st.write(0, 1, rows, model_repo=C.ckpt(ck)[0], model_sha=C.ckpt(ck)[1],
                    extra_meta={"env_report": args.env_report or {}, "prep": meta, "prep_sha": sha,
-                               "capped_32k": sum(r["capped_32k"] for r in rows), "unresolved": sum(r["unresolved"] for r in rows)})
+                               "capped_32k": sum(r["capped_32k"] for r in rows),
+                               "not_continued": {"rule": "alpha = 2 random-direction controls, fifteenth note to amendment 18",
+                                                 "n": sum(r["capped_32k"] and not r["continued"] for r in rows)},
+                               "unresolved": sum(r["unresolved"] for r in rows)})
     print(f"wrote {loc}: {len(rows)} rows")
 
 

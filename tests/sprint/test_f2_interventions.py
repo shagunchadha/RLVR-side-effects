@@ -160,6 +160,32 @@ def test_final_stitches_continuations():
     assert F2.final(t, {"finish": "length", "ids": [1]}, {"finish": "length", "ids": []}) == ("1", 1, False, True)
     with pytest.raises(SystemExit):
         F2.final(t, {"finish": "length", "ids": [1]}, None)
+    assert F2.final(t, {"finish": "length", "ids": [1, 2]}, None, cont=False) == ("1 2", 2, False, True)
+    assert F2.final(t, {"finish": "length", "ids": [1]}, {"finish": "length", "ids": [2]}, cont=False) == ("1 2", 2, False, True)
+
+
+def test_only_alpha2_random_controls_are_not_continued():
+    off = {c[0] for u in F2.UNITS for c in F2.conditions(u) if not F2.is_continued(c)}
+    assert off == {f"dpo_plus_rand{j}_2.0" for j in range(F2.N_RAND)}
+
+
+def test_gen_leaves_alpha2_random_capped(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    monkeypatch.setattr(F2.H, "load_tokenizer", lambda *a: Tok())
+    monkeypatch.setattr(F2.H, "prompt_ids", lambda tok, m: [7] * 5)
+    monkeypatch.setattr(F2.Router, "install", lambda self, llm, layer: (lambda: None))
+    monkeypatch.setattr(F2.Router, "verify", lambda self: None)
+    monkeypatch.setattr(F2, "load_full", lambda: {i["id"]: {19: np.zeros((5, D), np.float16)} for i in F2.items()})
+    calls = []
+
+    def stream(llm, prompts, seeds, sampling, max_tokens, on_done, on_enqueue, on_step):
+        calls.append(len(prompts))
+        on_enqueue([f"q{i}" for i in range(len(prompts))], list(range(len(prompts))))
+        for i in range(len(prompts)):
+            on_done(i, {"token_ids": [1, 2], "finish_reason": "length"})
+    a = argparse.Namespace(limit=2, seeds=1, cap1=20, cap2=40, gpu_mem=0.9)
+    F2.gen(a, "dpo_L19", tmp_path, "h", vectors(), "sha", llm=types.SimpleNamespace(), stream=stream)
+    assert calls == [15 * 6, 10 * 6]
 
 
 def test_gen_resumes_and_continues(tmp_path, monkeypatch):
