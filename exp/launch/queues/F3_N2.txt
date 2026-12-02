@@ -13,5 +13,11 @@ run:B5REF
 B7:sft
 B3:sft
 B4:rl_zero_code
-# HELD (PI, Dec 2): B4:base, B6:cal__dpo, B6:cal__rlvr, B4:rl_zero_math wait for the CPU bounds check; only units
-# whose registered verdicts could flip are put back, in order of importance.
+# Dec 2, after the bounds check (eleventh note; results/eacl_revision_1/F3/bounds.md): each of the four units could change
+# a registered verdict, so they are back in order of importance. The calibration arms could change a hypothesis-level
+# verdict; B4 base and B4 Math only single measures (PI may still drop those two). Mix moved here from N6.
+B6:cal__dpo
+B6:cal__rlvr
+F4B4:rl_zero_mix
+B4:base
+B4:rl_zero_math

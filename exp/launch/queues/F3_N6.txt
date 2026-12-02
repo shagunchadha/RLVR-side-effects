@@ -5,4 +5,4 @@ frozen_matched:sft
 frozen:rlvr
 B4:rl_zero_general
 run:F2_N6
-F4B4:rl_zero_mix
+# Mix moved to N2 (Dec 2): N6 goes to the Instruct session after B4 General and F2 layer 23 (PI)
