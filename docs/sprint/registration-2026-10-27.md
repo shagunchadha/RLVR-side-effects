@@ -1155,3 +1155,30 @@ Implementation (`exp/jobs/F2_interventions.py`, job F2). No registered condition
 - **Prep check:** the fold-1, layer-19 arrays must match the submitted M5 shard's metadata (offset norm 7.205 ± 0.02, backtracking AUC 0.8470 ± 0.003, cosine 0.0323 ± 0.003).
 - **Seeds:** request seed = seed × 1000 + item index, the same in every condition (as the submitted M5 and the engine check did). Equal seeds share a random stream across conditions, so **answer-change rates pair unequal seeds only** (condition seed i vs baseline seed j ≠ i), like the seed-to-seed rate they are compared with.
 - **Units:** {RLVR, DPO} × {layer 19, 15, 23}, in that order; each model's baseline runs in its layer-19 unit. N2 takes layers 19 and 15, N6 layer 23.
+
+### Eleventh note to amendment 18 (Dec 2, 2026): bounds check before the remaining large F3 units (PI)
+
+Written and committed **before any bound is computed**. It amends F3's rerun rule (every job × arm above 1% is continued) for four units that have not started: **B4 base (79 capped), B4 Math (246), B6 calibration DPO (132), B6 calibration RLVR (153)**.
+
+- **Known when this was written:** the submitted results of these units; and that in the F3 units finished so far nearly every continued generation was still unfinished at 65,536 (B3 SFT 41/41, B6 refusal DPO 16/17, B7 SFT 20/23, B4 Code 42/42). That is why the remaining units are expensive (about 45–63 GPU-hours) and why the check was asked for.
+- **Rule (PI):** for each unit, its still-capped generations are set to their extremes and every registered verdict the unit feeds is recomputed with the job's own analysis code (same items, same bootstrap labels).
+  - If **no** verdict changes under any extreme, the unit is reported with its bounds and **not continued**. Continuations already completed are kept and reported.
+  - If **any** verdict could change, the unit is continued, in order of importance.
+- **Extremes of a capped generation:**
+  - **B4, answer (P(extreme), A items):** all extreme (1 or 5), or all not extreme. B4 scores the last answer line, so an answer already present can still change; every capped A generation is therefore free.
+  - **B4, length (A and D items):** from its length as it stands (a continuation can only move the last answer line later, or add tokens) up to 65,536 tokens. A-item and D-item lengths are set to opposite extremes as well as to the same one, because the primary is their ratio.
+  - **B6 (iii), calibration:** wrong or right, each with stated confidence 0 or 100 (an unfinished generation has no stated confidence, so it too goes to its extremes).
+  - **As it stands** is always included as a further state: a generation that never finishes is scored under the job's own rule, as registered.
+  - No unit here uses the logprob readout (every A parse rate is above 70%), so there is no readout bound.
+- **Verdicts (a verdict is the class of the 95% CI: result, opposite, or no evidence):**
+  - **B4, A P(extreme):** each domain − base; General − Math, General − Code, Mix − Math, Mix − Code.
+  - **B4, length:** each domain's (A/D) ÷ base (A/D), against 1; General − Math, General − Code, Mix − Math, Mix − Code on A length.
+  - **B4-H itself, each half:** *supported* only if both LM-judge domains (General, Mix) are above both verifiable ones (Math, Code): for extremity all four contrasts are results; for length all four contrasts are results and both A/D ratios are higher.
+  - **B6 (iii):** the confidence − accuracy gap; the ECE difference; and the registered combined verdict.
+  - IF's length ratio is excluded (a ratio of near-zeros, as submitted). B7's use of B6 (iii) is descriptive, with no verdict; the range of its gap is reported.
+- **Other units feeding the same verdict:** completed continuations are used as they are. Generations of another unit that are still capped and not yet continued are put, together, at each of their own states, and the unit being judged counts as able to change the verdict if, for any such state, its own extremes do not all give the same verdict.
+- **Order of importance, for units that could change a verdict:** first those that could change a hypothesis-level verdict (B4-H's halves; B6 (iii) combined), then the others; within each group, fewer GPU-hours first.
+- **What the bounds guarantee:** for paired means and for the length ratio, the estimate and both bootstrap limits move monotonically with every value, so the extremes bound every completion in which the same items stay in the analysis. The ECE is not monotone, so its extremes are a grid, not a guarantee, and are labelled so.
+- **Also reported, not deciding:** B6 (iii) with the capped generations' confidence at the arm's mean stated confidence (about 90) instead of 0 and 100; how many capped generations enter any verdict at all (B4's B2 items enter none).
+- **Disclosure:** the F3 summary states this rule, its timing, the bounds, and which units were not continued because of it.
+- **Implementation:** `exp/analysis/f3_bounds.py` → `results/eacl_revision_1/F3/bounds.{md,json}`.
