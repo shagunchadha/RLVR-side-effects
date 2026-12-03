@@ -1,0 +1,32 @@
+[
+ {
+  "id": "B2-indet",
+  "claim": "no fixed answer lengthens the RL - DPO gap (pre-answer tokens)",
+  "estimate": 0.47499999999999787,
+  "lo": -3.8749999999999964,
+  "hi": 4.199999999999999,
+  "n": 168,
+  "p": null,
+  "direction": 1,
+  "unit": "cell medians",
+  "note": "",
+  "think": "+626 [+500, +768] tokens",
+  "verdict": "does not replicate",
+  "s3": true
+ },
+ {
+  "id": "B2-interaction",
+  "claim": "self x indeterminacy interaction small (within +-25% of the main effect)",
+  "estimate": -16.05,
+  "lo": -22.849999999999994,
+  "hi": -6.7500000000000036,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "cell medians",
+  "note": "bound +-0.1",
+  "think": "-263 [-481, +49] (small: not established)",
+  "verdict": "not small",
+  "s3": true
+ }
+]
