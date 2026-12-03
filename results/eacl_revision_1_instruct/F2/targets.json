@@ -1,0 +1,20 @@
+{
+ "per_fold": {
+  "1": {
+   "n_target": 3,
+   "n_wordings": 2,
+   "n_traces": 240
+  },
+  "2": {
+   "n_target": 0,
+   "n_wordings": 0,
+   "n_traces": 240
+  }
+ },
+ "minimum": {
+  "n_target": 200,
+  "n_wordings": 12,
+  "held_out_auc": 0.7
+ },
+ "enough_targets": false
+}

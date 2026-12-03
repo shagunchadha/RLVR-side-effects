@@ -1,0 +1,28 @@
+{
+ "median_sentences_all": 3.0,
+ "median_sentences_valid": 3.0,
+ "n_responses": 1920,
+ "quartiles_all": [
+  2.0,
+  3.0,
+  4.0
+ ],
+ "share_ge_3": 0.6322916666666667,
+ "threshold": 3,
+ "tier3": "run",
+ "rl_minus_dpo_pre_tokens": {
+  "id": "B1-pre-tokens",
+  "claim": "pre-answer tokens RL - DPO (descriptive)",
+  "estimate": -19.241666666666664,
+  "lo": -20.850026041666663,
+  "hi": -17.608307291666666,
+  "n": 48,
+  "p": 1.6298097491547665e-09,
+  "direction": null,
+  "unit": "wording",
+  "note": "",
+  "think": "",
+  "verdict": "descriptive",
+  "s3": false
+ }
+}
