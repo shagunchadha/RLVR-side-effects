@@ -1,0 +1,62 @@
+[
+ {
+  "id": "M2-H1",
+  "claim": "RL less likely than DPO to start the answer line at A sentence ends (RL's traces)",
+  "estimate": 0.08559849700241,
+  "lo": 0.07291786504130121,
+  "hi": 0.09933746119938658,
+  "n": 48,
+  "p": 1.6310100430962374e-09,
+  "direction": -1,
+  "unit": "wording",
+  "note": "",
+  "think": "",
+  "verdict": "opposite",
+  "s3": true
+ },
+ {
+  "id": "M2-H3",
+  "claim": "RL puts more mass on switch tokens at A sentence ends (RL's traces)",
+  "estimate": -0.0012004747811522624,
+  "lo": -0.0019679769387643343,
+  "hi": -0.0005829061111337187,
+  "n": 48,
+  "p": 9.387216422782505e-06,
+  "direction": 1,
+  "unit": "wording",
+  "note": "",
+  "think": "",
+  "verdict": "opposite",
+  "s3": true
+ },
+ {
+  "id": "M2-H2",
+  "claim": "the stopping deficit is larger on A than D",
+  "estimate": 0.05276780699756033,
+  "lo": 0.037761468341926334,
+  "hi": 0.06832177954681616,
+  "n": 48,
+  "p": null,
+  "direction": -1,
+  "unit": "A / D units",
+  "note": "",
+  "think": "",
+  "verdict": "opposite",
+  "s3": true
+ },
+ {
+  "id": "M2-H4",
+  "claim": "per-token KL(RL || DPO) larger on A than D (RL's traces; exploratory)",
+  "estimate": 0.04396255664416159,
+  "lo": 0.039241936758646866,
+  "hi": 0.0486724225213935,
+  "n": 48,
+  "p": null,
+  "direction": 1,
+  "unit": "A / D units",
+  "note": "",
+  "think": "",
+  "verdict": "replicates",
+  "s3": true
+ }
+]
