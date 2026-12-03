@@ -169,13 +169,41 @@ def test_only_alpha2_random_controls_are_not_continued():
     assert off == {f"dpo_plus_rand{j}_2.0" for j in range(F2.N_RAND)}
 
 
+def test_patch_units_are_one_condition_and_use_their_own_residuals(tmp_path, monkeypatch):
+    """Sixteenth note: dpo_L4 and dpo_L11 hold only the patching condition; every prompt gets its own layer's residuals."""
+    pytest.importorskip("torch")
+    assert F2.PATCH_UNITS == ("dpo_L4", "dpo_L11") and not set(F2.PATCH_UNITS) & set(F2.UNITS)
+    assert all(F2.conditions(u) == [("dpo_patch", "patch", 0.0, None)] for u in F2.PATCH_UNITS)
+    monkeypatch.setenv("F2_WORK", str(tmp_path))
+    ids = [i["id"] for i in F2.items()]
+    mk = lambda ls: np.array({i: {li: np.full((5, D), li, np.float16) for li in ls} for i in ids}, dtype=object)  # noqa: E731
+    np.savez(tmp_path / "full.npz", full=mk(F2.LAYERS))
+    np.savez(tmp_path / "full_patch.npz", full=mk(F2.PATCH_LAYERS))
+    monkeypatch.setattr(F2.H, "load_tokenizer", lambda *a: Tok())
+    monkeypatch.setattr(F2.H, "prompt_ids", lambda tok, m: [7] * 5)
+    monkeypatch.setattr(F2.Router, "verify", lambda self: None)
+    seen = []
+    monkeypatch.setattr(F2.Router, "install", lambda self, llm, layer: seen.append((layer, self)) or (lambda: None))
+
+    def stream(llm, prompts, seeds, sampling, max_tokens, on_done, on_enqueue, on_step):
+        on_enqueue([f"q{i}" for i in range(len(prompts))], list(range(len(prompts))))
+        for i in range(len(prompts)):
+            on_done(i, {"token_ids": [3, 0], "finish_reason": "stop"})
+    a = argparse.Namespace(limit=None, seeds=5, cap1=20, cap2=40, gpu_mem=0.9)
+    for li in F2.PATCH_LAYERS:
+        F2.gen(a, f"dpo_L{li}", tmp_path / str(li), "h", vectors(), "sha", llm=types.SimpleNamespace(), stream=stream)
+        layer, r = seen[-1]
+        assert layer == li and len(r.spec) == 490 and all(k == "patch" for k, _x in r.spec.values())
+        assert r.P.shape == (98 * 5, D) and bool((r.P == li).all())
+
+
 def test_gen_leaves_alpha2_random_capped(tmp_path, monkeypatch):
     pytest.importorskip("torch")
     monkeypatch.setattr(F2.H, "load_tokenizer", lambda *a: Tok())
     monkeypatch.setattr(F2.H, "prompt_ids", lambda tok, m: [7] * 5)
     monkeypatch.setattr(F2.Router, "install", lambda self, llm, layer: (lambda: None))
     monkeypatch.setattr(F2.Router, "verify", lambda self: None)
-    monkeypatch.setattr(F2, "load_full", lambda: {i["id"]: {19: np.zeros((5, D), np.float16)} for i in F2.items()})
+    monkeypatch.setattr(F2, "load_full", lambda layer: {i["id"]: {19: np.zeros((5, D), np.float16)} for i in F2.items()})
     calls = []
 
     def stream(llm, prompts, seeds, sampling, max_tokens, on_done, on_enqueue, on_step):
