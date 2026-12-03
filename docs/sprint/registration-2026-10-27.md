@@ -1197,6 +1197,12 @@ Written after the bounds were computed (`results/eacl_revision_1/F3/bounds.md`, 
 - **Not affected:** both B6 calibration arms and Mix are continued as queued.
 - If either unit runs later, its comparisons are recomputed and reported in place of the bounds, with this note cited.
 
+#### Addendum to the twelfth note (Dec 3, 2026; PI), written before B4 base is continued
+
+- **Change:** B4 base (79 capped generations) may run before the Instruct work, only as a filler on N2 if its queue empties before the Instruct session has confirmed it is ready. Reason: an idle GPU; no outcome prompted it. B4 Math stays deferred.
+- **It stops** when N2 goes to the Instruct session (the 08:00 IST relaunch on Dec 4, or as soon as that session confirms, whichever is first), finished or not.
+- **Reporting:** if it finishes, the comparisons it affects are recomputed as this note says. **If it is stopped before the end, its partial continuations are not used:** base counts as not continued, its comparisons stay "unresolved" with their bounds, and it may resume later from its saved progress. Caps are still never mixed.
+
 ### Thirteenth note to amendment 18 (Dec 2, 2026): F5 implementation, written before it runs
 
 F5 is amendment 13's protocol, run by M6's own code for inputs, models, positions, layers and activations (`exp/jobs/F5_cka.py`). Implementation details that the F5 text leaves open:
