@@ -44,3 +44,9 @@ def test_ended_queue():
     evs = [ev("-", "lane_start", 0), ev("F2", "queue_end_no_launcher", 5)]
     r = E.predict(JOBS, evs, T0 + timedelta(hours=6), NO_F2, PRIOR)
     assert r["status"] == "ended" and "ENDED" in E.describe("first", r)
+
+
+def test_job_resumed_after_a_sandbox_restart_is_timed_from_its_first_start():
+    evs = [ev("-", "lane_start", 0), ev("B1", "start", 0), ev("-", "lane_start", 5), ev("B1", "start", 5), ev("B1", "done", 6)]
+    r = E.predict(["B1", "B8"], evs, T0 + timedelta(hours=6), NO_F2, PRIOR)
+    assert r["measured_h"] == {"B1": 6.0} and r["speed_ratio"] == 1.5

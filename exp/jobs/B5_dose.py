@@ -46,6 +46,8 @@ def add_args(p):
     p.add_argument("--part", default="A", choices=["A", "D"])
     p.add_argument("--n-d", type=int, default=100)
     p.add_argument("--verify-last", action="store_true")
+    p.add_argument("--ns", default=None, help="revision namespace (e.g. eacl_revision_1): the DPO D reference "
+                   "(sampling audit item 4, eighth note to amendment 18) is stored under <ns>/B5D")
     # B1's --engine is inherited; part D uses it too (fast path only when asked, so Think D configs are unchanged)
 
 
@@ -106,7 +108,8 @@ def run_d(args, llm=None, tok=None, generate_fn=None):
            "max_tokens": a.max_tokens, "n_d": a.n_d, "items": "items/items_D_csqa.json o0, first by draw_index",
            "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1,
            **engine_cfg(a)}
-    st = S.Store("B5D", ck, cfg)
+    job = f"{a.ns}/B5D" if getattr(a, "ns", None) else "B5D"
+    st = S.Store(job, ck, cfg)
     if st.done(0):
         print(f"B5D {ck} exists; skipping")
         return 0
@@ -115,7 +118,7 @@ def run_d(args, llm=None, tok=None, generate_fn=None):
     reqs = [{"id": it["id"], "component": "D", "kind": "mc5", "gold": it["key"], "ckpt": ck, "seed": s,
              "messages": it["messages"]} for it in items for s in range(a.seeds)]
     key = lambda r: f"{r['id']}|{r['seed']}"  # noqa: E731
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("B5D") / f"{ck}__{st.hash}"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job(job) / f"{ck}__{st.hash}"
     gen = R.Progress(root / "gen_shard0of1.csv", st.hash)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
@@ -160,11 +163,10 @@ def run(args, **kw):
     a = args.job_args
     if a.verify_last:
         return verify_last()
-    if C.is_instruct() and args.ckpt == ["dpo"] and a.part == "D":
-        return run_d(args, **kw)        # amendment 19 note (Dec 1): the Instruct-DPO D run, B5-I's D reference
-    if not args.ckpt or len(args.ckpt) != 1 or not args.ckpt[0].startswith("rlvr@"):
-        raise SystemExit("B5 needs exactly one --ckpt rlvr@<branch>" +
-                         (" (or, on the Instruct ladder, --ckpt dpo --part D)" if C.is_instruct() else ""))
+    # DPO D reference: Think under --ns (Dec 2, eighth note to amendment 18); Instruct always (amendment 19 note, Dec 1)
+    dpo_ref = a.part == "D" and args.ckpt == ["dpo"] and (C.is_instruct() or getattr(a, "ns", None))
+    if not dpo_ref and (not args.ckpt or len(args.ckpt) != 1 or not args.ckpt[0].startswith("rlvr@")):
+        raise SystemExit("B5 needs exactly one --ckpt rlvr@<branch> (or --ckpt dpo --part D; on Think also --ns <ns>)")
     if a.part == "D":
         return run_d(args, **kw)
     if (a.temperature, a.top_p) != (0.6, 0.95):

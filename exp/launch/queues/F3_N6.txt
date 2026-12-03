@@ -1,0 +1,11 @@
+# F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
+# N6 (Dec 1, re-planned by the PI): frozen units, then B4 General, then F4's Mix. F2 pre-empts when ready.
+frozen:sft
+frozen_matched:sft
+frozen:rlvr
+B4:rl_zero_general
+run:F2_N6
+run:F5
+# Dec 3: calibration RLVR moved here from N2 so N6 does not idle until the Instruct session takes it (PI can pull it).
+B6:cal__rlvr
+# then N6 goes to the Instruct session (PI, Dec 2). Mix moved to N2.

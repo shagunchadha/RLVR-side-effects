@@ -49,6 +49,12 @@ def material():
     return json.load(open(f, encoding="utf-8")), h
 
 
+def hf_top_k():
+    """Instruct: top_k = 0 switches off transformers' silent default of 50, as amendment 19 registers (no top-k; note of
+    Dec 3). Think: nothing passed, as submitted (top-k 50, sampling audit in known_issues)."""
+    return {"top_k": 0} if C.is_instruct() else {}
+
+
 def mean_response_resid(model, tok, msgs_list, layers, new_tokens, sampling, seed, batch):
     """Generate one response per message list and return {layer: mean over prompts of the mean residual over the
     response tokens}."""
@@ -64,7 +70,7 @@ def mean_response_resid(model, tok, msgs_list, layers, new_tokens, sampling, see
         torch.manual_seed(seed * 1000 + c)
         with torch.no_grad():
             out = model.generate(input_ids=inp, attention_mask=att, do_sample=True, temperature=sampling["temperature"],
-                                 top_p=sampling["top_p"], max_new_tokens=new_tokens, pad_token_id=pad)
+                                 top_p=sampling["top_p"], max_new_tokens=new_tokens, pad_token_id=pad, **hf_top_k())
         for p, o in zip(pids, out[:, L:].tolist()):
             if tok.eos_token_id in o:
                 o = o[:o.index(tok.eos_token_id)]
@@ -77,8 +83,11 @@ def mean_response_resid(model, tok, msgs_list, layers, new_tokens, sampling, see
 
 
 def job_config(ck, a, mat_sha):
-    return {"job": "M4", "ckpt": list(C.ckpt(ck)), "layers": list(a.layers), "new_tokens": a.new_tokens, "b1_seeds": a.seeds,
+    cfg = {"job": "M4", "ckpt": list(C.ckpt(ck)), "layers": list(a.layers), "new_tokens": a.new_tokens, "b1_seeds": a.seeds,
             "material_sha256": mat_sha, "directions_from": "dpo (projections also onto own)", "version": 1}
+    if C.is_instruct():
+        cfg["hf_generate_top_k"] = 0
+    return cfg
 
 
 def run(args, model=None, tok=None):

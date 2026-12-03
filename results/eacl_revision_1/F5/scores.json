@@ -1,0 +1,1330 @@
+{
+ "reproduced": true,
+ "largest_difference": 4.440892098500626e-16,
+ "verdict": {
+  "pe": "not supported",
+  "th": "not supported"
+ },
+ "rows": [
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.9871469692091512,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.9897072323447412,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.9908579082198957,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.9956229319715145,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 4,
+   "cka": null,
+   "diff": -0.008475962762363287,
+   "ci_lo": -0.01150033642240714,
+   "ci_hi": -0.003234020623657078
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.983824015147714,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.9916076827566082,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.9898564952220337,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.991341165947165,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 11,
+   "cka": null,
+   "diff": -0.007517150799451033,
+   "ci_lo": -0.010572757217566295,
+   "ci_hi": -0.0029204469619175657
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.958758206544623,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.9855643030319317,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.9885565399812432,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.9877607488842672,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 15,
+   "cka": null,
+   "diff": -0.029002542339644277,
+   "ci_lo": -0.03432076381796565,
+   "ci_hi": -0.012055089465001834
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9554993383309196,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9727601446125108,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9898157437965341,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9839069629707667,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 19,
+   "cka": null,
+   "diff": -0.02840762463984714,
+   "ci_lo": -0.03547927700259657,
+   "ci_hi": -0.010595212106026949
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9554729864501377,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9706593319110997,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9886862602628677,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9736391670717667,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 23,
+   "cka": null,
+   "diff": -0.018166180621629002,
+   "ci_lo": -0.03020774753682766,
+   "ci_hi": -0.0017276579913763207
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.9473342022542067,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.9614859006014164,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.983372373653537,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.9586435918163981,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 29,
+   "cka": null,
+   "diff": -0.011309389562191408,
+   "ci_lo": -0.025807031919038124,
+   "ci_hi": 0.006632491965187618
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.9999774215048981,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.9999663629161334,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.9999768620752701,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.9999645348594017,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "th",
+   "layer": 4,
+   "cka": null,
+   "diff": 1.288664549636831e-05,
+   "ci_lo": 8.307914607633137e-06,
+   "ci_hi": 1.3104154679399736e-05
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9989368069298477,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9988632762374616,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9990035808594447,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9977946179126801,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "th",
+   "layer": 11,
+   "cka": null,
+   "diff": 0.0011421890171675608,
+   "ci_lo": 0.0008730605485546744,
+   "ci_hi": 0.0011939200688199786
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9980690670938888,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9980266327267466,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9983479070337776,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9977454684697966,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "th",
+   "layer": 15,
+   "cka": null,
+   "diff": 0.00032359862409214735,
+   "ci_lo": 0.00012321955227197757,
+   "ci_hi": 0.00038486446778785154
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.9979957855927598,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.9983677158362044,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.9983621884008682,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.9981800186837294,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "th",
+   "layer": 19,
+   "cka": null,
+   "diff": -0.00018423309096959883,
+   "ci_lo": -0.0003977410310721685,
+   "ci_hi": -7.483355642866896e-05
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.9969458807049179,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.9979528253434229,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.9976174790440592,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.9974453993566228,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "th",
+   "layer": 23,
+   "cka": null,
+   "diff": -0.0004995186517049444,
+   "ci_lo": -0.0008191072722059406,
+   "ci_hi": -0.00029456590155183817
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9926046963993065,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "self_det",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9931270235843721,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9924779420613469,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "other_det",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9853309967844261,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "dpo-rlvr",
+   "set": "A-D",
+   "position": "th",
+   "layer": 29,
+   "cka": null,
+   "diff": 0.007273699614880336,
+   "ci_lo": 0.005490363388595837,
+   "ci_hi": 0.0072805384916873606
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.9896739818779065,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.9888837997386012,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.992631652835073,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 4,
+   "cka": 0.9951868142652004,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 4,
+   "cka": null,
+   "diff": -0.005512832387293942,
+   "ci_lo": -0.007758604113212028,
+   "ci_hi": -0.0021126283150107424
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.9824039211058416,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.9843602109939819,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.9888812644825786,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 11,
+   "cka": 0.9925063264081738,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 11,
+   "cka": null,
+   "diff": -0.010102405302332196,
+   "ci_lo": -0.012951163969160929,
+   "ci_hi": -0.004111356742870604
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.9595416569146977,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.9896792374000528,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.9881444935594053,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 15,
+   "cka": 0.9871321491331492,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 15,
+   "cka": null,
+   "diff": -0.027590492218451446,
+   "ci_lo": -0.0322325596463465,
+   "ci_hi": -0.011051169573628197
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9481082541158802,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9706615488018226,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9892806588786559,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 19,
+   "cka": 0.9817423561586615,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 19,
+   "cka": null,
+   "diff": -0.03363410204278128,
+   "ci_lo": -0.04299560847718472,
+   "ci_hi": -0.012565690254930392
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9455046795633515,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9657692699568076,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9829158833841553,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 23,
+   "cka": 0.9631233670911916,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 23,
+   "cka": null,
+   "diff": -0.017618687527840127,
+   "ci_lo": -0.03294374246204022,
+   "ci_hi": 0.0010152172826936555
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.927944552710612,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.9568771758152244,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.9691697555820892,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "pe",
+   "layer": 29,
+   "cka": 0.934456639966029,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 29,
+   "cka": null,
+   "diff": -0.006512087255416965,
+   "ci_lo": -0.029613879987842432,
+   "ci_hi": 0.020834823452895876
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.9997290290060934,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.999772160211252,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.9997211481832335,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "th",
+   "layer": 4,
+   "cka": 0.9996615055784462,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 4,
+   "cka": null,
+   "diff": 6.752342764715369e-05,
+   "ci_lo": 2.9105243062629848e-05,
+   "ci_hi": 6.999972131338517e-05
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9986423044949263,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9984925834135012,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9986839714390465,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "th",
+   "layer": 11,
+   "cka": 0.9974501380348673,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 11,
+   "cka": null,
+   "diff": 0.001192166460059041,
+   "ci_lo": 0.0009169541613226667,
+   "ci_hi": 0.0012354601616312855
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9976926803394208,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9968029585445624,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9978978147604673,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "th",
+   "layer": 15,
+   "cka": 0.9973793697885167,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 15,
+   "cka": null,
+   "diff": 0.0003133105509041112,
+   "ci_lo": 0.00011095639058087693,
+   "ci_hi": 0.00037828129578413027
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.997044364253841,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.9948654622491957,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.996793154944872,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "th",
+   "layer": 19,
+   "cka": 0.9966421963710144,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 19,
+   "cka": null,
+   "diff": 0.00040216788282665394,
+   "ci_lo": 0.0001550383463512689,
+   "ci_hi": 0.0005757377298770626
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.995990975109705,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.9930706482994914,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.99563748044059,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "th",
+   "layer": 23,
+   "cka": 0.9952265588861379,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 23,
+   "cka": null,
+   "diff": 0.0007644162235671548,
+   "ci_lo": 0.0003664614120031218,
+   "ci_hi": 0.0010382871701272473
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9813908121366655,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "self_det",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9736414295721562,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_indet",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9784414790227148,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "other_det",
+   "position": "th",
+   "layer": 29,
+   "cka": 0.9654342517770292,
+   "diff": null,
+   "ci_lo": null,
+   "ci_hi": null
+  },
+  {
+   "pair": "sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 29,
+   "cka": null,
+   "diff": 0.015956560359636218,
+   "ci_lo": 0.0124709181008789,
+   "ci_hi": 0.016091072593470396
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 4,
+   "cka": null,
+   "diff": -0.002963130375069345,
+   "ci_lo": -0.006257652700134361,
+   "ci_hi": 0.0015836308561270826
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 11,
+   "cka": null,
+   "diff": 0.0025852545028811624,
+   "ci_lo": -0.002367898581859246,
+   "ci_hi": 0.005274622673257593
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 15,
+   "cka": null,
+   "diff": -0.0014120501211928316,
+   "ci_lo": -0.005779668030150192,
+   "ci_hi": 0.004316730199762214
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 19,
+   "cka": null,
+   "diff": 0.005226477402934138,
+   "ci_lo": -0.003671582550503352,
+   "ci_hi": 0.01197705641027057
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 23,
+   "cka": null,
+   "diff": -0.0005474930937888756,
+   "ci_lo": -0.012828519784858324,
+   "ci_hi": 0.012616385852257848
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "pe",
+   "layer": 29,
+   "cka": null,
+   "diff": -0.0047973023067744425,
+   "ci_lo": -0.026424060681549993,
+   "ci_hi": 0.013206195383137753
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 4,
+   "cka": null,
+   "diff": -5.463678215078538e-05,
+   "ci_lo": -5.741102985651614e-05,
+   "ci_hi": -2.169487996293851e-05
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 11,
+   "cka": null,
+   "diff": -4.9977442891480095e-05,
+   "ci_lo": -8.166796775393171e-05,
+   "ci_hi": 1.4698399575582801e-05
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 15,
+   "cka": null,
+   "diff": 1.0288073188036151e-05,
+   "ci_lo": -7.836134973878972e-05,
+   "ci_hi": 0.00010694411762121047
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 19,
+   "cka": null,
+   "diff": -0.0005864009737962528,
+   "ci_lo": -0.000785896173165035,
+   "ci_hi": -0.00043643979013676396
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 23,
+   "cka": null,
+   "diff": -0.0012639348752720991,
+   "ci_lo": -0.0014877716687650756,
+   "ci_hi": -0.0009789129707286155
+  },
+  {
+   "pair": "dpo-rlvr minus sft-dpo",
+   "set": "A-D",
+   "position": "th",
+   "layer": 29,
+   "cka": null,
+   "diff": -0.008682860744755883,
+   "ci_lo": -0.009009901552610894,
+   "ci_hi": -0.0064740176672773
+  }
+ ]
+}

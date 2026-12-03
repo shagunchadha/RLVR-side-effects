@@ -1043,6 +1043,216 @@ The PI decided this on Nov 28, **before any F1 scoring** (generation had started
 - **Change (PI, Dec 1: "relabel + extra check"):** Mix is loaded from a local copy of the pinned snapshot in which only `config.json` carries exactly General's six-key fix (`exp/config.py: RELABEL`, `exp/harness.py: relabelled_path`); the weights and all other files are the pinned ones. The relabel is recorded in the B4 Mix job config. No other checkpoint is affected.
 - **Extra check, before the smoke** (`exp/revision/mix_relabel_check.py`, run by `exp/launch/F4_N6.sh`): HF loading reports no missing, unexpected or mismatched weights; the relabelled attention config equals RL-Zero Math's; logits on 5 B4 prompts are finite with sane next-token entropy, and 40 greedy tokens are logged. Any failure stops the lane. It runs on N6's GPU rather than the CPU (same checks, faster).
 
+### Note to amendment 18 (Dec 1, 2026): F2 generation-path check, fixed before it runs (PI)
+
+Written before the parity check has run on a GPU.
+
+- **Engine configuration:** the check runs in exactly the configuration F2 will use in production: vLLM 0.31.0 in-process (`VLLM_ENABLE_V1_MULTIPROCESSING=0`), `enforce_eager=True`, `compilation_config=0` (no torch.compile, no CUDA graphs: Python forward hooks on compiled or graph-captured modules can silently not fire), prefix caching off (a cached prompt computed under one intervention must never be reused under another), chunked prefill on, bf16. Throughput is re-timed in this configuration, and the F2 GPU-hour estimate is revised from it.
+- **Hooks must be shown to fire:** counting hooks on every decoder layer record calls per layer per forward step, in HF and vLLM; every layer must be called the same number of times, and the intervention hook at least once per step. A large steering vector (20× the median residual norm direction used in the check) must change the logits by more than 1.0 at some position, in both HF and vLLM. Any failure fails the check.
+- **Tolerance rule:**
+  1. Baseline gap B = max over the 20 prompts and all positions of |logit_vLLM − logit_HF| with no intervention.
+  2. For each intervention k (steer, ablate, patch), the effect E_k = logits(k) − logits(no intervention), computed within each engine. **Pass for k: max |E_k,vLLM − E_k,HF| ≤ B.**
+  3. The registered absolute rule (max |logit_vLLM − logit_HF| ≤ 0.05 under every intervention) is computed and reported too. If the effect rule passes but the absolute rule fails, the PI is told before F2 uses vLLM.
+  4. If any intervention fails rule 2, F2 uses HF generate with hooks, as submitted.
+- **Reproduction comes first:** passing parity does not replace the reproduction check. Before any new F2 condition runs, F2's production path reruns the submitted M5 design on its original subset (layer 19; the 24 EVAL A wordings and 25 D items; the submitted conditions, seeds and the 3,000-token cap) and must reproduce the submitted M5 numbers (Table 8 and Figure 3b) within their CIs. Any mismatch goes to the PI before F2 continues.
+
+### Second note to amendment 18 (Dec 1, 2026): F2 parity readout replaced, written before the re-run (PI)
+
+- **What happened:** the first parity run (N2, Dec 1, 20:56 IST) passed the max-based rule above (steer 8.77, ablate 0.72, patch 8.21, each ≤ B = 9.38) and failed the registered absolute rule (≤ 0.05) for every intervention. The hooks fired in both engines, and a 20× steering vector moved the logits by 36.47 (HF) and 36.48 (vLLM).
+- **Set aside as uninformative (PI, Dec 1):** B is the single largest difference over 20 sequences × all positions × the full vocabulary, so it is set by bf16 noise on a tail token; a rule that lets an effect differ by up to 9.4 logits cannot detect a real mismatch. The absolute rule also fails with no intervention, so it cannot separate the engines either. Neither result is used.
+- **New rule** (`exp/revision/f2_parity.py --v2`), same sequences, layer, interventions and engine configuration; readouts per position, pooled over all positions:
+  1. **Logit gap over the top-20 HF tokens.** Baseline: max over the HF no-intervention top-20 of |logit_vLLM − logit_HF|. Effect of k: max over the union of the HF top-20 without and with k of |E_k,vLLM − E_k,HF|. Pass: 99th percentile of the effect gap ≤ 99th percentile of the baseline gap (B99).
+  2. **Top-1 agreement.** d_0, d_k = share of positions where the vLLM and HF argmax tokens differ, without and with k. Pass: d_k − d_0 ≤ d_0.
+  3. **KL(HF ‖ vLLM)** over the full vocabulary, per position. K_0, K_k = 99th percentiles. Pass: K_k − K_0 ≤ K_0.
+  An intervention passes if all three pass; the check passes if steer, ablate and patch pass. (Rules 2 and 3 read the PI's "within the baseline gap measured the same way" as: the intervention adds no more disagreement or divergence than the baseline already has.)
+- **Raw material saved:** for every sequence, engine and intervention, the final-norm hidden states (bf16; exactly the input of the logit matmul, so every logit is recomputable with the pinned `lm_head`) and each position's top-100 logits, under `progress/eacl_revision_1/F2/parity_v2/` of `<owner>/rlvr-se-runs`. Full-vocabulary logits (~2.6 GB per tensor) are not stored.
+- **Then the decisive test:** if v2 passes, the submitted M5 design (layer 19; 24 EVAL A wordings and 25 D items; submitted conditions and seeds; 3,000-token cap) is rerun on the vLLM eager path. vLLM is cleared for F2 only if it reproduces the submitted HF-generated M5 numbers (Table 8 and Figure 3b) within their CIs.
+- **If either step fails:** F2 uses HF generate with hooks, as submitted, and the PI is given the revised GPU hours and the effect on the Dec 4 handover.
+
+### Third note to amendment 18 (Dec 1, 2026): M5 reproduction rule, written before the reproduction runs (PI)
+
+Applies to F2 step 0 (`exp/jobs/F2_m5repro.py`, job F2R): the submitted M5 design rerun on the vLLM eager hook path, after parity v2 passes. Analysis: `exp/analysis/f2_m5repro.py`.
+
+- **The 31 numbers:** Table 8 (nine conditions × Δ A think tokens, Δ D think tokens, Δ A readout P(1)+P(5), each vs the model's own seed-0 baseline, paired by item; the submitted CIs are recomputed with `m5_summary`'s bootstrap labels and equal the paper's) and Figure 3b (mean A think tokens of RLVR seed 0, RLVR "seed 2" (= seed 1), RLVR ablated, DPO; percentile bootstrap over the 24 A items).
+- **Miss:** the vLLM run's estimate lies outside the submitted 95% CI.
+- **Threshold (PI: resampled, not binomial):** the vLLM run is a fresh one-seed run, so misses are expected by chance, and the 31 numbers share generations, so misses are not independent. A simulated independent rerun's estimate is θ_b + θ_b′ − θ̂, where b, b′ are two independent joint resamples of the submitted A and D items (one draw for all 31 numbers, keeping their dependence); misses are counted against the fixed submitted CIs. 10,000 simulated reruns. **Threshold = their 95th percentile = 11** (mean 5.3), computed on CPU from the submitted shard before any vLLM M5 generation. Binomial(31, 0.17) = 9 is reported beside it.
+- **Must not reverse** (PI, Dec 1, replacing an earlier one-sided-CI wording that would fail a correct engine about a third of the time): the reproduction fails, whatever the miss count, if a paper claim breaks in the vLLM run (its own estimates and CIs):
+  - ablation Δ A tokens (submitted −669): fails if the estimate is ≥ 0;
+  - Figure 3b: fails if the RLVR-ablated length's CI lies entirely above DPO's;
+  - ablation Δ P(extreme) (submitted +0.128): fails if the estimate is < 0 with its CI below 0 (the registered F2 rule);
+  - RLVR −offset and DPO +offset (α = 1) Δ P(extreme) (submitted +0.350, +0.184): each fails if the estimate is ≤ 0.
+- **Pass:** misses ≤ 11 and no claim breaks → vLLM is cleared for F2. Otherwise F2 uses HF generate with hooks, and the PI gets the revised GPU hours and the effect on the Dec 4 handover. Every miss is listed either way.
+
+### Fourth note to amendment 18 (Dec 1, 2026): parity v2 failed; the F2 engine is decided by the M5 reproduction (PI)
+
+Written after parity v2 and before the M5 reproduction runs.
+
+- **Parity v2 result:** failed under the registered rule (second Dec 1 note). Logit-gap P99: steer 0.500 and patch 0.484 vs B99 = 0.4375 (fail); ablate 0.313 (pass). Top-1 disagreement (steer 0.96%, ablate 1.01%, patch 0.87% vs 0.71% without intervention) and KL P99 (6.7e-3, 4.8e-3, 3.6e-3 vs 4.4e-3) passed for all three. `results/eacl_revision_1/F2/parity_v2.json`.
+- **Flaw found post hoc:** after seeing the result, Claude identified that the rule compares a two-noise-term effect gap (E_k = logits(k) − logits(none), each term carrying its own engine noise) with a one-noise-term baseline gap; identical engines would be expected near √2 × baseline ≈ 0.62. Because it was found after the result, **the parity verdict stays "fail" and is not rescored.**
+- **Engine decision moves to the M5 reproduction** (third Dec 1 note: claim-break tests and the resampled 11-miss threshold, registered before this decision and unchanged). Reason: the engine choice cannot bias results in any hypothesis's direction, and the reproduction tests the science directly.
+- **Plain HF generate is dropped as the fallback** (PI decision, schedule: ~150–300 GPU-hours estimated with static batches).
+- **If the reproduction passes:** F2 uses vLLM in eager mode (`exp.revision.f2_parity.PRODUCTION_ENGINE`).
+- **If it fails:**
+  1. diagnose; if the cause is fixable, fix it and rerun the reproduction;
+  2. otherwise HF generate with continuous batching (transformers 5), validated by the same reproduction;
+  3. if neither fits the schedule, the PI gets a reduced F2 plan (random-direction controls at layer 19 first).
+- Disclosure ledger entry of Dec 1.
+
+
+### Fifth note to amendment 18 (Dec 2, 2026): M5 reproduction, run 1 not reproduced; cause found; rerun with the submitted run's sampling
+
+Written after reproduction run 1 and before run 2 (step 1 of the fourth Dec 1 note: diagnose, fix, rerun).
+
+- **Run 1** (vLLM eager, sampling 0.6 / 0.95 with no top-k; N2, Dec 2 00:40 IST): 11 misses of 31 (threshold 11), but one claim broke: RLVR −offset (α = 1) Δ P(extreme) −0.003 (submitted +0.350). **Not reproduced.** `results/eacl_revision_1/F2/m5repro_v1_no_topk.{md,json}`. The offset and backtracking direction recomputed by M5's code matched the submitted shard exactly (AUC 0.8470, cosine 0.0323, offset norm 7.205 at layer 19).
+- **Cause:** the submitted M5 called HF `generate` with temperature and top_p only. Neither checkpoint's `generation_config.json` sets `top_k`, so transformers applied its global default **top_k = 50** (`GenerationConfig._get_default_generation_params`). The submitted M5 therefore sampled with top-k 50, unlike its registration (model-default 0.6 / 0.95) and unlike every vLLM job. Run 1 sampled without top-k, so even its unintervened baselines differ (RLVR A think tokens 1,548 vs 1,175). This is a property of the submitted M5 run, recorded in `known_issues.md` as a paper-revision item.
+- **Run 2:** identical to run 1 except vLLM samples with top_k = 50, as the submitted run did (F2R job config version 2). Same rule (third and fourth Dec 1 notes), unchanged. Run 1 is kept and reported.
+- **Timing of the top-k decision, stated plainly:** the choice to sample run 2 with top_k = 50 was made by Claude **after seeing run 1's complete result** (all 31 numbers, the 11 misses and the broken claim), as the diagnosis under step 1 of the fourth Dec 1 note. It was not fixed before any reproduction result existed, and the PI did not approve it in advance; the PI was told before run 2's result was known. Run 2 is therefore a second attempt chosen after a failure. The justification is that top_k = 50 is what the submitted run actually did, so it is the setting a reproduction of the submitted numbers must use; run 1 (registered sampling, no top-k) is reported beside run 2 in every place the reproduction is cited.
+- **Earlier launch attempts with no results:** before run 1, the F2R job failed twice before producing any result (Dec 1, 23:47 IST: the smoke found no B1 traces; Dec 2, 00:04 IST: the first full attempt stopped at its first readout because vLLM patches the HF model class in place). Neither stored a generation or a number; both were code fixes.
+- **Run 2 result** (Dec 2, 01:10 IST): 7 of 31 misses (threshold 11), no claim broken: **reproduced; vLLM eager is cleared for F2.** Extremity effects were smaller than submitted (RLVR −offset α = 1 Δ P(extreme) +0.043 [−0.144, +0.227] vs +0.350 [+0.125, +0.578]). `results/eacl_revision_1/F2/m5repro.{md,json}`.
+
+### Sixth note to amendment 18 (Dec 2, 2026): F2 sampling and App. D.5 reporting (PI)
+
+Written before any F2 condition runs.
+
+- **Sampling:** F2's new conditions sample as registered, temperature 0.6 / top_p 0.95 with **no top-k** (consistent with B1 and every other job). F2's baselines are rerun under the same sampling, so every F2 contrast compares like with like. The reproduction's top_k = 50 was used only to match the submitted M5; it is not used in F2.
+- **Disclosure:** the submitted M5 sampled with HF's default top_k = 50 (known_issues, Dec 2); disclosed in the paper revision and in the F2 summary.
+- **App. D.5:** its steering-extremity claim ("adding the RLVR–DPO offset raises extremity in both directions") is reported in the F2 summary under the CI rule whatever F2 shows. If F2 gives "no evidence" for either direction (CI including 0), the PI is told when the result is in.
+
+- **Not decided here:** which sampling F2's new conditions use (the registered 0.6 / 0.95 without top-k, consistent with B1 and the other jobs, or top-k 50 for comparability with the submitted M5). That goes to the PI with the run-2 result.
+
+### Seventh note to amendment 18 (Dec 2, 2026): frozen-run F3 continuations rerun with top-k 50 (PI; sampling audit item 9)
+
+Written before the rerun.
+
+- **Why:** the frozen full run was sampled with HF `generate` and transformers' default top_k = 50 (sampling audit, `known_issues.md`, Dec 2). Its F3 continuations (units frozen SFT, frozen RLVR, frozen matched-prompt SFT; run Dec 1) sampled at 0.7 / 0.9 **without** top-k, so each stitched generation mixed two distributions.
+- **Change:** three new F3 units, `frozen_k50:sft`, `frozen_k50:rlvr`, `frozen_matched_k50:sft`: identical to the originals' continuation (same sources, prompts, re-encoding, seeds, caps, engine) except top_k = 50, matching the originals. They are stored as separate F3 units.
+- **Reporting:** both versions are kept and reported; **the top-k 50 version is primary**. The frozen results themselves stay the frozen results (F3 for the frozen run is a sensitivity analysis).
+- **Lane:** queued first on the lane that frees first (N2, after B6 ref DPO); F2 still takes priority when ready.
+
+### Eighth note to amendment 18 (Dec 2, 2026): B5-matched DPO D reference (PI; sampling audit item 4)
+
+Written before it runs.
+
+- **Why:** B5's DPO-standardised A-vs-D slope difference standardises D items by the frozen run's single DPO generation per item (0.7 / 0.9 / top_k 50, 4K cap), while A items use the B1 DPO main arm (0.6 / 0.95, no top-k, 16K).
+- **Check:** no B5-matched DPO D reference exists. `runs/B5D/` holds only the RLVR step branches and main; B4 uses the same 100 D items with RL-Zero prompts and checkpoints, and B3 only the first 50 with other instructions.
+- **Generate:** DPO on B5's D protocol exactly (`exp/jobs/B5_dose.py` part D: first 100 D base items o0, frozen messages, 10 seeds, 0.6 / 0.95 no top-k, 16,000 cap, the submitted engine and sampler settings), stored under `runs/eacl_revision_1/B5D/dpo`.
+- **Recompute:** the DPO-standardised A-vs-D slope difference with the new D reference (per item, mean over its 10 seeds), by B5's own analysis functions; **report old and new** side by side. The submitted B5 numbers are unchanged.
+- **Lane:** queued on N2 right after the three frozen-run units (queue entry `run:B5REF`); F2 still takes priority when ready.
+
+### Ninth note to amendment 18 (Dec 2, 2026): F2 random-direction details (PI)
+
+Written before any F2 condition runs. Two points the F2 design left open, decided by the PI:
+
+- **Covariance for the random directions:** Σ at each layer is the residual covariance over all think-token positions of the **fold-1 TRAIN** traces (wordings 0, 2, 4; B1 main-arm RLVR and DPO traces, seeds 0–4), read in the RLVR model: the same traces the backtracking direction is fit on for fold 1, matching "D items take the fold-1 vectors". One set of 5 directions per layer (seed 20261024 + layer), used for every item and both folds.
+- **Random steering directions:** the same 5 covariance-shaped unit directions as the random ablations at that layer, each rescaled to α·‖offset‖ (the fold's offset norm at that layer). One set of random directions per layer serves both controls.
+
+### Tenth note to amendment 18 (Dec 2, 2026): F2 production implementation, written before any F2 condition runs
+
+Implementation (`exp/jobs/F2_interventions.py`, job F2). No registered condition, item, seed, cap or statistic changes.
+
+- **Per-request routing:** the reproduction that cleared the vLLM eager path applied one intervention at a time to the whole engine. With a 32,768 cap, every condition would then wait for its longest generation. F2 instead runs all conditions of one model and layer in one batch, and one hook on that layer applies each request's own vector to its own tokens, using vLLM's own per-step request order, token counts and positions. Engine arguments and the intervention arithmetic are unchanged.
+- **Gate (software check, on the GPU, before the first unit):** 16 items (8 A, 8 D) on DPO at layer 19, under no intervention, steering (α = 2), ablation and patching, interleaved in one batch, greedy, 128 tokens. The generated tokens are then scored teacher-forced on the cleared single-intervention path. Pass iff, for every kind, the mean |Δ log p| is at most twice that of the no-intervention kind, and, for steering and ablation, scoring *without* the intervention is at least three times further away (so a missing intervention would be seen). If it fails, F2 does not start and the PI is told.
+- **Prep check:** the fold-1, layer-19 arrays must match the submitted M5 shard's metadata (offset norm 7.205 ± 0.02, backtracking AUC 0.8470 ± 0.003, cosine 0.0323 ± 0.003).
+- **Seeds:** request seed = seed × 1000 + item index, the same in every condition (as the submitted M5 and the engine check did). Equal seeds share a random stream across conditions, so **answer-change rates pair unequal seeds only** (condition seed i vs baseline seed j ≠ i), like the seed-to-seed rate they are compared with.
+- **Units:** {RLVR, DPO} × {layer 19, 15, 23}, in that order; each model's baseline runs in its layer-19 unit. N2 takes layers 19 and 15, N6 layer 23.
+
+### Eleventh note to amendment 18 (Dec 2, 2026): bounds check before the remaining large F3 units (PI)
+
+Written and committed **before any bound is computed**. It amends F3's rerun rule (every job × arm above 1% is continued) for four units that have not started: **B4 base (79 capped), B4 Math (246), B6 calibration DPO (132), B6 calibration RLVR (153)**.
+
+- **Known when this was written:** the submitted results of these units; and that in the F3 units finished so far nearly every continued generation was still unfinished at 65,536 (B3 SFT 41/41, B6 refusal DPO 16/17, B7 SFT 20/23, B4 Code 42/42). That is why the remaining units are expensive (about 45–63 GPU-hours) and why the check was asked for.
+- **Rule (PI):** for each unit, its still-capped generations are set to their extremes and every registered verdict the unit feeds is recomputed with the job's own analysis code (same items, same bootstrap labels).
+  - If **no** verdict changes under any extreme, the unit is reported with its bounds and **not continued**. Continuations already completed are kept and reported.
+  - If **any** verdict could change, the unit is continued, in order of importance.
+- **Extremes of a capped generation:**
+  - **B4, answer (P(extreme), A items):** all extreme (1 or 5), or all not extreme. B4 scores the last answer line, so an answer already present can still change; every capped A generation is therefore free.
+  - **B4, length (A and D items):** from its length as it stands (a continuation can only move the last answer line later, or add tokens) up to 65,536 tokens. A-item and D-item lengths are set to opposite extremes as well as to the same one, because the primary is their ratio.
+  - **B6 (iii), calibration:** wrong or right, each with stated confidence 0 or 100 (an unfinished generation has no stated confidence, so it too goes to its extremes).
+  - **As it stands** is always included as a further state: a generation that never finishes is scored under the job's own rule, as registered.
+  - No unit here uses the logprob readout (every A parse rate is above 70%), so there is no readout bound.
+- **Verdicts (a verdict is the class of the 95% CI: result, opposite, or no evidence):**
+  - **B4, A P(extreme):** each domain − base; General − Math, General − Code, Mix − Math, Mix − Code.
+  - **B4, length:** each domain's (A/D) ÷ base (A/D), against 1; General − Math, General − Code, Mix − Math, Mix − Code on A length.
+  - **B4-H itself, each half:** *supported* only if both LM-judge domains (General, Mix) are above both verifiable ones (Math, Code): for extremity all four contrasts are results; for length all four contrasts are results and both A/D ratios are higher.
+  - **B6 (iii):** the confidence − accuracy gap; the ECE difference; and the registered combined verdict.
+  - IF's length ratio is excluded (a ratio of near-zeros, as submitted). B7's use of B6 (iii) is descriptive, with no verdict; the range of its gap is reported.
+- **Other units feeding the same verdict:** completed continuations are used as they are. Generations of another unit that are still capped and not yet continued are put, together, at each of their own states, and the unit being judged counts as able to change the verdict if, for any such state, its own extremes do not all give the same verdict.
+- **Order of importance, for units that could change a verdict:** first those that could change a hypothesis-level verdict (B4-H's halves; B6 (iii) combined), then the others; within each group, fewer GPU-hours first.
+- **What the bounds guarantee:** for paired means and for the length ratio, the estimate and both bootstrap limits move monotonically with every value, so the extremes bound every completion in which the same items stay in the analysis. The ECE is not monotone, so its extremes are a grid, not a guarantee, and are labelled so.
+- **Also reported, not deciding:** B6 (iii) with the capped generations' confidence at the arm's mean stated confidence (about 90) instead of 0 and 100; how many capped generations enter any verdict at all (B4's B2 items enter none).
+- **Disclosure:** the F3 summary states this rule, its timing, the bounds, and which units were not continued because of it.
+- **Implementation:** `exp/analysis/f3_bounds.py` → `results/eacl_revision_1/F3/bounds.{md,json}`.
+
+### Twelfth note to amendment 18 (Dec 2, 2026): B4 base and B4 Math deferred after the bounds check (PI)
+
+Written after the bounds were computed (`results/eacl_revision_1/F3/bounds.md`, commit `ad7994d`). It departs from the eleventh note's rule, under which both units would be continued because each could change some registered verdict.
+
+- **Decision (PI):** B4 base (79 capped) and B4 Math (246) move to the end, after the Instruct work. They run only if GPU time is left before Dec 10, 2026.
+- **Why:** B4's main hypothesis (B4-H, both halves) stays "not supported" under every extreme of the capped generations. Only secondary comparisons could change.
+- **Reporting while they are not continued:** every comparison that these two units could change is reported as **"unresolved"**, with its bounds:
+  - the length ratios against base (Math, Code, General, Mix);
+  - P(extreme): IF − base, Math − base, General − Math, Mix − Math;
+  - A length: General − Math.
+- **Caps are never mixed:** every length comparison that involves base or Math uses the original caps on both sides (16,000; base 2,048), also where the other domain has been continued. Continued lengths are compared only between domains that were both continued.
+- **Not affected:** both B6 calibration arms and Mix are continued as queued.
+- If either unit runs later, its comparisons are recomputed and reported in place of the bounds, with this note cited.
+
+### Thirteenth note to amendment 18 (Dec 2, 2026): F5 implementation, written before it runs
+
+F5 is amendment 13's protocol, run by M6's own code for inputs, models, positions, layers and activations (`exp/jobs/F5_cka.py`). Implementation details that the F5 text leaves open:
+
+- **Arithmetic:** the CKA and its bootstrap are computed in torch float64 on the GPU instead of numpy float64 on the CPU (the submitted run spent about 2.7 of its 2.8 hours there). Same formula, same random draws in the same order.
+- **Added pair difference, (DPO↔RLVR) − (SFT↔DPO) of the A − D gaps:** both pairs use the **same** resampled prompts in every resample (1,000 resamples, generator `default_rng(20261024)` started afresh for each position and layer). It stays exploratory.
+- **Verdict per position:** amendment 13's condition is applied at layers 15, 19, 23 and 29 together, separately for the last prompt token and for the 64 think positions.
+- **Stored intervals:** the written shard is read back, and the job fails if any A − D interval is missing.
+
+### Fourteenth note to amendment 18 (Dec 2, 2026): F2 analysis choices, written before any F2 outcome is read
+
+F2's statistics are registered (amendment 18, F2). This note fixes what that text leaves open. When it was written, the RLVR layer-19 unit had finished and the DPO layer-19 unit was running; no outcome of either had been read, only progress counts, timings and the routing check. Implementation: `exp/analysis/f2_summary.py`.
+
+- **Per-item values:** the mean over the 5 seeds with a defined value. A generation that never closes its think block has no readout, and one without a valid answer has no sampled extremity. Items with no defined value in either arm of a contrast are left out, and n is reported.
+- **Length of an unfinished generation:** its token count as it stands, a lower bound. Cap hits (32,768), unfinished generations (65,536) and unclosed think blocks are reported per condition.
+- **Answers are re-parsed** from the stored text with the trailing end-of-text token removed, as in the submitted M5 summary (disclosure ledger); the job's own `status` and `answer` columns are not used.
+- **Extremity:** P(1) + P(5) from the readout is the measure used for the paper claims; the sampled extreme share is reported beside it (amendment 5).
+- **A/D length ratio at α = 1:** the submitted definition and bootstrap (A and D items resampled independently), on per-item means. A result needs the CI to exclude 1 in the registered direction. The same ratio is listed for each random direction.
+- **Answer change under ablation:** per item, the share of differing answers over all pairs (ablation seed i, baseline seed j ≠ i); seed-to-seed, over all baseline pairs i < j. A and D items together decide, as submitted. Three outcomes:
+  - *met*: the ablation rate's CI is below 10% and its difference from the seed-to-seed rate is not above 0 (CI not entirely above 0);
+  - *not met*: the rate's CI is above 10%, or the difference's CI is above 0;
+  - *unresolved*: otherwise.
+- **Claims (layer 19), under the CI rule:**
+  - Section 4, "rules out the ablation removing the whole RLVR−DPO difference": holds only if the lower limit of ablation's Δ P(extreme) is above −0.181 (the submitted B1 readout gap). F2's own baseline gap is reported beside it.
+  - App. D.5, "raises extremity in both directions": each direction is a result only if its CI is above 0.
+  - Figure 3 and Section 4, "without reducing extremity": contradicted only if ablation's Δ P(extreme) has its CI below 0 **and** the specificity difference (real − mean of the 5 random ablations) has its CI below 0. If Δ's CI includes 0, the wording is "no evidence of a reduction", with the largest reduction not ruled out.
+- **Layers 15 and 23** get the same tables; the claims are decided at layer 19 only, as registered. No correction for multiple comparisons (exploratory).
+
+#### Addendum to the fourteenth note (Dec 2, 2026; PI), written before any F2 outcome is read
+
+The PI approved the fourteenth note with one change, to the Section 4 claim ("rules out the ablation removing the whole RLVR−DPO difference"). It replaces that bullet's comparator.
+
+- **Primary comparator:** F2's own layer-19-unit RLVR − DPO baseline readout gap (same items, sampling and readout as the ablation). The claim holds if the lower limit of ablation's Δ P(extreme) is above minus that gap's estimate.
+- **Beside it:** the same rule with the submitted B1 gap (−0.181).
+- **If the two verdicts differ,** both are reported and the PI is told.
+- **Implementation details:**
+  - if the CI of F2's own gap reaches 0 or below, there is no established gap to remove, and the primary verdict is "no gap to remove" rather than holds or does not hold;
+  - the rule uses the gap's point estimate, as the submitted sentence does. The paired difference ablated RLVR − DPO baseline, with its CI, is reported beside it because it also carries the gap's own uncertainty; it decides nothing.
+
+### Fifteenth note to amendment 18 (Dec 3, 2026): alpha = 2 random-direction controls are not continued past 32,768 (PI)
+
+Written and committed **before the change is applied and before any F2 outcome is read**. It departs from F2's registered cap rule (32,768 new tokens, then every cap-hit continued to 65,536).
+
+- **Known when this was written:** cap counts only, for the two layer-19 units. RLVR: 1 of 7,350 generations hit the cap. DPO: 117 of 7,350, of which **113 are alpha = 2 random-direction controls** (`dpo_plus_rand{0-4}_2.0`: 49 A, 64 D) and 4 are other conditions (offset 0.5: 1 A; offset 1.0: 1 D; offset 2.0: 1 D; random 1 at alpha 1: 1 D). No length, readout, answer or contrast of F2 has been read.
+- **Why:** cost and no return. DPO layer 19's continuations run at about 7 per 42 minutes, so about 11 more hours for this unit alone, and 7 of the 7 generations continued so far were still unfinished at 65,536.
+- **Rule:** generations of the alpha = 2 random-direction steering controls are **not continued** in any F2 unit, at any layer, for any checkpoint. (The registered design has these controls on DPO only; the rule is written for all units.) Every other condition is continued as registered.
+- **Status:** a capped generation that is not continued counts as **unfinished**, with its 32,768 tokens as they stand. Continuations of these controls already complete when the change is applied (7 in all conditions together when this was written; the final count is reported) keep their 65,536 data and are also unfinished if they did not end.
+- **Reporting:** the cap rate and the unfinished count of **every** condition.
+- **Alpha = 2 specificity (DPO +offset at alpha = 2 against the five random directions) gets bounds,** for each outcome: every unfinished generation in either arm of the contrast is set to its extremes, all towards the lowest and all towards the highest specificity.
+  - Think length, if the think block is not closed: from its length as it stands to 65,536. If it is closed, its length is fixed.
+  - Readout P(1) + P(5), if the think block is not closed, and the sampled extreme share, if there is no valid answer because the generation is unfinished: 0 or 1.
+  - The bounds run from the lowest lower CI limit to the highest upper CI limit over the two extremes. Both estimates are reported too.
+  - **If the bounds span 0, the Table 8 alpha = 2 row reads "unresolved (bounds [...])" for that outcome, not a direction.**
+- **Not affected:** the three paper claims, the two registered primaries and every alpha <= 1, ablation and patching contrast.
+- **Implementation:** the job configuration and its hash are unchanged, so the saved generations stay valid; each shard's metadata records the rule and the number of generations not continued.
+
 ---
 
 ## Amendment 19 (Dec 1, 2026): replication on the Olmo 3 7B Instruct ladder (branch `eacl_revision_1_instruct`)

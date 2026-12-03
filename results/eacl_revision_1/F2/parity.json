@@ -1,0 +1,62 @@
+{
+ "ckpt": "rlvr",
+ "layer": 19,
+ "n": 20,
+ "think_tokens": 512,
+ "engine": {
+  "enable_prefix_caching": false,
+  "enable_chunked_prefill": true,
+  "max_num_seqs": 256,
+  "max_num_batched_tokens": 8192,
+  "tensor_parallel_size": 1,
+  "enforce_eager": true,
+  "compilation_config": 0
+ },
+ "vllm_model": [
+  [
+   "TransformersForCausalLM",
+   "Olmo3DecoderLayer",
+   32
+  ]
+ ],
+ "rule": "pass iff every intervention effect agrees within the no-intervention baseline gap B (amendment 18 note, Dec 1); the registered absolute rule (<= 0.05) is reported",
+ "per_kind": {
+  "steer": {
+   "max_effect_diff": 8.7734375,
+   "pass": true,
+   "max_abs_dlogit": 9.990234375,
+   "registered_abs_rule_pass": false
+  },
+  "ablate": {
+   "max_effect_diff": 0.72265625,
+   "pass": true,
+   "max_abs_dlogit": 9.1796875,
+   "registered_abs_rule_pass": false
+  },
+  "patch": {
+   "max_effect_diff": 8.2109375,
+   "pass": true,
+   "max_abs_dlogit": 11.125,
+   "registered_abs_rule_pass": false
+  }
+ },
+ "large_steer_max_dlogit": {
+  "HF": 36.468994140625,
+  "vLLM": 36.4820556640625
+ },
+ "baseline_gap": 9.3828125,
+ "pass": true,
+ "registered_abs_rule_pass": false,
+ "timing_eager": {
+  "none": {
+   "tokens": 153552,
+   "seconds": 192.4,
+   "tok_per_s": 798.0
+  },
+  "steer": {
+   "tokens": 257397,
+   "seconds": 236.0,
+   "tok_per_s": 1090.7
+  }
+ }
+}

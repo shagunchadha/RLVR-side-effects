@@ -1,0 +1,24 @@
+{
+ "mean_abs_dlogp": {
+  "none": 0.008291068838733723,
+  "steer": 0.011296104034263215,
+  "ablate": 0.008059828191750603,
+  "patch": 0.008830474695542666
+ },
+ "mean_abs_dlogp_without_intervention": {
+  "none": 0.008291068838733723,
+  "steer": 0.6220697149129422,
+  "ablate": 0.08982929156043373,
+  "patch": 0.09518677600156339
+ },
+ "pass": true,
+ "prep_sha": "f143749ffb4fb7a9",
+ "n_tokens": {
+  "none": 2048,
+  "steer": 1973,
+  "ablate": 2048,
+  "patch": 2048
+ },
+ "router_steps": 129,
+ "positions_checked_steps": 50
+}

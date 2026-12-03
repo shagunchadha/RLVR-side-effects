@@ -1,0 +1,21 @@
+# F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
+# N2 (Dec 1, re-planned by the PI): after the F2 parity check, small units, both B6 calibration units, then B4 Math,
+# so N2 never runs dry before F2 is ready. F2 pre-empts F3 the moment it is ready (F3 resumes from saved progress).
+# Dec 2 (PI, sampling audit items 9 and 4; seventh and eighth notes): the three frozen-run continuations with top_k 50
+# and the B5-matched DPO D reference (run:B5REF -> exp/launch/B5REF.sh) go next, on the lane that frees first (N2).
+# Dec 2: F2 production pre-empts F3 at the next unit boundary (run:F2_N2 -> exp/launch/F2_N2.sh)
+run:F2_N2
+B6:ref__dpo
+frozen_k50:sft
+frozen_k50:rlvr
+frozen_matched_k50:sft
+run:B5REF
+B7:sft
+B3:sft
+B4:rl_zero_code
+# Dec 2, after the bounds check (eleventh and twelfth notes; results/eacl_revision_1/F3/bounds.md): the calibration arms
+# could change a hypothesis-level verdict and run; Mix moved here from N6. Then N2 goes to the Instruct session (PI).
+# B4:base and B4:rl_zero_math are NOT queued: they run after the Instruct work, only if GPU time is left before Dec 10.
+B6:cal__dpo
+# B6:cal__rlvr moved to N6 on Dec 3 (it had not started; N6 would have gone idle after F5)
+F4B4:rl_zero_mix

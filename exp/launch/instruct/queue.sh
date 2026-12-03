@@ -6,15 +6,13 @@
 # exp/launch/instruct/<JOB>.sh (its log: /tmp/instruct_logs/<job>.log, ending in EXIT=<rc>), retried once (every job
 # resumes from its progress files); after a second failure it is marked skipped and the queue moves on.
 # State lives in $RESULTS_DIR/eacl_revision_1_instruct/_queue/<QUEUE>/ (keyed by queue, so a relaunched queue resumes
-# at the right job on either notebook)
+# at the right job on either notebook), mirrored to progress/eacl_revision_1_instruct/, never in the Think lanes' _queue/.
 # Never idles (PI, Dec 1; operations.md: a lane with no running job is reclaimed within minutes): when the next job has
 # no launcher yet (e.g. F2-I before the Think F2 engine verdict) or the queue is empty, the runner ENDS cleanly
 # (EXIT=0, a "QUEUE END" line). When it starts the last job it can run, it logs "QUEUE ENDS AFTER <job>" first, so the
-# PI is warned a full job ahead and can relaunch or hand the lane back. (mirrored to progress/eacl_revision_1_instruct/),
-# never in the Think lanes' _queue/.
+# PI is warned a full job ahead and can relaunch or hand the lane back.
 #   started from the lane cell, only after the handover line exists in docs/eacl_revision_1/status.md:
-#   $PY -m exp.hfsync run --jobs eacl_revision_1_instruct --lane instruct_N2 --log /tmp/instruct_logs/lane.log \
-#       -- bash exp/launch/instruct/queue.sh N2
+#   bash exp/launch/instruct/start.sh first N6     (sets STORE=hf and RESULTS_DIR, runs this script under hfsync)
 set -u
 cd "$(dirname "$0")/../../.."
 QUEUE="$1"; LANE="${2:?lane name (N2 or N6), for the logs}"

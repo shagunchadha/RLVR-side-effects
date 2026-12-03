@@ -130,17 +130,11 @@ def _between_one(Z, n_boot, rng, iA, iD, pos, li):
             "ci_hi": float(np.percentile(bs[ok], 97.5)) if ok.any() else None, "n_boot_degenerate": int((~ok).sum())}
 
 
-def run(args, load=None, tok=None):
+def activations(a, ps, tok, load, run_hash):
+    """Residuals of every prompt in the three models, one model at a time, saved under $M6_WORK/<run_hash>. Returns
+    ({checkpoint: arrays}, resource log). Shared with the revision rerun (exp/jobs/F5_cka.py)."""
     import torch
-    a = args.job_args
-    st = S.Store("M6", "ladder", job_config(a))
-    if st.done(0):
-        print("M6 exists; skipping")
-        return 0
-    load = load or (lambda ck: H.load_hf(*C.ckpt(ck)))
-    tok = tok or H.load_tokenizer(*C.ckpt("dpo"))
-    ps = prompts()[: a.limit] if a.limit else prompts()
-    work = Path(os.environ.get("M6_WORK", "/tmp/m6_work")) / st.hash
+    work = Path(os.environ.get("M6_WORK", "/tmp/m6_work")) / run_hash
     work.mkdir(parents=True, exist_ok=True)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
@@ -176,7 +170,19 @@ def run(args, load=None, tok=None):
         np.savez(f, **{f"pe_{li}": np.stack(pe[li]) for li in a.layers}, **{f"th_{li}": np.stack(th[li]) for li in a.layers})
         del m
         _free()
-    Z = {ck: np.load(work / f"{ck}.npz") for ck in ("dpo", "rlvr", "sft")}
+    return {ck: np.load(work / f"{ck}.npz") for ck in ("dpo", "rlvr", "sft")}, res
+
+
+def run(args, load=None, tok=None):
+    a = args.job_args
+    st = S.Store("M6", "ladder", job_config(a))
+    if st.done(0):
+        print("M6 exists; skipping")
+        return 0
+    load = load or (lambda ck: H.load_hf(*C.ckpt(ck)))
+    tok = tok or H.load_tokenizer(*C.ckpt("dpo"))
+    ps = prompts()[: a.limit] if a.limit else prompts()
+    Z, res = activations(a, ps, tok, load, st.hash)
     sets = np.array([s for s, _, _ in ps])
     rng = np.random.default_rng(20261024)
     rows = []
@@ -206,9 +212,11 @@ def run(args, load=None, tok=None):
                                  "diff": cka_gram(*grams["A"][:2]) - cka_gram(*grams["other_det"][:2]),
                                  "ci_lo": float(np.percentile(bs, 2.5)), "ci_hi": float(np.percentile(bs, 97.5))})
                 res.maybe(f"cka {pair} {pos} L{li}")
-    rows += between_pairs(Z, sets, a)
+    if C.is_instruct():                   # M6-I (amendment 19); Think's version is F5
+        rows += between_pairs(Z, sets, a)
     res.now("done")
     extra = {"env_report": args.env_report or {}}
+    work = Path(os.environ.get("M6_WORK", "/tmp/m6_work")) / st.hash          # activations() wrote here
     if C.is_instruct() and (work / "natural_end.npy").exists():   # note to amendment 19 (Dec 1), item 8
         ne = np.load(work / "natural_end.npy")
         n_pos = ne.size * a.think

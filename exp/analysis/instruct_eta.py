@@ -10,6 +10,8 @@ The prediction:
   - Each job has a prior duration on one lane (PRIOR_H, from the amendment 19 GPU-hour estimates).
   - Once jobs have finished, the remaining priors are scaled by the measured speed: sum(measured) / sum(prior) over
     finished jobs. The range uses the smallest and largest per-job ratio; before any job finishes, prior x 0.75-1.25.
+  - A job cut by a sandbox restart is timed from its first start, downtime included (so slightly pessimistic).
+  - M6's 5.5 h: Think's M6 took 2.8 h, nearly all CPU bootstrap, and M6-I adds the between-pairs bootstrap.
   - The running job contributes its scaled prior minus its elapsed time (at least 15 min).
   - The queue ends at the first pending job without a launcher (e.g. F2-I), or when nothing is left.
 
@@ -28,7 +30,7 @@ from . import instruct_common as IC
 IST = timezone(timedelta(hours=5, minutes=30))
 # one-lane hours per job (amendment 19 estimates: Tier 1 about 28-36 h, Tier 2 without F2-I about 13-16 h)
 PRIOR_H = {"CHECK": 0.1, "B1": 4.0, "B8": 3.0, "CAP": 16.0, "B5": 6.0, "B2": 2.5, "B6": 2.5,
-           "M2": 3.0, "M1": 1.0, "M4": 2.5, "M6": 1.0, "M3P": 0.5, "B3": 3.5, "SYC": 3.0, "B7": 1.0, "F2": 15.0}
+           "M2": 3.0, "M1": 1.0, "M4": 2.5, "M6": 5.5, "M3P": 0.5, "B3": 3.5, "SYC": 3.0, "B7": 1.0, "F2": 15.0}
 MIN_REMAIN_H = 0.25
 LAUNCH = IC.ROOT / "exp" / "launch"
 
@@ -57,7 +59,7 @@ def predict(jobs, events, now, launcher=has_launcher, prior=PRIOR_H):
     started, measured, finished = {}, {}, set()
     for e in events:
         if e["event"] == "start":
-            started[e["job"]] = e["t"]
+            started.setdefault(e["job"], e["t"])        # a job resumed after a sandbox restart counts from its first start
         elif e["event"] in ("done", "skipped"):
             finished.add(e["job"])
             if e["event"] == "done" and e["job"] in started:
