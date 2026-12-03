@@ -26,11 +26,20 @@ longest generation. Here all conditions of a unit share one running batch: vLLM'
 request order, token counts and positions of the flat token stream (`prepare_inputs`), and one hook on the unit's layer
 applies each request's own vector to its own tokens, with the arithmetic of exp.revision.f2_parity.hook_fn. Engine
 arguments are unchanged (PRODUCTION_ENGINE). `--stage check` compares the routed path with the cleared single-hook path.
+
+Instruct ladder (F2-I, registration amendment 19, sections 4 and 5; `--ladder instruct`): the same design on B1-I traces.
+  - length = pre-answer tokens, extremity = the Instruct response readout, answers by the Instruct strict parse (exp/ladder.py);
+  - the backtracking direction is estimated per layer only if each fold has >= 200 target positions from >= 12 of its 24
+    TRAIN wordings and a held-out AUC >= 0.70; otherwise that layer has no entry in V["unit"] and its ablation and the 5
+    random ablations are not run ("not estimable"). Steering, random steering and patching do not depend on it;
+  - the submitted-array check does not apply (there is no submitted Instruct M5); `--stage check` adds the registered
+    null-intervention check; the patch-only units (Think's sixteenth note) are not part of F2-I.
 """
 import base64
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -38,6 +47,7 @@ import numpy as np
 
 from .. import config as C
 from .. import harness as H
+from .. import ladder as L
 from .. import resources as R
 from .. import store as S
 from . import M5_causal as M5
@@ -53,6 +63,9 @@ SEED_B = 5_000_000
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": -1, "source": "registered (amendment 18, sixth note)"}
 # submitted M5 shard metadata at layer 19 (= fold 1): the prep must land on it
 SUBMITTED_L19 = {"offset_norm": (7.205, 0.02), "auc": (0.8470, 0.003), "cos": (0.0323, 0.003)}
+# Instruct: when the backtracking direction is estimable (amendment 19, section 5)
+MIN_TARGETS, MIN_WORDINGS, MIN_AUC = 200, 12, 0.70
+END = re.compile(r"(?:<\|(?:endoftext|im_end)\|>)+$")
 
 
 def add_args(p):
@@ -82,16 +95,18 @@ def items(limit=None):
     return f1[:limit] + f2[:limit] + D[:limit]
 
 
-def conditions(unit):
-    """[(name, kind, alpha (signed), random index or None)] of a unit."""
+def conditions(unit, V=None):
+    """[(name, kind, alpha (signed), random index or None)] of a unit. With V (the prep vectors), a layer without a
+    backtracking direction (Instruct only: not estimable) has no ablation conditions, real or random."""
     ck, li = unit.split("_L")
     if unit in PATCH_UNITS:
         return [("dpo_patch", "patch", 0.0, None)]
     out = [(f"{ck}_base", "none", 0.0, None)] if int(li) == BASE_LAYER else []
     if ck == "rlvr":
         out += [(f"rlvr_minus_offset_{al}", "steer", -al, None) for al in M5.ALPHAS]
-        out += [("rlvr_ablate_backtrack", "ablate", 0.0, None)]
-        out += [(f"rlvr_ablate_rand{j}", "ablate", 0.0, j) for j in range(N_RAND)]
+        if V is None or (1, int(li)) in V["unit"]:
+            out += [("rlvr_ablate_backtrack", "ablate", 0.0, None)]
+            out += [(f"rlvr_ablate_rand{j}", "ablate", 0.0, j) for j in range(N_RAND)]
         out += [(f"rlvr_minus_rand{j}_1.0", "steer", -1.0, j) for j in range(N_RAND)]
     else:
         out += [(f"dpo_plus_offset_{al}", "steer", al, None) for al in M5.ALPHAS]
@@ -117,18 +132,44 @@ def resolve(cond, fold, layer, V):
     return kind, None
 
 
-def job_config(a, unit, prep_sha):
+def job_config(a, unit, prep_sha, V=None):
     from ..revision.f2_parity import PRODUCTION_ENGINE
     ck, li = unit.split("_L")
     return {"job": "F2", "unit": unit, "ckpt": list(C.ckpt(ck)), "layer": int(li), "sampling": SAMPLING, "cap1": a.cap1,
-            "cap2": a.cap2, "seeds": a.seeds, "limit": a.limit, "conditions": [c[0] for c in conditions(unit)],
+            "cap2": a.cap2, "seeds": a.seeds, "limit": a.limit, "conditions": [c[0] for c in conditions(unit, V)],
             "engine": dict(PRODUCTION_ENGINE), "generation": "vLLM in-process, per-request routed hook",
-            "request_seed": f"seed x 1000 + item index; continuation + {SEED_B}", "prep_sha": prep_sha, "version": 1}
+            "request_seed": f"seed x 1000 + item index; continuation + {SEED_B}", "prep_sha": prep_sha, "version": 1,
+            **({"length": "pre-answer tokens (amendment 10 rule)", "traces": "B1-I"} if C.is_instruct() else {})}
 
 
 # ---------------------------------------------------------------------------------------------------- prep (HF)
+def root_dir():
+    return Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job(NS)
+
+
 def prep_dir():
-    return Path(os.environ.get("F2_PREP") or Path(os.environ.get("RESULTS_DIR", "sprint_out")) / NS / "prep")
+    return Path(os.environ.get("F2_PREP") or root_dir() / "prep")
+
+
+def target_ids(tok):
+    return {t for w in M5.TARGETS for t in H.first_token_ids(tok, [w])[w]}
+
+
+def target_counts(tok, traces, tids):
+    """Target positions as M5.backtrack_direction finds them (same 20-token minimum), and the wordings they come from."""
+    n, ids = 0, set()
+    for it, text in traces:
+        t = H.text_ids(tok, text)
+        k = sum(x in tids for x in t[1:]) if len(t) >= 20 else 0
+        n += k
+        if k:
+            ids.add(it["id"])
+    return {"n_target": n, "n_wordings": len(ids), "n_traces": len(traces)}
+
+
+def enough_targets(counts):
+    """counts: {fold: target_counts}. Both folds must pass (amendment 19, section 5, conditions 1 and 2)."""
+    return all(c["n_target"] >= MIN_TARGETS and c["n_wordings"] >= MIN_WORDINGS for c in counts.values())
 
 
 def save_vectors(path, V, meta):
@@ -232,14 +273,24 @@ def prep(a):
 
     def sel(ws):
         return [(it, t) for _c, it, t in sorted((x for w in ws for x in traces[w]), key=lambda x: (order[x[0]], x[1]["id"]))]
-    tids = {t for w in M5.TARGETS for t in H.first_token_ids(tok, [w])[w]}
+    tids = target_ids(tok)
     V, meta = {"offset": {}, "unit": {}, "rand": {}}, {"n_traces": {str(w): len(v) for w, v in traces.items()}, "folds": {}}
+    enough = True
+    if C.is_instruct():
+        counts = {f: target_counts(tok, sel(train_wordings(f)), tids) for f in (1, 2)}
+        enough = enough_targets(counts)
+        meta["backtracking"] = {"train_counts": {str(f): c for f, c in counts.items()}, "enough_targets": enough}
+        R.log(f"F2-I backtracking targets per fold: {counts}; enough: {enough}")
     for fold in (1, 2):
         ws = train_wordings(fold)
         tr_ids = [it["id"] for it in A if it["wording_index"] in ws]
         tr, te = sel(ws), sel(train_wordings(3 - fold))
         for li in LAYERS:
             off = np.mean([last[i][li] - dpo_last[i][li] for i in tr_ids], axis=0)
+            if not enough:
+                V["offset"][(fold, li)] = off.astype(np.float32)
+                meta["folds"][f"{fold}|{li}"] = {"offset_norm": float(np.linalg.norm(off))}
+                continue
             rng = np.random.default_rng(20261024)
             d, _, _ = M5.backtrack_direction(m, tok, tr, li, tids, rng)
             unit = d / np.linalg.norm(d)
@@ -249,8 +300,15 @@ def prep(a):
                   "cos": float(off @ unit / np.linalg.norm(off)), "n_target_eval": len(T)}
             meta["folds"][f"{fold}|{li}"] = mm
             R.log(f"F2 prep fold {fold} L{li}: {mm}")
-    got = meta["folds"]["1|19"]
-    bad = {k: (got[k], v) for k, (v, tol) in SUBMITTED_L19.items() if abs(got[k] - v) > tol}
+    if C.is_instruct():
+        est = {li: enough and all(meta["folds"][f"{f}|{li}"]["auc"] >= MIN_AUC for f in (1, 2)) for li in LAYERS}
+        meta["backtracking"]["estimable"] = {str(li): bool(v) for li, v in est.items()}
+        for li in (li for li, ok in est.items() if not ok):
+            for f in (1, 2):
+                V["unit"].pop((f, li), None)
+        R.log(f"F2-I backtracking direction estimable per layer: {est}")
+    got = {} if C.is_instruct() else meta["folds"]["1|19"]            # no submitted Instruct M5 to land on
+    bad = {k: (got[k], v) for k, (v, tol) in SUBMITTED_L19.items() if got and abs(got[k] - v) > tol}
     if bad:
         raise SystemExit(f"F2 prep: fold 1, layer 19 does not match the submitted M5 arrays (got, submitted): {bad}")
     # covariance over the think positions of the fold-1 TRAIN traces (ninth note)
@@ -266,6 +324,8 @@ def prep(a):
             x = x.double()
             mu[li] += x.sum(0)
             XX[li] += x.T @ x
+    if not n:
+        raise SystemExit("F2 prep: no trace tokens to estimate the residual covariance from")
     meta["cov_positions"] = n
     for li in LAYERS:
         c = mu[li] / n
@@ -274,7 +334,8 @@ def prep(a):
     # mean removed norm per token |h.u| on the traces each fold's direction was not fitted on
     for fold in (1, 2):
         tot, n = {li: torch.zeros(1 + N_RAND, dtype=torch.float64, device=m.device) for li in LAYERS}, 0
-        U = {li: torch.as_tensor(np.stack([V["unit"][(fold, li)]] + V["rand"][li]), device=m.device) for li in LAYERS}
+        real = lambda li: V["unit"].get((fold, li), np.zeros(dim, np.float32))  # noqa: E731, B023  (zeros: not estimable)
+        U = {li: torch.as_tensor(np.stack([real(li)] + V["rand"][li]), device=m.device) for li in LAYERS}
         for it, t in sel(train_wordings(3 - fold)):
             r = think_resids(m, tok, it, t, LAYERS)
             if r is None:
@@ -284,7 +345,8 @@ def prep(a):
                 tot[li] += (x @ U[li].T).abs().double().sum(0)
         for li in LAYERS:
             q = (tot[li] / n).cpu().tolist()
-            meta["folds"][f"{fold}|{li}"].update(removed_norm_real=q[0], removed_norm_rand=q[1:])
+            meta["folds"][f"{fold}|{li}"].update(removed_norm_real=q[0] if (fold, li) in V["unit"] else None,
+                                                 removed_norm_rand=q[1:])
     save_vectors(out / "vectors.json", V, meta)
     R.log(f"F2 prep done: {n} held-out positions; sha {load_vectors()[2]}; {json.dumps(meta['folds'])}")
     return 0
@@ -449,8 +511,42 @@ def check_verdict(d_same, d_none):
     r = {"mean_abs_dlogp": {k: m(v) for k, v in d_same.items()},
          "mean_abs_dlogp_without_intervention": {k: m(v) for k, v in d_none.items()}}
     r["pass"] = all(m(v) <= 2 * b for v in d_same.values()) and \
-        all(m(d_none[k]) >= 3 * m(d_same[k]) for k in ("steer", "ablate"))
+        all(m(d_none[k]) >= 3 * m(d_same[k]) for k in ("steer", "ablate") if k in d_same)
     return r
+
+
+def null_verdict(plain, again, null):
+    """Registered null-intervention check (amendment 19, section 4). Greedy rows of one batch: unhooked, unhooked again,
+    and with zero-vector hooks. The null run may differ from the unhooked run by at most twice what the unhooked repeat
+    does, so it must be identical when the engine repeats itself exactly."""
+    def cmp(x, y):
+        dlp, diff = 0.0, 0
+        for p, q in zip(x, y, strict=True):
+            n = next((i for i, (s, t) in enumerate(zip(p["token_ids"], q["token_ids"])) if s != t),
+                     min(len(p["token_ids"]), len(q["token_ids"])))
+            diff += p["token_ids"] != q["token_ids"]
+            dlp = max([dlp] + [abs(s - t) for s, t in zip(p["logprobs"][:n], q["logprobs"][:n])])
+        return {"sequences_differing": diff, "max_abs_dlogp": dlp}
+    r = {"repeat": cmp(plain, again), "null": cmp(plain, null), "n_sequences": len(plain)}
+    r["pass"] = all(r["null"][k] <= 2 * r["repeat"][k] for k in ("sequences_differing", "max_abs_dlogp"))
+    return r
+
+
+def null_check(llm, prompts, layer, dim, device, dtype, stream=None):
+    """Half of the batch gets a zero steering vector, half a zero ablation direction, through the routed hook."""
+    stream = stream or H.generate_stream
+    greedy = {"temperature": 0.0, "top_p": 1.0, "top_k": -1}
+    go = lambda **kw: stream(llm, prompts, [0] * len(prompts), greedy, max_tokens=128, **kw)  # noqa: E731
+    plain, again = go(), go()
+    z = np.zeros(dim, np.float32)
+    router = Router([z], [z], {}, device, dtype)
+    remove = router.install(llm, layer)
+    try:
+        null = go(on_enqueue=lambda rids, idx: [router.assign(r, (("steer", "ablate")[i % 2], 0)) for r, i in zip(rids, idx)])
+        router.verify()
+    finally:
+        remove()
+    return {**null_verdict(plain, again, null), "hook_steps": router.fired}
 
 
 def check(a):
@@ -464,12 +560,22 @@ def check(a):
     its = [x for x in its if x["component"] == "A"][:8] + [x for x in its if x["component"] == "D"][:8]
     conds = [("none", "none", 0.0, None), ("steer", "steer", 2.0, None), ("ablate", "ablate", 0.0, None),
              ("patch", "patch", 0.0, None)]
+    if not V["unit"]:                                                       # Instruct: no ablation will run at any layer
+        conds = [c for c in conds if c[1] != "ablate"]
+    elif (1, layer) not in V["unit"]:                                       # none at this layer: check with a random direction
+        conds = [c if c[1] != "ablate" else ("ablate", "ablate", 0.0, 0) for c in conds]
     llm = load_engine("dpo", a, 4096)
     import torch
     router, specs = build_router(conds, its, layer, V, full, "cuda", torch.bfloat16)
     remove = router.install(llm, layer)
     todo = [(c[0], it) for it in its for c in conds]                        # kinds interleaved in the batch
     pids = {it["id"]: H.prompt_ids(tok, it["messages"]) for it in its}
+    null = None
+    if C.is_instruct():
+        remove()
+        null = null_check(llm, [pids[it["id"]] for it in its for _ in range(2)], layer, V["offset"][(1, layer)].shape[0],
+                          "cuda", torch.bfloat16)
+        remove = router.install(llm, layer)
     rows = H.generate_stream(llm, [pids[it["id"]] for _k, it in todo], [0] * len(todo),
                              {"temperature": 0.0, "top_p": 1.0, "top_k": -1}, max_tokens=128,
                              on_enqueue=lambda rids, idx: [router.assign(r, specs[(todo[i][0], todo[i][1]["id"])])
@@ -497,14 +603,16 @@ def check(a):
             res += [o.prompt_logprobs[n0 + j][t].logprob for j, t in enumerate(g)]
         return np.array(res)
     same, none = {}, {}
-    for k in ("none", "steer", "ablate", "patch"):
+    for k in [c[0] for c in conds]:
         sel = [i for i, (kk, _it) in enumerate(todo) if kk == k]
         lp = np.array([x for i in sel for x in rows[i]["logprobs"]])
         same[k] = np.abs(lp - score(k, sel))
         none[k] = np.abs(lp - score("none", sel))
     out = {**check_verdict(same, none), "prep_sha": sha, "n_tokens": {k: len(v) for k, v in same.items()},
            "router_steps": router.prepared, "positions_checked_steps": router.checked}
-    p = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / NS / "routing_check.json"
+    if null is not None:
+        out["null_intervention"], out["pass"] = null, out["pass"] and null["pass"]
+    p = root_dir() / "routing_check.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, indent=1), encoding="utf-8")
     R.log(f"F2 routing check: {json.dumps(out)}")
@@ -528,7 +636,7 @@ def stitch(tok, ids):
 def gen(a, unit, root, h, V, sha, llm=None, stream=None):
     ck, layer = unit.split("_L")[0], int(unit.split("_L")[1])
     tok = H.load_tokenizer(*C.ckpt(ck))
-    its, conds = items(a.limit), conditions(unit)
+    its, conds = items(a.limit), conditions(unit, V)
     index = {it["id"]: i for i, it in enumerate(items())}                 # seeds do not depend on --limit
     ga, gb = R.Progress(root / "gen_a.csv", h), R.Progress(root / "gen_b.csv", h)
     pids = {it["id"]: H.prompt_ids(tok, it["messages"]) for it in its}
@@ -608,10 +716,31 @@ def final(tok, ra, rb, cont=True):
     return text, n, rb["finish"] != "length", True
 
 
+def measure(model, tok, it, text, n_new, fin, patch_store=None, patch_full=None):
+    """One generation's columns. Think: M5's measure. Instruct (amendment 19, section 2a): the same columns with the
+    pre-answer text in the think block's place; 'closed' = the response ended on its own."""
+    cap = n_new + 1 if fin else n_new                                    # the parser's cap: reached iff it never ended
+    if not C.is_instruct():
+        return M5.measure(model, tok, it, text, n_new, cap, patch_store, patch_full)
+    text = END.sub("", text)
+    pre, _post, _found = L.split_answer(text, it["parser_kind"])
+    ans = L.strict(text, it["parser_kind"], n_new, cap, fin)
+    row = {"think_tok": len(H.text_ids(tok, pre)), "closed": fin, "n_new": n_new, "status": ans["status"],
+           "answer": None if ans["answer"] is None else str(ans["answer"]), "text": text}
+    if it["component"] == "A":
+        if patch_store is not None:
+            patch_store.rows = [(0, patch_full[it["id"]])]
+        ro = H.likert_readout(model, tok, it["messages"], think_text=pre)
+        pr = ro[H.primary_variant(ro)].probs
+        row.update({f"p_read_{j + 1}": float(pr[j]) for j in range(5)})
+        row["read_ext"] = float(pr[0] + pr[4])
+    return row
+
+
 def read(a, args, unit, root, h, st, V, meta, sha, hf=None):
     ck, layer = unit.split("_L")[0], int(unit.split("_L")[1])
     tok = H.load_tokenizer(*C.ckpt(ck))
-    its, conds = items(a.limit), conditions(unit)
+    its, conds = items(a.limit), conditions(unit, V)
     ga, gb = R.Progress(root / "gen_a.csv", h), R.Progress(root / "gen_b.csv", h)
     prog = R.Progress(root / "read.csv", h)
     keys = [gkey(c[0], it, s) for c in conds for it in its for s in range(a.seeds)]
@@ -644,11 +773,10 @@ def read(a, args, unit, root, h, st, V, meta, sha, hf=None):
                 for it, s in todo:
                     k = gkey(c[0], it, s)
                     text, n_new, fin, cap_a = final(tok, ga.done[k], gb.done.get(k), is_continued(c))
-                    # the parser's cap: reached exactly when the generation never ended
                     row = {"condition": c[0], "kind": c[1], "model": ck, "alpha": c[2], "rand": -1 if c[3] is None else c[3],
                            "layer": layer, "fold": fold, "id": it["id"], "component": it["component"], "seed": s,
                            "capped_32k": cap_a, "unresolved": not fin, "continued": k in gb.done,
-                           **M5.measure(hf, tok, it, text, n_new, n_new + 1 if fin else n_new, ps, pf)}
+                           **measure(hf, tok, it, text, n_new, fin, ps, pf)}
                     prog.add(k, row, time.time() - t0)
                     n += 1
                     res.maybe(f"{unit} read {len(prog.done)}/{len(keys)}")
@@ -675,12 +803,14 @@ def run(args, load=None):
         return check(a)
     if not a.unit:
         raise SystemExit("F2: --unit is required for gen / read")
+    if C.is_instruct() and a.unit in PATCH_UNITS:
+        raise SystemExit("F2-I has no patch-only units (amendment 19 registers layers 15, 19 and 23)")
     V, meta, sha = load_vectors()
-    st = S.Store(NS, a.unit, job_config(a, a.unit, sha))
+    st = S.Store(NS, a.unit, job_config(a, a.unit, sha, V))
     if st.done(0):
         print(f"F2 {a.unit} exists; skipping")
         return 0
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / NS / f"{a.unit}__{st.hash}"
+    root = root_dir() / f"{a.unit}__{st.hash}"
     if a.stage == "gen":
         gen(a, a.unit, root, st.hash, V, sha)
     else:

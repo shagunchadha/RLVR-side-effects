@@ -40,7 +40,7 @@ JOBS = {
 # Jobs adapted to the Instruct ladder (amendment 19, sections 2a and 4). Any other job refuses --ladder instruct, so a
 # job whose think-block quantities have not been redefined can never run on Instruct by accident.
 INSTRUCT_READY = {"B1", "B8", "B5", "B2", "B6", "F1",                 # Tier 1
-                  "M1", "M1b", "M2", "M3", "M4", "M6", "B3", "B7"}         # Tier 2 (M3: --probes-only; F2-I last)
+                  "M1", "M1b", "M2", "M3", "M4", "M6", "B3", "B7", "F2"}   # Tier 2 (M3: --probes-only; F2-I last)
 
 
 def main(argv=None):

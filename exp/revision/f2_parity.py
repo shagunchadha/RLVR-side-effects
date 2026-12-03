@@ -46,6 +46,7 @@ from pathlib import Path
 
 from .. import config as C
 from .. import harness as H
+from .. import store as S
 
 THRESH = 0.05
 PRODUCTION_ENGINE = {**H.ENGINES["fast_nopc"], "enforce_eager": True, "compilation_config": 0}
@@ -167,17 +168,22 @@ def main(argv=None):
     p.add_argument("--gpu-mem", type=float, default=0.45)
     p.add_argument("--v2", action="store_true", help="the Dec 1 second-note readouts; saves the raw material")
     p.add_argument("--no-timing", action="store_true")
+    p.add_argument("--ladder", default="think", choices=("think", "instruct"),
+                   help="instruct (amendment 19, F2-I): B1-I RL responses as the teacher-forced text; output under its namespace")
     a = p.parse_args(argv)
+    C.set_ladder(a.ladder)
     os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
     import torch
     from ..jobs.M3_settle import b1_traces
     repo, sha = C.ckpt(a.ckpt)
     tok = H.load_tokenizer(repo, sha)
     A = C.load_items("A")
-    order = sorted(A, key=lambda it: (it["wording_index"] % 2 == 0, it["wording_index"], it["id"]))[: a.n]
     trace = {}
     for r in b1_traces("rlvr"):
-        trace.setdefault(r["id"], r["think_text"])
+        trace.setdefault(r["id"], r["text"] if C.is_instruct() else r["think_text"])    # Instruct: the whole response
+    if C.is_instruct():
+        A = [it for it in A if it["id"] in trace]
+    order = sorted(A, key=lambda it: (it["wording_index"] % 2 == 0, it["wording_index"], it["id"]))[: a.n]
     seqs = []
     for it in order:
         pids = H.prompt_ids(tok, it["messages"])
@@ -294,7 +300,7 @@ def main(argv=None):
     out["pass"] = all(v["pass"] for v in out["per_kind"].values())
     out["registered_abs_rule_pass"] = all(v["registered_abs_rule_pass"] for v in out["per_kind"].values())
 
-    out_dir = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "eacl_revision_1/F2"
+    out_dir = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("eacl_revision_1/F2")
     if a.v2:
         raw = out_dir / "parity_v2"
         raw.mkdir(parents=True, exist_ok=True)
