@@ -1205,6 +1205,12 @@ Written after the bounds were computed (`results/eacl_revision_1/F3/bounds.md`, 
 - **B4 Math (246 capped generations), added the same day (PI), before it is continued:** it may run as a filler on N6 after Mix, on the same terms. It stops when N6 goes to the Instruct session; if it has not finished, its partial continuations are not used and its comparisons stay "unresolved" with their bounds. This replaces "B4 Math stays deferred" above.
 - **Update, same day (PI), before either unit started:** the Instruct session has confirmed it is ready for both lanes, so B4 base is removed from N2's queue. B4 Math stays queued on N6 only until the ~20:30 IST handover. Both stay deferred as in the twelfth note, and their comparisons are reported as "unresolved" with their bounds.
 
+#### Second addendum to the twelfth note (Dec 3, 2026; PI): B4 base before B4 Math
+
+- **Change:** B4 base (79 capped generations) now goes ahead of B4 Math. The PI arranges a lane with the Instruct session before Dec 9. B4 Math stays deferred.
+- **Why, and what was known:** decided after a first complete pass of the F3 recomputation was read. Base is the only open unit behind four of the nine unresolved comparisons: P(extreme) IF − base, and the length ratios of Code, General and Mix against base. The other five also need Math, or only Math.
+- **Design unchanged:** all 79 are continued under F3's rule. The reporting terms of the first addendum apply: the comparisons are recomputed only if the unit finishes; partial continuations are not used; caps are never mixed.
+
 ### Thirteenth note to amendment 18 (Dec 2, 2026): F5 implementation, written before it runs
 
 F5 is amendment 13's protocol, run by M6's own code for inputs, models, positions, layers and activations (`exp/jobs/F5_cka.py`). Implementation details that the F5 text leaves open:
