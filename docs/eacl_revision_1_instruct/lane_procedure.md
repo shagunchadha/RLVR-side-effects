@@ -38,7 +38,7 @@ the rules the PI set for the Instruct queues.
 8. Put `HF_TOKEN` (over stdin, never in a file or cell) and `HF_REPO` in the kernel's environment. Print only
    `bool(...)`.
 9. Start the `lane` cell through the notebook's run endpoint. It runs one command in the foreground, from
-   `/tmp/rlvr-instruct`: `bash exp/launch/instruct/start.sh first N6` (N2: `start.sh second N2`, only after CHECK passed on the first
+   `/tmp/rlvr-instruct`: `bash exp/launch/instruct/start.sh first N2` (N6: `start.sh second N6`, only after CHECK passed on the first
    lane). No code-mode request goes to that notebook while
    it runs.
 10. Start the watcher. Then check on HF, in this order: CHECK passes, the B1-I smoke passes, the first full B1-I

@@ -1670,4 +1670,6 @@ ANSWER: `.
 - **Order (PI: Tier 1 primaries first).** The headline jobs B1-I and B8-I run first. On the second lane the short Tier 1
   jobs run before CAP-I, and inside CAP-I every DPO and RL unit runs before any SFT unit. This replaces the single-lane
   order of section 7.
+- **Notebooks swapped (Dec 3, 19:20 IST, before any launch):** N2 was handed over first, so `first` runs on N2 and `second`
+  on N6 (queues are lane-agnostic: `first` goes to whichever lane arrives first; PI, Dec 1). The contents are as above.
 - **Unchanged:** no design, item, seed, cap, analysis or rule, nor the cut order.
