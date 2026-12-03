@@ -1729,3 +1729,22 @@ Written and committed before any F2-I condition runs and before any B1-I result 
 - **The token check is the more informative half.** P(extreme) is near its floor on this ladder (RL 0.022, DPO 0.029), so its range is
   wide relative to the levels, and the check can only see a large increase.
 - **Unchanged:** checks (a) and (b), the stop rule, the order of the stages, and parity being reported without deciding.
+
+### Note to amendment 19 (Dec 3, 2026): Tier 3 runs; how PH-I and M3a-I are measured (before either runs)
+
+Written after B1-I and B8-I were read and before any PH-I or M3a-I output exists.
+
+- **Gate:** the median pre-answer sentence count of the B1-I A responses, pooled over DPO and RL, is 3 (threshold 3; 1,920 responses,
+  63% with at least 3). Tier 3 runs, at the end of queue `second`.
+- **PH-I traces:** A, the valid B1-I response with the lowest seed per wording. D, the valid response with the lowest seed per item
+  from B5-I main (RL) and the Instruct-DPO D run (DPO), first 50 base items.
+- **PH-I "remaining" length:** pre-answer tokens written after the prefix, by amendment 10's answer-line rule on prefix + continuation.
+  If there is no answer line, all continuation tokens count.
+- **M3a-I readout:** B1-I's response readout itself, on the pre-answer text up to each sentence end. The last one therefore equals B1-I's readout.
+  No probes (M3b-I) and no D analogue, as in section 4.
+- **Known limits of short responses (lengths only, from B1-I's stored texts):**
+  - **PH-I:** the 75% cut exists for 17 of 48 RL and 31 of 48 DPO responses. The 25% and 50% cuts fall at the same sentence start in 29 and
+    16 of 48. Missing cuts are skipped, as registered, and the counts are reported.
+  - **M3a-I:** no RL response and 2.6% of DPO responses have a sentence end in the first tenth, so "first tenth to last tenth" (section 3)
+    cannot be computed as written. The replacement is with the PI and will be fixed in a further note before the M3a-I analysis.
+    The GPU output does not depend on it.

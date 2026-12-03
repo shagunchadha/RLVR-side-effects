@@ -30,7 +30,8 @@ from . import instruct_common as IC
 IST = timezone(timedelta(hours=5, minutes=30))
 # one-lane hours per job (amendment 19 estimates: Tier 1 about 28-36 h, Tier 2 without F2-I about 13-16 h)
 PRIOR_H = {"CHECK": 0.1, "B1": 4.0, "B8": 3.0, "CAP": 16.0, "B5": 6.0, "B2": 2.5, "B6": 2.5,
-           "M2": 3.0, "M1": 1.0, "M4": 2.5, "M6": 5.5, "M3P": 0.5, "B3": 3.5, "SYC": 3.0, "B7": 1.0, "F2": 15.0}
+           "M2": 3.0, "M1": 1.0, "M4": 2.5, "M6": 5.5, "M3P": 0.5, "B3": 3.5, "SYC": 3.0, "B7": 1.0, "F2": 15.0,
+           "M3A": 1.0, "PH": 1.0}
 MIN_REMAIN_H = 0.25
 LAUNCH = IC.ROOT / "exp" / "launch"
 

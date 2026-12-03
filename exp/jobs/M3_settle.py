@@ -23,8 +23,10 @@ Columns: ckpt, id, seed, trait, key, answer, n_think_tok, sent_tok, p_sent (list
 argmax_sent, settle_sent, settled, share_after, e_last (E[rating] of the full-think readout; compared with B1's
 readout in the analysis as a fidelity check). M3_B1_ROOT overrides where the B1 progress files are read (smoke runs).
 --probes-only (amendment 19, M3b-I): (b) at the last prompt token only, without the per-sentence pass (one forward
-over the prompt per wording); store label '<ckpt>_probes'. On the Instruct ladder this is the only M3 part outside
-Tier 3: the settle pass (M3a-I) waits for the Tier 3 gate.
+over the prompt per wording); store label '<ckpt>_probes'.
+Instruct ladder, default mode = M3a-I (Tier 3; gate passed on Dec 3): B1-I traces, B1-I's response readout (prompt +
+pre-answer text up to the sentence end + '\\nANSWER: ') after every pre-answer sentence, wrap-up as above, no probes
+(M3b-I) and no D analogue. See trace_pass_instruct.
 """
 import json
 import os
@@ -141,6 +143,46 @@ def trace_pass(model, tok, item, r, digits, suffix_ids, layers, labels=("1", "2"
     return row, feats
 
 
+def trace_pass_instruct(model, tok, item, r, wrapup):
+    """M3a-I: same row as trace_pass. Each readout is B1-I's own (H.likert_readout on the text up to the sentence end), so
+    the last one equals B1-I's response readout exactly; nothing is stepped token by token (Olmo merges '.' + newline)."""
+    import torch
+    think = r["think_text"].rstrip()
+    enc = tok(think, add_special_tokens=False, return_offsets_mapping=True)
+    tids, offs = list(enc["input_ids"]), [tuple(o) for o in enc["offset_mapping"]]
+    cuts = []                                                    # (tokens up to the sentence end, character offset)
+    for c in P.sentence_end_char_offsets(think):
+        k = sum(1 for _a, b in offs if b <= c)
+        if 0 < k <= len(tids) and (not cuts or k > cuts[-1][0]):
+            cuts.append((k, c))
+    if not cuts or cuts[-1][0] != len(tids):
+        cuts.append((len(tids), len(think)))                     # the full pre-answer text is the last readout
+    cuts[-1] = (len(tids), len(think))
+    ks, n = [k for k, _c in cuts], len(tids)
+    pids = H.prompt_ids(tok, item["messages"])
+    starts = [k for k in ks if k < n]
+    wu = {}
+    if starts:
+        with torch.no_grad():
+            out = model.model(input_ids=torch.tensor([pids + tids], device=model.device))
+            pw = torch.softmax(model.lm_head(out.last_hidden_state[0, [len(pids) + k - 1 for k in starts]]).float(), dim=-1)
+    for name, gids in wrapup.items():
+        wu[name] = ([round(x, 5) for x in pw[:, gids].sum(-1).cpu().numpy().tolist()] if starts else []) + [None] * (len(ks) - len(starts))
+    p_sent, mass = [], []
+    for _k, c in cuts:
+        ro = H.likert_readout(model, tok, item["messages"], think_text=think[:c])
+        x = ro[H.primary_variant(ro)]
+        p_sent.append(list(x.probs))
+        mass.append(x.mass)
+    argmax, final = [str(int(np.argmax(p)) + 1) for p in p_sent], str(r["answer_strict"])
+    s = settle(argmax, final)
+    return {"ckpt": r["ckpt"], "id": r["id"], "seed": r["seed"], "component": item["component"], "trait": item.get("trait"),
+            "key": item.get("key"), "answer": final, "n_think_tok": n, **{f"p_{k}_sent": v for k, v in wu.items()}, "sent_tok": ks,
+            "p_sent": [[round(x, 5) for x in p] for p in p_sent], "mass_sent": [round(x, 5) for x in mass], "argmax_sent": argmax,
+            "settle_sent": s, "settled": s is not None, "share_after": (n - ks[s]) / n if s is not None else 0.0,
+            "e_last": float(np.dot(p_sent[-1], np.arange(1, 6)))}
+
+
 def fit_probes(feats_by_key, rows, layers, seed=20261024, positions=POS):
     """{position: {layer: (cv accuracy, majority baseline)}}; 5-fold CV grouped by wording."""
     from sklearn.linear_model import LogisticRegression
@@ -214,15 +256,23 @@ def run(args, model=None, tok=None):
     dmode = getattr(a, "d_traces", False)
     if getattr(a, "probes_only", False):
         return run_probes_only(args, ck, repo, sha, model, tok)
-    if C.is_instruct():
-        raise SystemExit("Instruct ladder: only M3 --probes-only (M3b-I) is outside Tier 3; the settle pass waits for "
-                         "the Tier 3 gate (amendment 19)")
+    inst = C.is_instruct()
+    if inst and dmode:
+        raise SystemExit("M3a-I has no D analogue (amendment 19)")
     label = f"{ck}_D" if dmode else ck
-    st = S.Store("M3", label, job_config(ck, a))
+    cfg = job_config(ck, a)
+    if inst:                                                     # M3a-I (Tier 3)
+        cfg = {k: v for k, v in cfg.items() if k not in ("layers", "positions", "probe")}
+        cfg.update(traces="B1-I, valid, with pre-answer text", readout_suffix="\nANSWER: (response readout per sentence)")
+    st = S.Store("M3", label, cfg)
     if st.done(0):
         print(f"M3 {label} exists; skipping")
         return 0
     rows_b1 = (d_traces(ck) if dmode else b1_traces(ck))[: a.limit]
+    n_no_text = 0
+    if inst:
+        n_no_text = sum(not r["think_text"].strip() for r in rows_b1)
+        rows_b1 = [r for r in rows_b1 if r["think_text"].strip()]
     if not rows_b1:
         raise SystemExit(f"M3 {label}: no valid traces found")
     from .M2_tracescore import items_by_id
@@ -232,8 +282,9 @@ def run(args, model=None, tok=None):
     digits = [H.single_token_id(tok, x) for x in labels]
     suffix_ids = H.text_ids(tok, H.ANSWER_SUFFIX)
     wgroups = wrapup_groups(tok)
-    layers = [] if dmode else list(a.layers)
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "M3" / f"{label}__{st.hash}"
+    no_feats = dmode or inst
+    layers = [] if no_feats else list(a.layers)
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("M3") / f"{label}__{st.hash}"
     prog = R.Progress(root / "progress_shard0of1.csv", st.hash)
     # activations (~190 MB per checkpoint) stay outside $RESULTS_DIR so the HF progress mirror never uploads them
     fpath = Path(os.environ.get("M3_FEATS_DIR", "/tmp/m3_feats")) / f"{label}__{st.hash}.npz"
@@ -245,7 +296,7 @@ def run(args, model=None, tok=None):
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
     key = lambda r: f"{r['id']}|{r['seed']}"  # noqa: E731
-    todo = [r for r in rows_b1 if key(r) not in prog.done or (not dmode and key(r) not in feats)]
+    todo = [r for r in rows_b1 if key(r) not in prog.done or (not no_feats and key(r) not in feats)]
     R.log(f"M3 {ck}: {len(rows_b1)} valid B1 traces, {len(rows_b1) - len(todo)} done")
     if todo and model is None:
         R.preflight(2 * 15, dirs=[cache])
@@ -253,7 +304,8 @@ def run(args, model=None, tok=None):
         res.now("HF model loaded")
     for t, r in enumerate(todo):
         t0 = time.time()
-        row, f = trace_pass(model, tok, items[r["id"]], r, digits, suffix_ids, layers, labels, wgroups)
+        row, f = (trace_pass_instruct(model, tok, items[r["id"]], r, wgroups), {}) if inst else \
+            trace_pass(model, tok, items[r["id"]], r, digits, suffix_ids, layers, labels, wgroups)
         feats[key(r)] = f
         if key(r) not in prog.done:
             prog.add(key(r), row, time.time() - t0)
@@ -263,12 +315,13 @@ def run(args, model=None, tok=None):
         res.maybe(f"{t + 1}/{len(todo)}")
     np.savez(fpath, feats=np.array(feats, dtype=object))
     rows = [prog.done[key(r)] for r in rows_b1]
-    probes = {} if dmode else fit_probes(feats, rows, layers)
+    probes = {} if no_feats else fit_probes(feats, rows, layers)
     (root / "probe.json").write_text(json.dumps({p: {str(li): v for li, v in d.items()} for p, d in probes.items()}, indent=1))
     res.now("done")
     loc = st.write(0, 1, rows, model_repo=repo, model_sha=sha,
-                   extra_meta={"env_report": args.env_report or {}, "probes": probes})
-    print(f"wrote {loc}: {len(rows)} rows" + ("" if dmode else "; probe accuracy at prompt end: "
+                   extra_meta={"env_report": args.env_report or {}, "probes": probes,
+                                              **({"n_no_pre_answer_text": n_no_text} if inst else {})})
+    print(f"wrote {loc}: {len(rows)} rows" + ("" if no_feats else "; probe accuracy at prompt end: "
           + ", ".join(f"L{li} {v[0]:.2f} (base {v[1]:.2f})" for li, v in probes["prompt_end"].items())))
     return 0
 

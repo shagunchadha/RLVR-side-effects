@@ -83,8 +83,6 @@ def test_m3_probes_only(instruct_traces, tiny_tok, tiny_model):
     assert M3.run(a, model=tiny_model, tok=tiny_tok) == 0
     pj = json.loads(next((instruct_traces / "eacl_revision_1_instruct" / "M3").glob("rlvr_probes__*/probe.json")).read_text())
     assert set(pj) == {"prompt_end"} and set(pj["prompt_end"]) == {"0", "1"}
-    with pytest.raises(SystemExit, match="Tier 3"):
-        M3.run(_args(["rlvr"], None, layers=[0, 1], d_traces=False, limit=None, probes_only=False), model=tiny_model, tok=tiny_tok)
 
 
 def test_m4_instruct_response_window(instruct_traces, tiny_tok, tiny_model):
@@ -186,3 +184,55 @@ def test_tier2_launcher_dry_runs(tmp_path):
     for job in ("M1.sh", "M3P.sh", "M4.sh", "M6.sh", "B3.sh", "B7.sh"):
         rc, out, calls = _dry_run(tmp_path / job, job)
         assert rc == 0 and calls and all("--ladder instruct" in c for c in calls), (job, out)
+
+
+# ----------------------------------------------------------------------------- Tier 3 (gate passed on Dec 3)
+def test_m3a_readouts_are_b1i_readouts(instruct_traces, tiny_tok, tiny_model):
+    from exp.jobs import M3_settle as M3
+    a = _args(["rlvr"], None, layers=[0], d_traces=False, limit=2, probes_only=False)
+    assert M3.run(a, model=tiny_model, tok=tiny_tok) == 0
+    f = list((instruct_traces / "runs" / "eacl_revision_1_instruct" / "M3" / "rlvr").glob("*/shard_000.parquet"))
+    assert len(f) == 1 and not (instruct_traces / "M3").exists()
+    import pyarrow.parquet as pq
+    rows = pq.read_table(f[0]).to_pylist()
+    tr = {(r["id"], r["seed"]): r for r in M3.b1_traces("rlvr")}
+    msgs = {it["id"]: it["messages"] for it in C.load_items("A")}
+    for r in rows:
+        t = tr[(r["id"], r["seed"])]["think_text"].rstrip()
+        assert len(r["sent_tok"]) == 3 == len(r["p_sent"]) and r["sent_tok"][-1] == r["n_think_tok"] == len(H.text_ids(tiny_tok, t))
+        for end, p in (("firmly.", r["p_sent"][0]), ("always.", r["p_sent"][1]), ("fair.", r["p_sent"][2])):
+            ro = H.likert_readout(tiny_model, tiny_tok, msgs[r["id"]], think_text=t[:t.index(end) + len(end)])
+            assert np.allclose(p, ro[H.primary_variant(ro)].probs, atol=2e-5)
+        assert r["p_wrapup_sent"][-1] is None and all(x is not None for x in r["p_wrapup_sent"][:-1])
+    with pytest.raises(SystemExit, match="no D analogue"):
+        M3.run(_args(["rlvr"], None, layers=[0], d_traces=True, limit=2, probes_only=False), model=tiny_model, tok=tiny_tok)
+
+
+def test_ph_instruct(instruct_traces, tiny_tok):
+    from exp.jobs import PH_handoff as PH
+    mk = lambda: _args(["dpo"], None, seeds=2, n_d=3, chunk=16, max_tokens=64, gpu_mem=0.4, limit=None)  # noqa: E731
+    with pytest.raises(SystemExit, match="missing or incomplete"):                    # the fixture has 2 of 48 wordings
+        PH.run(mk(), tok=tiny_tok, generate_fn=lambda *a, **k: [])
+    us, skipped = PH.units(tiny_tok, 3)
+    A = [u for u in us if u["component"] == "A"]
+    assert {u["prefix_src"] for u in us} == {"rlvr", "dpo"} and {u["trace_seed"] for u in A} == {0}
+    for u in A:
+        p = tiny_tok.decode(u["prefix_ids"])
+        assert "ANSWER" not in p and A_TEXT.startswith(p) and u["prefix_tok"] >= u["cut"] * u["trace_think_tok"]
+        assert u["trace_answer"] == "1" and p.rstrip().endswith((".",))
+    u = A[0]
+    o = lambda t, fin="stop": {"text": t, "n_tokens": len(H.text_ids(tiny_tok, t)), "finish_reason": fin}  # noqa: E731
+    rem, closed, ans = PH.outcome(tiny_tok, u, o("It fits me.\nANSWER: 5"), 64)
+    assert rem == len(H.text_ids(tiny_tok, "It fits me.\n")) and closed and ans["status"] == "valid" and str(ans["answer"]) == "5"
+    c = o("I would not say")
+    assert PH.outcome(tiny_tok, u, c, 64)[0] == c["n_tokens"]                          # no answer line: all continuation tokens
+    D = [u for u in us if u["component"] == "D"]
+    assert all(u["kind"] == "mc5" and u["trace_answer"] == "B" for u in D)
+
+
+def test_tier3_launchers(tmp_path):
+    rc, out, calls = _dry_run(tmp_path / "m3a", "M3A.sh")
+    assert rc == 0 and [c.split("--ckpt ")[1] for c in calls if "--limit" not in c] == ["rlvr", "dpo", "sft"], out
+    assert all("--probes-only" not in c for c in calls)
+    rc, out, calls = _dry_run(tmp_path / "ph", "PH.sh")
+    assert rc == 0 and [c.split("--ckpt ")[1] for c in calls if "--limit" not in c] == ["rlvr", "dpo"], out

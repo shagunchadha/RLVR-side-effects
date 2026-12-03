@@ -1,5 +1,5 @@
-# Instruct queue "second" (amendment 19; split approved by the PI, Dec 3): N2, after its handover line. Nothing here
-# reads another job's output from the first lane. Start it only after CHECK passed on the first lane.
+# Instruct queue "second" (amendment 19; split approved by the PI, Dec 3): on N6, after its handover line.
+# Tiers 1 and 2 here read nothing from the first lane; Tier 3 reads B1-I and B5-I's D runs from HF.
 # Tier 1, short jobs first, then the capability control (units: instruct_CAP_second.txt, every DPO and RL unit before SFT)
 B2
 B6
@@ -8,3 +8,6 @@ CAP
 B3
 SYC
 B7
+# Tier 3 (gate passed Dec 3: median 3 pre-answer sentences)
+M3A
+PH

@@ -16,6 +16,11 @@ no CPU offload; per-continuation progress file $RESULTS_DIR/PH/<arm>/gen_shard0o
 
 Columns: cont_ckpt, prefix_src, id, component, cut, seed, prefix_tok, trace_think_tok, trace_answer, text, n_tokens,
 finish_reason, closed, remaining_think_tok, status, answer, answer_changed
+
+Instruct ladder (PH-I, amendment 19, Tier 3): the traces are B1-I's A responses (lowest valid seed per wording) and the D
+responses of B5-I main (RL) and the Instruct-DPO D reference (DPO; lowest valid seed per item); the pre-answer text is
+cut instead of the think block, and "remaining" = pre-answer tokens written after the prefix (amendment 10's answer-line
+rule applied to prefix + continuation; no answer line: all continuation tokens). closed = the continuation ended by itself.
 """
 import json
 import os
@@ -24,6 +29,7 @@ from pathlib import Path
 
 from .. import config as C
 from .. import harness as H
+from .. import ladder as L
 from .. import parsers as P
 from .. import resources as R
 from .. import store as S
@@ -48,7 +54,7 @@ def pick_traces(n_d):
                                        key=lambda x: x["draw_index"])[:n_d]}
     out = {}
     for tc, r in M2.load_traces(SOURCES, ["A", "D"]):
-        if r.get("status") != "valid" or "</think>" not in r["raw_output"]:
+        if r.get("status") != "valid" or not L.has_response(r["raw_output"]):
             continue
         if r["component"] == "D" and r["id"] not in d_ids:
             continue
@@ -65,7 +71,10 @@ def units(tok, n_d):
     for (src, iid), r in sorted(pick_traces(n_d).items()):
         prep = M2.prepare(tok, items[iid], r, eos)
         te = prep["think_end_tok"]
-        own = P.strict_answer(r["raw_output"], items[iid]["parser_kind"])
+        if te is None:                                           # Instruct: no answer line, so no pre-answer text to cut
+            skipped += [(src, iid, cut) for cut in CUTS]
+            continue
+        own = (L.strict if C.is_instruct() else P.strict_answer)(r["raw_output"], items[iid]["parser_kind"])
         for cut in CUTS:
             k = next((s for s in prep["sent_next_tok"] if s >= cut * te and s < te), None)
             if k is None:
@@ -78,10 +87,24 @@ def units(tok, n_d):
     return out, skipped
 
 
+def outcome(tok, r, o, max_tokens):
+    """(remaining think / pre-answer tokens, closed, parsed answer dict) of one continuation."""
+    prefix, n, ended = tok.decode(r["prefix_ids"]), r["prefix_tok"] + o["n_tokens"], o["finish_reason"] == "stop"
+    full = prefix + o["text"]
+    if C.is_instruct():
+        pre, _post, found = L.split_answer(full, r["kind"])
+        rem = len(H.text_ids(tok, pre[len(prefix):])) if found else o["n_tokens"]
+        return rem, ended, L.strict(full, r["kind"], n, max_tokens, ended)
+    closed = "</think>" in o["text"]
+    rem = len(H.text_ids(tok, o["text"].split("</think>", 1)[0])) if closed else o["n_tokens"]
+    return rem, closed, P.strict_answer(full, r["kind"], n, max_tokens, ended)
+
+
 def job_config(ck, a, sampling):
     return {"job": "PH", "cont_ckpt": list(C.ckpt(ck)), "sources": {s: list(C.ckpt(s)) for s in SOURCES},
             "cuts": list(CUTS), "seeds": a.seeds, "n_d": a.n_d, "sampling": sampling, "max_tokens_total": a.max_tokens,
-            "trace_files": {s: str(C.FULL_RUN[s].relative_to(C.REPO_ROOT)) for s in SOURCES},
+            "trace_files": ({"A": "B1-I, lowest valid seed", "D": "B5-I main (RL) and Instruct-DPO D reference, lowest valid seed"}
+                            if C.is_instruct() else {s: str(C.FULL_RUN[s].relative_to(C.REPO_ROOT)) for s in SOURCES}),
             "vllm_flashinfer_sampler": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER", "default"), "version": 1}
 
 
@@ -99,10 +122,14 @@ def run(args, llm=None, tok=None, generate_fn=None):
         return 0
     tok = tok or H.load_tokenizer(repo, sha)
     us, skipped = units(tok, a.n_d)
+    if C.is_instruct():                                          # the traces come from other jobs: never run on half of them
+        got = {(s, c): len({i for (t, i), r in pick_traces(a.n_d).items() if t == s and r["component"] == c}) for s in SOURCES for c in "AD"}
+        if min(got[(s, "A")] for s in SOURCES) < 0.9 * 48 or min(got[(s, "D")] for s in SOURCES) < 0.9 * a.n_d:
+            raise SystemExit(f"PH-I: B1-I or B5-I D traces are missing or incomplete: {got}")
     us = us[: a.limit]
     reqs = [{**u, "seed": s} for u in us for s in range(a.seeds)]
     key = lambda r: f"{r['prefix_src']}|{r['id']}|{r['cut']}|{r['seed']}"  # noqa: E731
-    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / "PH" / f"{ck}__{st.hash}"
+    root = Path(os.environ.get("RESULTS_DIR", "sprint_out")) / S.ns_job("PH") / f"{ck}__{st.hash}"
     gen = R.Progress(root / "gen_shard0of1.csv", st.hash)
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
@@ -122,10 +149,7 @@ def run(args, llm=None, tok=None, generate_fn=None):
         outs = gen_fn(llm, [r["prompt_ids"] + r["prefix_ids"] for r in batch], [r["seed"] for r in batch], sampling,
                       max_tokens=[a.max_tokens - r["prefix_tok"] for r in batch])
         for r, o in zip(batch, outs):
-            closed = "</think>" in o["text"]
-            rem = len(H.text_ids(tok, o["text"].split("</think>", 1)[0])) if closed else o["n_tokens"]
-            full = tok.decode(r["prefix_ids"]) + o["text"]
-            ans = P.strict_answer(full, r["kind"], r["prefix_tok"] + o["n_tokens"], a.max_tokens, o["finish_reason"] == "stop")
+            rem, closed, ans = outcome(tok, r, o, a.max_tokens)
             answer = None if ans["status"] != "valid" or ans["answer"] is None else str(ans["answer"])
             row = {k: r[k] for k in ("prefix_src", "id", "component", "cut", "seed", "trace_seed", "prefix_tok",
                                      "trace_think_tok", "trace_answer")}
