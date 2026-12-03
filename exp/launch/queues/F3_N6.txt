@@ -8,4 +8,6 @@ run:F2_N6
 run:F5
 # Dec 3: calibration RLVR moved here from N2 so N6 does not idle until the Instruct session takes it (PI can pull it).
 B6:cal__rlvr
-# then N6 goes to the Instruct session (PI, Dec 2). Mix moved to N2.
+# Dec 3: Mix moved here from N2 (not started) so N6 does not idle until the handover; what is left goes back to N2 then
+F4B4:rl_zero_mix
+# then N6 goes to the Instruct session (PI, Dec 2 and 3: at the ~20:30 relaunch if it is ready, otherwise 08:00 on Dec 4).

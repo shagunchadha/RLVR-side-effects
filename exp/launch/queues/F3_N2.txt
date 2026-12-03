@@ -20,4 +20,5 @@ B6:cal__dpo
 # B6:cal__rlvr moved to N6 on Dec 3 (it had not started; N6 would have gone idle after F5)
 # Dec 3 (PI, sixteenth note): DPO patching at layers 4 and 11 in the F2 setup, before Mix
 run:F2PATCH_N2
-F4B4:rl_zero_mix
+# F4B4:rl_zero_mix moved to N6 on Dec 3 (not started; N6 would go idle at about 17:45 IST). It returns here, after the
+# patching, when N6 goes to the Instruct session, and resumes from its saved progress.
