@@ -6,4 +6,6 @@ frozen:rlvr
 B4:rl_zero_general
 run:F2_N6
 run:F5
+# Dec 3: calibration RLVR moved here from N2 so N6 does not idle until the Instruct session takes it (PI can pull it).
+B6:cal__rlvr
 # then N6 goes to the Instruct session (PI, Dec 2). Mix moved to N2.
