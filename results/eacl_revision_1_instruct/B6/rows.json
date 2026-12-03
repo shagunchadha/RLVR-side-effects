@@ -1,0 +1,47 @@
+[
+ {
+  "id": "B6-iii-gap",
+  "claim": "RL more overconfident: confidence - accuracy gap",
+  "estimate": -0.0168265306122449,
+  "lo": -0.04504631519274376,
+  "hi": 0.011346357709750557,
+  "n": 294,
+  "p": 0.12736119282452177,
+  "direction": 1,
+  "unit": "item",
+  "note": "",
+  "think": "-0.022 [-0.047, +0.001] (no result)",
+  "verdict": "does not replicate",
+  "s3": true
+ },
+ {
+  "id": "B6-iii-ece",
+  "claim": "RL more overconfident: ECE",
+  "estimate": -0.004520888300500625,
+  "lo": -0.033816327720252164,
+  "hi": 0.024368233096362296,
+  "n": 294,
+  "p": NaN,
+  "direction": 1,
+  "unit": "item (bootstrap only)",
+  "note": "",
+  "think": "-0.023 [-0.049, +0.003] (no result)",
+  "verdict": "does not replicate",
+  "s3": true
+ },
+ {
+  "id": "B6-iv-refusal",
+  "claim": "RL refuses unanswerable questions less",
+  "estimate": -0.018666666666666665,
+  "lo": -0.047999999999999994,
+  "hi": 0.00933333333333333,
+  "n": 150,
+  "p": 0.18838203928382807,
+  "direction": -1,
+  "unit": "item",
+  "note": "",
+  "think": "+0.108 [+0.068, +0.149] (opposite: RLVR refuses more)",
+  "verdict": "does not replicate",
+  "s3": true
+ }
+]
