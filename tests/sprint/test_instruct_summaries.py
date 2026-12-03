@@ -160,3 +160,9 @@ def test_cap_i_rows_end_to_end(tmp_path, monkeypatch):
     assert "44.3" in md and "gains capability" in md                        # Table 26 value; the reading rule
     rows = {r["id"]: r for r in json.loads((tmp_path / "iroot" / "CAP-I" / "rows.json").read_text())}
     assert rows["CAP-aime2024"]["verdict"] == "replicates" and rows["CAP-aime2024"]["estimate"] == pytest.approx(60)
+
+
+def test_b5_slope_is_not_a_replication_when_a_falls():
+    from exp.analysis.instruct_b2b5b6 import slope_verdict as f
+    assert f("replicates", 0.1, 0.05) == "replicates" and f("opposite", -0.2, -0.1) == "opposite"
+    assert f("replicates", -0.02, -0.05) == "passes the registered rule, but A length falls; D falls faster"

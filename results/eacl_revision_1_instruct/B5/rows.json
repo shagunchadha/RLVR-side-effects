@@ -71,7 +71,7 @@
   "unit": "wording / item",
   "note": "",
   "think": "+0.165 [+0.126, +0.203]",
-  "verdict": "replicates",
+  "verdict": "passes the registered rule, but A length falls; D falls faster",
   "s3": true
  }
 ]

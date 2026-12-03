@@ -93,6 +93,14 @@ def spearman_rows(M):
     return (Rc @ xc) / np.sqrt((Rc ** 2).sum(axis=1) * (xc ** 2).sum())
 
 
+def slope_verdict(v, sa, sd):
+    """PI, Dec 3: the slope row says "A rises faster than D". If A does not rise, passing the registered rule is never
+    reported as a replication."""
+    if v == "replicates" and sa <= 0:
+        return "passes the registered rule, but A length falls; D falls faster"
+    return v
+
+
 def slope_rows(M):
     xc = _x() - _x().mean()
     return ((M - M.mean(axis=1, keepdims=True)) @ xc) / (xc ** 2).sum()
@@ -161,6 +169,7 @@ def b5():
         lo, hi = SC.DI.percentile_ci(bs)
         R.append(IC.row("B5-slope", "A length rises faster than D (DPO-standardised slope difference)",
                         {"mean": float(sa - sd), "lo": lo, "hi": hi, "n": len(au), "p": None}, +1, "wording / item"))
+        R[-1]["verdict"] = slope_verdict(R[-1]["verdict"], sa, sd)
     else:
         du, DX = unit_matrix({s: d[s]["len"] for s in STEPS}, d_units)
         R.append({"id": "B5-slope", "claim": "A length rises faster than D (DPO-standardised slope difference)",

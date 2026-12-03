@@ -1748,3 +1748,9 @@ Written after B1-I and B8-I were read and before any PH-I or M3a-I output exists
   - **M3a-I:** no RL response and 2.6% of DPO responses have a sentence end in the first tenth, so "first tenth to last tenth" (section 3)
     cannot be computed as written. The replacement is with the PI and will be fixed in a further note before the M3a-I analysis.
     The GPU output does not depend on it.
+
+### Note to amendment 19 (Dec 3, 2026): how the B5-I A − D slope row is reported (PI; after B5-I was read)
+
+The row passes its registered rule (slope difference +0.030 [+0.012, +0.049]), but A pre-answer length falls with RL steps; D falls
+faster after standardisation. It is reported as "passes the registered rule, but A length falls; D falls faster", **never as a
+replication**. The estimate, its CI and the rule are unchanged.
