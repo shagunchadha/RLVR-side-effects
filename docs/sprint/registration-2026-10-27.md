@@ -1279,3 +1279,25 @@ Written and committed **before the two units are coded or run**. F2 registered p
 - **Sampling differs from the submitted run:** the submitted M5 used top-k 50 and F2 uses none, so a smaller effect at layer 15 (or 4 or 11) may be partly sampling, not an error in the submitted run. The items, seeds and cap differ too. The summary says so.
 - **Lane and order:** N2, after B6 calibration DPO finishes (not interrupted) and before Mix.
 - **Implementation:** two extra units, `dpo_L4` and `dpo_L11`, in `exp/jobs/F2_interventions.py`. The configurations and hashes of the six finished units do not change. The engine and the routed hook are the ones F2 used, so the routing check is not repeated; the job still fails if any prompt is not fully patched. Analysis: `exp/analysis/f2_patching.py`.
+
+### Seventeenth note to amendment 18 (Dec 3, 2026): F3 step 3, details of the recomputation
+
+Written and committed **before any statistic is recomputed on the finished continuations**. It changes no registered rule; it fixes what F3's steps 3 and 4 and the seventh, eleventh and twelfth notes leave open.
+
+- **Known when this was written:**
+  - the submitted results of every job;
+  - the bookkeeping of all 14 finished F3 units (how many generations ended, how many are unfinished at 65,536, re-tokenisation differences), but not their texts or answers;
+  - from the bounds check (Dec 2), B4 recomputed with Code continued in full and 190 of General's 318 generations continued.
+  - Not computed or read: B6 (iii), B6 (iv), B7, B3 or the frozen run on continued generations; B4 with General or Mix complete.
+- **Stitching:** each continued generation replaces its original row. The row is scored again by the source job's own row-scoring code (parser, think length, hedge rate, grading), as ended if it ended, and as truncated at its own length if it is unfinished at 65,536. All other rows are untouched. Check: the same scoring code, applied to the stored original texts, must reproduce the stored columns of the arm, or the script stops.
+- **Analysis code:** `b3_summary`, `b6_summary`, `b7_summary` and the frozen `analyze.py`, `compare_sft_matched.py` and `exploratory_dithering.py` run unchanged on the stitched rows, with the same bootstrap labels. First they run on the original rows and must reproduce the submitted numbers.
+- **B4** uses `b4_summary`'s functions, with the twelfth note's caps:
+  - lengths involving base or Math: original caps on both sides, as submitted (F4 for Mix), with the bounds for the five listed as unresolved;
+  - General − Code and Mix − Code on A length: both continued. IF has no capped generation;
+  - P(extreme): continued rows for Code, General and Mix, and base and Math as they stand. The four comparisons listed in the twelfth note are "unresolved" with bounds;
+  - the bounds are computed again with Code, General and Mix complete, by the same code (`f3_bounds.py`), so only base and Math are open. The Dec 2 `bounds.md` stays as it is. The twelfth note's list of unresolved comparisons stays as written, even if a comparison on it can no longer change.
+- **B6 (iii):** the verdict is the registered one, on the continued generations. Generations unfinished at 65,536 (RLVR 12, DPO 29) have no stated confidence and drop out, as the job's rule says. Also reported, not deciding: the same extremes as in the eleventh note for these 41.
+- **Frozen run and matched-prompt SFT rerun (sensitivity analysis):** top-k 50 primary, no top-k beside it. DPO was not continued (0.5%). The matched rerun is compared with the continued RLVR arm of the same top-k version. M2's cross-scoring used the frozen RLVR traces and needs a GPU, so it is not recomputed; it is named as not covered.
+- **Changed numbers (step 4):** a number with a submitted 95% CI is "changed" if its new estimate is outside that CI, or if its verdict changes. The verdict is the printed one where the job prints one, otherwise whether the CI of a difference is above 0, below 0 or includes 0. A number without a CI is tabulated old and new, and can only be marked through a verdict. Comparisons use the numbers as printed.
+- **`retok_large`:** the only such generation is B4 Math D_009_o0 seed 4. Math is not continued, so no recomputed statistic contains a re-encoded outlier, and the with/without comparison is not needed. It applies if Math runs later.
+- **Implementation:** `exp/analysis/f3_summary.py` → `results/eacl_revision_1/F3/scores.md`, `changed_numbers.md`, `bounds_final.{md,json}`.
