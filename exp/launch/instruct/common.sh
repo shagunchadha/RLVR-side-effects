@@ -27,7 +27,7 @@ istep() { local tag="$1"; shift; echo "=== $(date +%T) $tag $*"
 # smoke once per (job, ckpt): throwaway results dir, local store, the caller's tiny arguments
 ismoke() { local tag="$1" ck="$2"; shift 2
            [ -f "$MARK/smoke_${tag}_${ck//@/_}" ] && return 0
-           [[ "$tag" == *read ]] || rm -rf "$SMOKE"   # a read smoke reads its gen smoke's progress
+           [[ "$tag" == *read || -n "${KEEP_SMOKE:-}" ]] || rm -rf "$SMOKE"   # a read smoke reads its gen smoke's progress
            STORE=local RESULTS_DIR="$SMOKE" HF_HUB_CACHE="$W/${ck//@/_}" istep "$tag smoke" "$@" \
              && touch "$MARK/smoke_${tag}_${ck//@/_}" || exit 1; }
 

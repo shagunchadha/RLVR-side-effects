@@ -236,3 +236,13 @@ def test_tier3_launchers(tmp_path):
     assert all("--probes-only" not in c for c in calls)
     rc, out, calls = _dry_run(tmp_path / "ph", "PH.sh")
     assert rc == 0 and [c.split("--ckpt ")[1] for c in calls if "--limit" not in c] == ["rlvr", "dpo"], out
+
+
+def test_m4_smokes_get_dpo_directions(tmp_path):
+    """Dec 4: each smoke wiped the folder that held DPO's directions, so the RL smoke failed and M4-I was skipped."""
+    real = tmp_path / "out" / "eacl_revision_1_instruct" / "M4" / "dpo" / "directions.npy"
+    real.parent.mkdir(parents=True)
+    real.write_bytes(b"dpo directions")
+    rc, out, calls = _dry_run(tmp_path, "M4R.sh")
+    assert rc == 0 and [c.split("--ckpt ")[1] for c in calls if "--limit" not in c] == ["dpo", "rlvr", "sft"], out
+    assert (tmp_path / "smoke" / "eacl_revision_1_instruct" / "M4" / "dpo" / "directions.npy").read_bytes() == b"dpo directions"
