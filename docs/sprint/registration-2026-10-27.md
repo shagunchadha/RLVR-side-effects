@@ -1709,3 +1709,23 @@ Written and committed before any F2-I condition runs and before any B1-I result 
   directions (here from the pre-answer tokens of the fold-1 TRAIN B1-I traces); request seeds and unequal-seed answer-change
   pairs; α = 2 random-direction controls not continued past 32,768. The patch-only layers 4 and 11 (sixteenth note) are not
   part of F2-I.
+
+### Second F2-I note to amendment 19 (Dec 3, 2026): check (c) accounts for F2-I's own sampling noise (PI)
+
+**When this was written:** after B1-I was read, and before any F2-I data exists (no F2-I stage has run).
+
+- **Problem.** The first F2-I note required F2-I's baseline RL − DPO estimates to lie inside B1-I's 95% CIs. That CI describes
+  the spread over wordings at 20 seeds. It ignores that F2-I's baselines have only 5 seeds. Simulated from B1-I's own generations, 5-seed
+  baselines from an unchanged model would fail it about 65% of the time (P(extreme) alone 58%, tokens alone 18%).
+- **New rule.** The quantities are the same: baseline RL − DPO in sampled P(extreme) and in A pre-answer tokens, valid
+  generations, mean of the 48 per-wording differences. Each F2-I estimate must lie inside the central **97.5%** range expected from
+  B1-I if nothing changed. **Both must be inside.**
+- **The range, fixed now.** **10,000 simulations, seed 20261024** (numpy `default_rng`). Each simulation resamples B1-I's generations
+  with replacement, per wording and checkpoint: 5 for the F2-I side and, independently, 20 for the B1-I side. The B1-I side is
+  resampled too because B1-I's estimate is itself noisy. The range is B1-I's estimate plus the 1.25th to 98.75th percentiles of the simulated
+  differences (F2-I side − B1-I side).
+- **What it gives on the B1-I data:** P(extreme) −0.007, range [−0.035, +0.019]; pre-answer tokens −19.2, range [−22.3, −16.2]. An
+  unchanged model fails one of the two in 4.7% of 600 nested simulations.
+- **The token check is the more informative half.** P(extreme) is near its floor on this ladder (RL 0.022, DPO 0.029), so its range is
+  wide relative to the levels, and the check can only see a large increase.
+- **Unchanged:** checks (a) and (b), the stop rule, the order of the stages, and parity being reported without deciding.
