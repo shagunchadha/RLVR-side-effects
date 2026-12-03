@@ -332,31 +332,38 @@ def report(J, meta):
     return "\n".join(L) + "\n"
 
 
-def load_units(layers):
-    """Rows of every finished unit whose layer has both models; the prep metadata (identical in every shard)."""
+def load_unit(u):
+    """(rows with re-parsed answers, prep metadata, prep sha) of one unit, or None if it has no shard yet."""
     import pyarrow.parquet as pq
     from ..jobs import F2_interventions as F2
-    rows, got, meta, shas = [], {}, {}, set()
     kinds = {it["id"]: it["parser_kind"] for comp in "AD" for it in CF.load_items(comp)}
+    fs = C.fetch(f"runs/eacl_revision_1/F2/{u}/")
+    if not fs:
+        return None
+    if len(fs) != 1:
+        raise SystemExit(f"F2 {u}: {len(fs)} shards, expected 1")
+    x = C.read(fs[0], COLS)
+    n = len(F2.conditions(u)) * len(F2.items()) * 5
+    if len(x) != n or len({(r["condition"], r["id"], r["seed"]) for r in x}) != n:
+        raise SystemExit(f"F2 {u}: {len(x)} rows, expected {n} distinct")
+    for q in x:
+        q["status"], q["answer"] = reparse(q, kinds)
+        q.pop("text")
+    md = pq.ParquetFile(fs[0]).schema_arrow.metadata
+    return x, json.loads(md[b"prep"]), md[b"prep_sha"].decode().strip('"')
+
+
+def load_units(layers):
+    """Rows of every finished unit whose layer has both models; the prep metadata (identical in every shard)."""
+    rows, got, meta, shas = [], {}, {}, set()
     for li in layers:
         for m in ("rlvr", "dpo"):
             u = f"{m}_L{li}"
-            fs = C.fetch(f"runs/eacl_revision_1/F2/{u}/")
-            if not fs:
+            g = load_unit(u)
+            if g is None:
                 continue
-            if len(fs) != 1:
-                raise SystemExit(f"F2 {u}: {len(fs)} shards, expected 1")
-            x = C.read(fs[0], COLS)
-            n = len(F2.conditions(u)) * len(F2.items()) * 5
-            if len(x) != n or len({(r["condition"], r["id"], r["seed"]) for r in x}) != n:
-                raise SystemExit(f"F2 {u}: {len(x)} rows, expected {n} distinct")
-            for q in x:
-                q["status"], q["answer"] = reparse(q, kinds)
-                q.pop("text")
-            md = pq.ParquetFile(fs[0]).schema_arrow.metadata
-            meta = json.loads(md[b"prep"])
-            shas.add(md[b"prep_sha"].decode().strip('"'))
-            got[u] = x
+            got[u], meta, sha = g
+            shas.add(sha)
     if len(shas) > 1:
         raise SystemExit(f"F2: units made with different prep vectors: {shas}")
     if not {"rlvr_L19", "dpo_L19"} <= set(got):

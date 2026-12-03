@@ -18,6 +18,9 @@ submitted M5 and the engine check did), so a comparison of answers between condi
 (analysis). Cap 32,768 new tokens, then cap-hits continue from their own tokens to 65,536 total context under the same
 intervention (other seeds: + 5,000,000).
 
+Added Dec 3 (sixteenth note): units dpo_L4 and dpo_L11 hold one condition each, DPO patched with RLVR's prompt residuals
+(prompt residuals from --stage prep_patch; launcher exp/launch/F2PATCH_N2.sh). The six registered units are unchanged.
+
 Routing: the cleared engine check (F2_m5repro) hooked one intervention at a time, so every condition waited for its
 longest generation. Here all conditions of a unit share one running batch: vLLM's V2 model runner returns, per step, the
 request order, token counts and positions of the flat token stream (`prepare_inputs`), and one hook on the unit's layer
@@ -43,6 +46,8 @@ LAYERS = (15, 19, 23)
 BASE_LAYER = 19                       # the unit that also carries the model's baseline
 N_RAND = 5
 UNITS = tuple(f"{ck}_L{li}" for li in (19, 15, 23) for ck in ("rlvr", "dpo"))
+PATCH_LAYERS = (4, 11)                # sixteenth note: patching only, baseline from the layer-19 unit
+PATCH_UNITS = tuple(f"dpo_L{li}" for li in PATCH_LAYERS)
 NS = "eacl_revision_1/F2"
 SEED_B = 5_000_000
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": -1, "source": "registered (amendment 18, sixth note)"}
@@ -51,8 +56,8 @@ SUBMITTED_L19 = {"offset_norm": (7.205, 0.02), "auc": (0.8470, 0.003), "cos": (0
 
 
 def add_args(p):
-    p.add_argument("--stage", choices=("prep", "check", "gen", "read"), required=True)
-    p.add_argument("--unit", choices=UNITS, default=None)
+    p.add_argument("--stage", choices=("prep", "prep_patch", "check", "gen", "read"), required=True)
+    p.add_argument("--unit", choices=UNITS + PATCH_UNITS, default=None)
     p.add_argument("--cap1", type=int, default=32768, help="new tokens, first stage")
     p.add_argument("--cap2", type=int, default=65536, help="total context, continuation")
     p.add_argument("--seeds", type=int, default=5)
@@ -80,6 +85,8 @@ def items(limit=None):
 def conditions(unit):
     """[(name, kind, alpha (signed), random index or None)] of a unit."""
     ck, li = unit.split("_L")
+    if unit in PATCH_UNITS:
+        return [("dpo_patch", "patch", 0.0, None)]
     out = [(f"{ck}_base", "none", 0.0, None)] if int(li) == BASE_LAYER else []
     if ck == "rlvr":
         out += [(f"rlvr_minus_offset_{al}", "steer", -al, None) for al in M5.ALPHAS]
@@ -154,6 +161,27 @@ def random_directions(cov, layer, n=N_RAND):
                         device=cov.device)
     x = ((g @ Q) * w.clamp_min(0).sqrt()) @ Q.T
     return [v.astype(np.float32) for v in (x / x.norm(dim=1, keepdim=True)).cpu().numpy()]
+
+
+def full_path(layer):
+    """Local file with RLVR's prompt residuals at this layer (the patch-only layers have their own file)."""
+    return Path(os.environ.get("F2_WORK", "/tmp/f2_work")) / ("full_patch.npz" if layer in PATCH_LAYERS else "full.npz")
+
+
+def prep_patch(a):
+    """full_patch.npz: RLVR prompt residuals at layers 4 and 11, as prep makes them for 15, 19 and 23 (sixteenth note)."""
+    p = full_path(PATCH_LAYERS[0])
+    if p.exists():
+        R.log("F2 prep_patch exists; skipping")
+        return 0
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tok = H.load_tokenizer(*C.ckpt("dpo"))
+    _last, full = M5.prompt_resids(H.load_hf(*C.ckpt("rlvr")), tok, items(), PATCH_LAYERS, full=True)
+    tmp = p.with_name("tmp_full_patch.npz")
+    np.savez(tmp, full=np.array(full, dtype=object))
+    os.replace(tmp, p)
+    R.log(f"F2 prep_patch done: {len(full)} prompts, layers {PATCH_LAYERS}")
+    return 0
 
 
 def think_resids(model, tok, it, think, layers):
@@ -400,8 +428,8 @@ def build_router(conds, its, layer, V, full, device, dtype):
     return Router(steer, ablate, pat, device, dtype), specs
 
 
-def load_full():
-    return np.load(Path(os.environ.get("F2_WORK", "/tmp/f2_work")) / "full.npz", allow_pickle=True)["full"].item()
+def load_full(layer=BASE_LAYER):
+    return np.load(full_path(layer), allow_pickle=True)["full"].item()
 
 
 def load_engine(ck, a, maxlen):
@@ -515,7 +543,7 @@ def gen(a, unit, root, h, V, sha, llm=None, stream=None):
         return
     cache = os.environ.get("HF_HUB_CACHE") or os.environ.get("HF_HOME") or "."
     res = R.ResLog(180, dirs=[cache])
-    full = load_full() if any(c[1] == "patch" for c in conds) else {}
+    full = load_full(layer) if any(c[1] == "patch" for c in conds) else {}
     if llm is None:
         R.preflight(2 * 15, dirs=[cache])
         llm = load_engine(ck, a, a.cap2)
@@ -593,7 +621,7 @@ def read(a, args, unit, root, h, st, V, meta, sha, hf=None):
     if any(r["prep_sha"] != sha for r in list(ga.done.values()) + list(gb.done.values())):
         raise SystemExit(f"F2 {unit} read: generations were made with other prep vectors than {sha}")
     if any(k not in prog.done for k in keys):
-        full = load_full() if any(c[1] == "patch" for c in conds) else None
+        full = load_full(layer) if any(c[1] == "patch" for c in conds) else None
         hf = hf or H.load_hf(*C.ckpt(ck))
         iv = M5.Intervene(hf)
         res = R.ResLog(180)
@@ -641,6 +669,8 @@ def run(args, load=None):
     a = args.job_args
     if a.stage == "prep":
         return prep(a)
+    if a.stage == "prep_patch":
+        return prep_patch(a)
     if a.stage == "check":
         return check(a)
     if not a.unit:

@@ -18,4 +18,6 @@ B4:rl_zero_code
 # B4:base and B4:rl_zero_math are NOT queued: they run after the Instruct work, only if GPU time is left before Dec 10.
 B6:cal__dpo
 # B6:cal__rlvr moved to N6 on Dec 3 (it had not started; N6 would have gone idle after F5)
+# Dec 3 (PI, sixteenth note): DPO patching at layers 4 and 11 in the F2 setup, before Mix
+run:F2PATCH_N2
 F4B4:rl_zero_mix
