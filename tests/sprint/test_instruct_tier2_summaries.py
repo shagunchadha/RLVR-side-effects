@@ -135,3 +135,65 @@ def test_writes_only_under_instruct_root(roots):
     assert T2.main(["--job", "M6", "--no-fetch"]) == 0
     assert (roots / "iroot" / "M6" / "summary.md").exists() and (roots / "iroot" / "M6" / "rows.json").exists()
     assert not (C.REPO_ROOT / "results" / "sprint" / "M6" / "rows.json").exists()
+
+
+# ------------------------------------------------------------------------------------------------ F2-I
+def _f2_units(root, estimable, steer=0.3, layers=(19, 15)):
+    """Synthetic F2-I shards: +/- offset raises extremity by `steer`, random directions do nothing, patching adds 30 A tokens."""
+    import argparse
+    from exp import config as C
+    from exp import store as S
+    from exp.jobs import F2_interventions as F2
+    from tests.sprint.test_f2_interventions import vectors
+    C.set_ladder("instruct")
+    V = vectors()
+    if not estimable:
+        V["unit"] = {}
+    meta = {"folds": {}, "backtracking": {"train_counts": {"1": {"n_target": 3}, "2": {"n_target": 0}}, "estimable": {str(li): estimable for li in F2.LAYERS}}}
+    a = argparse.Namespace(cap1=32768, cap2=65536, seeds=5, limit=None)
+    rng = np.random.default_rng(0)
+    for li in layers:
+        for m in ("rlvr", "dpo"):
+            rows = []
+            for name, kind, alpha, j in F2.conditions(f"{m}_L{li}", V):
+                for it in F2.items():
+                    for s in range(5):
+                        A = it["component"] == "A"
+                        ext = 0.1 + (steer if "offset" in name else 0) + rng.normal(0, .02)
+                        bad = name == f"{m}_base" and s == 4 and A                # one invalid seed: its readout must not count
+                        rows.append({"condition": name, "kind": kind, "model": m, "alpha": alpha, "rand": -1 if j is None else j, "layer": li,
+                                     "fold": 1, "id": it["id"], "component": it["component"], "seed": s, "capped_32k": False, "unresolved": False,
+                                     "think_tok": int(60 + (30 if kind == "patch" and A else 0) + rng.integers(-3, 4)), "closed": True, "n_new": 70,
+                                     "status": "no_answer" if bad else "valid", "answer": None if bad else ("3" if A else "B"),
+                                     "read_ext": (1.0 if bad else float(ext)) if A else None})
+            S.Store(F2.NS, f"{m}_L{li}", F2.job_config(a, f"{m}_L{li}", "x" * 16, V), backend="local", root=root / "hf").write(
+                0, 1, rows, model_repo="r", model_sha="s", extra_meta={"prep": meta, "prep_sha": "x" * 16})
+
+
+def _f2_gates(root, ok=True):
+    d = root / "hf" / "progress" / IC.NS / "F2"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "routing_check.json").write_text(json.dumps({"pass": True}))
+    q = {"F2-I": 0.0, "B1-I": 0.0, "range": [-1, 1], "inside": ok}
+    (d / "baseline_reproduction.json").write_text(json.dumps({"pass": ok, "extreme": q, "pre_tokens": q}))
+
+
+@pytest.mark.parametrize("estimable", [False, True])
+def test_f2i_summary(roots, estimable):
+    from exp.analysis import instruct_f2 as F
+    _f2_units(roots, estimable)
+    with pytest.raises(SystemExit, match="not on HF"):
+        F.main(["--no-fetch"])
+    _f2_gates(roots, ok=False)
+    with pytest.raises(SystemExit, match="did not pass"):
+        F.main(["--no-fetch"])
+    assert not (roots / "iroot").exists()
+    _f2_gates(roots)
+    assert F.main(["--no-fetch"]) == 0
+    R = {r["id"]: r for r in json.loads((roots / "iroot" / "F2" / "rows.json").read_text())}
+    for k in ("F2-steer-RL", "F2-steer-DPO"):
+        assert R[k]["verdict"] == "replicates" and abs(R[k]["estimate"] - 0.3) < 0.02 and R[k]["p"] < 1e-6     # invalid readouts ignored
+    assert R["F2-patch"]["verdict"] == "replicates" and abs(R["F2-patch"]["estimate"] - 30) < 3
+    assert R["F2-ablation"]["verdict"] == ("not contradicted" if estimable else "untested (direction not estimable)")
+    txt = (roots / "iroot" / "F2" / "summary.md").read_text(encoding="utf-8")
+    assert "Layers finished: 19, 15." in txt and ("rlvr_ablate_backtrack" in txt) is estimable
