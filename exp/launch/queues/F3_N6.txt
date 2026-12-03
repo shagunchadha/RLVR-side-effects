@@ -11,5 +11,5 @@ B6:cal__rlvr
 # Dec 3: Mix moved here from N2 (not started) so N6 does not idle until the handover; what is left goes back to N2 then
 F4B4:rl_zero_mix
 # Dec 3 (PI; addendum to the twelfth note): filler after Mix until N6 goes to the Instruct session
-B4:rl_zero_math
+# B4:rl_zero_math removed at the handover on Dec 3 (no saved progress); it stays deferred
 # then N6 goes to the Instruct session (PI, Dec 2 and 3: at the ~20:30 relaunch if it is ready, otherwise 08:00 on Dec 4).
