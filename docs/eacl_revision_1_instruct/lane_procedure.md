@@ -25,7 +25,7 @@ the rules the PI set for the Instruct queues.
 
 1. The branch is merged up to the head of `eacl_revision_1`, and pushed.
 2. The CPU suite passes at the pushed commit. It includes the Think config snapshot (`test_instruct_ladder.py`).
-3. `instruct_first.txt` and `instruct_CAP_first.txt` are final, and every job up to the planned queue end has a launcher.
+3. The lane's queue file (and, for `second`, `instruct_CAP_second.txt`) is final, and every job up to the planned queue end has a launcher.
 4. The Instruct revisions resolve on HF. No Instruct run or progress exists there that the queue doesn't know about.
 
 **Launch (only after the handover line for that lane is pushed on `eacl_revision_1`):**
@@ -38,7 +38,8 @@ the rules the PI set for the Instruct queues.
 8. Put `HF_TOKEN` (over stdin, never in a file or cell) and `HF_REPO` in the kernel's environment. Print only
    `bool(...)`.
 9. Start the `lane` cell through the notebook's run endpoint. It runs one command in the foreground, from
-   `/tmp/rlvr-instruct`: `bash exp/launch/instruct/start.sh first N6`. No code-mode request goes to that notebook while
+   `/tmp/rlvr-instruct`: `bash exp/launch/instruct/start.sh first N6` (N2: `start.sh second N2`, only after CHECK passed on the first
+   lane). No code-mode request goes to that notebook while
    it runs.
 10. Start the watcher. Then check on HF, in this order: CHECK passes, the B1-I smoke passes, the first full B1-I
     generations arrive (progress pushed every 5 min). Report the peak memory of each stage.

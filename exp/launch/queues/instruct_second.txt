@@ -1,2 +1,10 @@
-# Instruct queue "second" (amendment 19): empty until the second lane is handed over (after its F3 work).
-# Then: render check, and the share of the remaining Tier 1 moved here from instruct_first.txt / instruct_CAP_first.txt.
+# Instruct queue "second" (amendment 19; split approved by the PI, Dec 3): N2, after its handover line. Nothing here
+# reads another job's output from the first lane. Start it only after CHECK passed on the first lane.
+# Tier 1, short jobs first, then the capability control (units: instruct_CAP_second.txt, every DPO and RL unit before SFT)
+B2
+B6
+CAP
+# Tier 2
+B3
+SYC
+B7

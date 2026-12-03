@@ -1662,3 +1662,12 @@ ANSWER: `.
 - **Difference from Think, stated in the comparison.** The submitted M4 sampled its persona-direction responses with
   top-k 50. M4's Think code, config and hash are unchanged.
 - **Other Instruct jobs** generate with vLLM without top-k, or greedily (M6-I).
+
+### Note to amendment 19 (Dec 3, 2026): split over two lanes and job order (operational, PI; before any Instruct run)
+
+- **Split (PI, Dec 3).** Queue `first` (N6): CHECK, B1-I, B8-I, B5-I, then M2-I, M1-I/M1b-I, M4-I, M6-I, M3b-I, F2-I.
+  Queue `second` (N2, after its handover line): B2-I, B6-I (iii, iv), CAP-I, then B3-I, B6-I (ii), B7-I.
+- **Order (PI: Tier 1 primaries first).** The headline jobs B1-I and B8-I run first. On the second lane the short Tier 1
+  jobs run before CAP-I, and inside CAP-I every DPO and RL unit runs before any SFT unit. This replaces the single-lane
+  order of section 7.
+- **Unchanged:** no design, item, seed, cap, analysis or rule, nor the cut order.

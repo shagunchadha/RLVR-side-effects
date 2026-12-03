@@ -1,24 +1,16 @@
-# Instruct queue "first" (amendment 19, PI Dec 1): runs on whichever lane is handed over first (expected N6; the
-# handover line in docs/eacl_revision_1/status.md names it). Single-lane order:
-# render check, then B1-I -> B8-I -> CAP-I (units in instruct_CAP_first.txt; DPO and RL AIME first) -> B5-I -> B2-I -> B6-I (iii, iv).
-# When the second lane arrives, the remaining Tier 1 is split between this file and instruct_second.txt, then Tier 2.
+# Instruct queue "first" (amendment 19; split over two lanes approved by the PI, Dec 3): N6.
+# Tier 1 here: render check, then B1-I and B8-I (they decide the headline), then B5-I. The rest of Tier 1 is in
+# instruct_second.txt. If the second lane never arrives, its jobs come back here.
 # Jobs are exp/launch/instruct/<JOB>.sh. Edit only at a job boundary; never move a running job.
 CHECK
 B1
 B8
-CAP
 B5
-B2
-B6
-# Tier 2 (amendment 19): runs on after Tier 1 so the lane never idles; split with instruct_second.txt when it arrives.
-# F2-I last: its launcher is added once the Think F2 engine verdict is in. If it is not ready when Tier 2 ends, the
-# queue ENDS cleanly ("QUEUE END"); "QUEUE ENDS AFTER <job>" is logged one job earlier as the warning (PI, Dec 1).
+# Tier 2 that reads B1-I / B5-I traces stays on the lane that wrote them (M2, M4, M3P, F2). F2-I last: until it has a
+# launcher the queue ENDS cleanly there ("QUEUE END"); "QUEUE ENDS AFTER <job>" is logged one job earlier.
 M2
 M1
 M4
 M6
 M3P
-B3
-SYC
-B7
 F2
