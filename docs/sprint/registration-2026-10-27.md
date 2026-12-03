@@ -1203,6 +1203,7 @@ Written after the bounds were computed (`results/eacl_revision_1/F3/bounds.md`, 
 - **It stops** when N2 goes to the Instruct session (the 08:00 IST relaunch on Dec 4, or as soon as that session confirms, whichever is first), finished or not.
 - **Reporting:** if it finishes, the comparisons it affects are recomputed as this note says. **If it is stopped before the end, its partial continuations are not used:** base counts as not continued, its comparisons stay "unresolved" with their bounds, and it may resume later from its saved progress. Caps are still never mixed.
 - **B4 Math (246 capped generations), added the same day (PI), before it is continued:** it may run as a filler on N6 after Mix, on the same terms. It stops when N6 goes to the Instruct session; if it has not finished, its partial continuations are not used and its comparisons stay "unresolved" with their bounds. This replaces "B4 Math stays deferred" above.
+- **Update, same day (PI), before either unit started:** the Instruct session has confirmed it is ready for both lanes, so B4 base is removed from N2's queue. B4 Math stays queued on N6 only until the ~20:30 IST handover. Both stay deferred as in the twelfth note, and their comparisons are reported as "unresolved" with their bounds.
 
 ### Thirteenth note to amendment 18 (Dec 2, 2026): F5 implementation, written before it runs
 
