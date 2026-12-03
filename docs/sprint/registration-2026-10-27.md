@@ -1673,3 +1673,39 @@ ANSWER: `.
 - **Notebooks swapped (Dec 3, 19:20 IST, before any launch):** N2 was handed over first, so `first` runs on N2 and `second`
   on N6 (queues are lane-agnostic: `first` goes to whichever lane arrives first; PI, Dec 1). The contents are as above.
 - **Unchanged:** no design, item, seed, cap, analysis or rule, nor the cut order.
+
+### Note to amendment 19 (Dec 3, 2026): F2-I engine rule and implementation (PI; before any Instruct result is read)
+
+Written and committed before any F2-I condition runs and before any B1-I result has been read (B1-I was starting).
+
+- **Why a new rule.** Section 4 allows vLLM with hooks "only if the Think F2 parity check passes", and asks for the same
+  check on Instruct RL. Think's parity v2 **failed** its registered rule (fourth Dec 1 note to amendment 18). vLLM eager was
+  then cleared by the M5 reproduction (fifth note, run 2: 7 of 31 misses, no claim broken). There is no submitted
+  Instruct M5 to reproduce. This note replaces section 4's engine condition and its HF-generate fallback.
+- **Engine: vLLM eager with the routed hook, if all three pass:**
+  - **(a) Routing check on Instruct:** the tenth note's check and rule, on Instruct DPO at layer 19.
+  - **(b) Null-intervention check:** 32 requests, greedy, 128 tokens, run unhooked, unhooked again, and through the
+    installed hook with zero steering and zero ablation vectors. The null run may differ from the unhooked run by at most twice
+    what the unhooked repeat does (sequences that differ; max |Δ log p| before the first differing token), so it must be
+    identical if the engine repeats itself exactly. The hook must have fired at every step.
+  - **(c) The F2-I baselines reproduce B1-I.** Fixed now: the point estimates of the baseline RL − DPO difference in sampled
+    P(extreme) and in A pre-answer tokens must **both** lie inside B1-I's 95% CIs for the same differences. Both sides use valid
+    generations, means per wording and the paired bootstrap over the 48 wordings (B1-I's H1 definition). This replaces section 4's
+    per-checkpoint version; the per-checkpoint levels are reported beside it.
+- **Why this is enough.** F2-I uses the same vLLM eager routed-hook code as Think F2, on the same Olmo 3 7B architecture,
+  and that path was validated end to end by the M5 reproduction on Think.
+- **Limit, stated with the results.** None of (a) to (c) compares an intervention's *effect* between vLLM and HF on Instruct.
+- **If any of (a), (b), (c) fails:** F2-I stops, no intervention outcome is read, and it goes to the PI. A failure is written down and
+  blocks every later stage, so the queue's automatic retry cannot pass it on a second draw.
+- **Parity on Instruct RL** (v2 readouts, layer 19, 20 prompts with the first 512 tokens of a B1-I response) is run and reported.
+  It does not decide.
+- **Order.** (a) and (b) run before any generation. (c) runs when both layer-19 units have been generated and before any
+  readout; it reads only the baseline rows.
+- **Backtracking direction, what section 5 left open.**
+  - The target counts (conditions 1 and 2) are the same for all layers. The held-out AUC is per layer, so condition 3 is applied
+    **per layer**: at a layer where either fold's AUC is below 0.70, the ablation and its 5 random ablations are not run there.
+  - If no layer is estimable, (a) is run without its ablation part. If only layer 19 is not, (a) ablates a random direction.
+- **Carried over from Think F2 unchanged** (notes 6, 9, 10 and 15 to amendment 18): sampling 0.6 / 0.95 with no top-k; the random
+  directions (here from the pre-answer tokens of the fold-1 TRAIN B1-I traces); request seeds and unequal-seed answer-change
+  pairs; α = 2 random-direction controls not continued past 32,768. The patch-only layers 4 and 11 (sixteenth note) are not
+  part of F2-I.

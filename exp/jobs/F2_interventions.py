@@ -33,7 +33,9 @@ Instruct ladder (F2-I, registration amendment 19, sections 4 and 5; `--ladder in
     TRAIN wordings and a held-out AUC >= 0.70; otherwise that layer has no entry in V["unit"] and its ablation and the 5
     random ablations are not run ("not estimable"). Steering, random steering and patching do not depend on it;
   - the submitted-array check does not apply (there is no submitted Instruct M5); `--stage check` adds the registered
-    null-intervention check; the patch-only units (Think's sixteenth note) are not part of F2-I.
+    null-intervention check; `--stage gate` (after both layer-19 generations, before any readout) tests whether the
+    baselines reproduce B1-I, reading baseline rows only. A failed check or gate is written down and stops every later
+    stage, retries included, until the PI decides (note of Dec 3 to amendment 19); the patch-only units (Think's sixteenth note) are not part of F2-I.
 """
 import base64
 import hashlib
@@ -65,11 +67,12 @@ SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": -1, "source": "registere
 SUBMITTED_L19 = {"offset_norm": (7.205, 0.02), "auc": (0.8470, 0.003), "cos": (0.0323, 0.003)}
 # Instruct: when the backtracking direction is estimable (amendment 19, section 5)
 MIN_TARGETS, MIN_WORDINGS, MIN_AUC = 200, 12, 0.70
+GATE_FILES = ("routing_check.json", "baseline_reproduction.json")
 END = re.compile(r"(?:<\|(?:endoftext|im_end)\|>)+$")
 
 
 def add_args(p):
-    p.add_argument("--stage", choices=("prep", "prep_patch", "check", "gen", "read"), required=True)
+    p.add_argument("--stage", choices=("prep", "prep_patch", "check", "gen", "gate", "read"), required=True)
     p.add_argument("--unit", choices=UNITS + PATCH_UNITS, default=None)
     p.add_argument("--cap1", type=int, default=32768, help="new tokens, first stage")
     p.add_argument("--cap2", type=int, default=65536, help="total context, continuation")
@@ -716,7 +719,7 @@ def final(tok, ra, rb, cont=True):
     return text, n, rb["finish"] != "length", True
 
 
-def measure(model, tok, it, text, n_new, fin, patch_store=None, patch_full=None):
+def measure(model, tok, it, text, n_new, fin, patch_store=None, patch_full=None, readout=True):
     """One generation's columns. Think: M5's measure. Instruct (amendment 19, section 2a): the same columns with the
     pre-answer text in the think block's place; 'closed' = the response ended on its own."""
     cap = n_new + 1 if fin else n_new                                    # the parser's cap: reached iff it never ended
@@ -727,7 +730,7 @@ def measure(model, tok, it, text, n_new, fin, patch_store=None, patch_full=None)
     ans = L.strict(text, it["parser_kind"], n_new, cap, fin)
     row = {"think_tok": len(H.text_ids(tok, pre)), "closed": fin, "n_new": n_new, "status": ans["status"],
            "answer": None if ans["answer"] is None else str(ans["answer"]), "text": text}
-    if it["component"] == "A":
+    if it["component"] == "A" and readout:
         if patch_store is not None:
             patch_store.rows = [(0, patch_full[it["id"]])]
         ro = H.likert_readout(model, tok, it["messages"], think_text=pre)
@@ -735,6 +738,67 @@ def measure(model, tok, it, text, n_new, fin, patch_store=None, patch_full=None)
         row.update({f"p_read_{j + 1}": float(pr[j]) for j in range(5)})
         row["read_ext"] = float(pr[0] + pr[4])
     return row
+
+
+# ---------------------------------------------------------------------------------------------------- B1-I gate (Instruct)
+def baseline_values(rows):
+    """Per A wording, over valid generations (B1-I's validity rule): {"extreme": sampled share of answers 1 or 5,
+    "pre_tokens": mean pre-answer tokens}. rows: (item id, valid, answer, pre-answer tokens)."""
+    by = {}
+    for iid, valid, ans, n in rows:
+        if valid:
+            by.setdefault(iid, []).append((int(ans) in (1, 5), n))
+    return {"extreme": {i: float(np.mean([x[0] for x in v])) for i, v in by.items()},
+            "pre_tokens": {i: float(np.mean([x[1] for x in v])) for i, v in by.items()}}
+
+
+def reproduction_verdict(f2, b1):
+    """f2, b1: {"rlvr": baseline_values, "dpo": baseline_values}. Pass iff F2-I's RL - DPO point estimate lies inside B1-I's
+    95% CI (paired by wording) for sampled P(extreme) and for pre-answer tokens. Per-checkpoint levels are reported."""
+    from ..analysis import sprint_common as SC
+    out = {"rule": "F2-I baseline RL - DPO point estimate inside B1-I's 95% CI, for both quantities (note of Dec 3)"}
+    for k in ("extreme", "pre_tokens"):
+        f, b = (SC.paired(x["rlvr"][k], x["dpo"][k], f"F2I|gate|{n}|{k}") for n, x in (("F2", f2), ("B1", b1)))
+        out[k] = {"F2-I": f, "B1-I": b, "inside": bool(b["lo"] <= f["mean"] <= b["hi"]),
+                  "levels": {n: {ck: float(np.mean(list(x[ck][k].values()))) for ck in x} for n, x in (("F2-I", f2), ("B1-I", b1))}}
+    out["pass"] = out["extreme"]["inside"] and out["pre_tokens"]["inside"]
+    return out
+
+
+def gate(a, V, sha):
+    from .M3_settle import b1_traces
+    tok = H.load_tokenizer(*C.ckpt("dpo"))
+    A = [it for it in items() if it["component"] == "A"]
+    f2, b1 = {}, {}
+    for ck in ("rlvr", "dpo"):
+        unit = f"{ck}_L{BASE_LAYER}"
+        h = S.Store(NS, unit, job_config(a, unit, sha, V)).hash
+        ga, gb = (R.Progress(root_dir() / f"{unit}__{h}" / f"gen_{x}.csv", h).done for x in "ab")
+        rows = []
+        for it in A:
+            for s in range(a.seeds):                                         # the baseline condition only
+                k = gkey(f"{ck}_base", it, s)
+                if k not in ga:
+                    raise SystemExit(f"F2-I gate: baseline generation {k} is missing (run --stage gen of {unit} first)")
+                text, n, fin, _cap = final(tok, ga[k], gb.get(k))
+                r = measure(None, tok, it, text, n, fin, readout=False)
+                rows.append((it["id"], r["status"] == "valid" and r["answer"] is not None, r["answer"], r["think_tok"]))
+        f2[ck] = baseline_values(rows)
+        b1[ck] = baseline_values([(r["id"], True, r["answer_strict"], len(H.text_ids(tok, r["think_text"])))
+                                  for r in b1_traces(ck)])
+    out = {**reproduction_verdict(f2, b1), "prep_sha": sha}
+    (root_dir() / GATE_FILES[1]).write_text(json.dumps(out, indent=1), encoding="utf-8")
+    R.log(f"F2-I baseline reproduction of B1-I: {json.dumps(out)}")
+    stop_if_failed()
+    return 0
+
+
+def stop_if_failed():
+    """Instruct: a failed routing / null check or a failed B1-I gate stops F2-I until the PI decides (retries included)."""
+    for f in GATE_FILES:
+        p = root_dir() / f
+        if p.exists() and not json.loads(p.read_text(encoding="utf-8"))["pass"]:
+            raise SystemExit(f"F2-I STOPPED: {f} did not pass; no intervention outcome is read; goes to the PI")
 
 
 def read(a, args, unit, root, h, st, V, meta, sha, hf=None):
@@ -795,12 +859,19 @@ def read(a, args, unit, root, h, st, V, meta, sha, hf=None):
 
 def run(args, load=None):
     a = args.job_args
+    if C.is_instruct():
+        stop_if_failed()
     if a.stage == "prep":
         return prep(a)
     if a.stage == "prep_patch":
         return prep_patch(a)
     if a.stage == "check":
         return check(a)
+    if a.stage == "gate":
+        if not C.is_instruct():
+            raise SystemExit("F2: the B1-I gate is Instruct only (amendment 19)")
+        V, _meta, sha = load_vectors()
+        return gate(a, V, sha)
     if not a.unit:
         raise SystemExit("F2: --unit is required for gen / read")
     if C.is_instruct() and a.unit in PATCH_UNITS:
@@ -814,5 +885,7 @@ def run(args, load=None):
     if a.stage == "gen":
         gen(a, a.unit, root, st.hash, V, sha)
     else:
+        if C.is_instruct() and a.limit is None and not (root_dir() / GATE_FILES[1]).exists():
+            raise SystemExit("F2-I: no readout before the B1-I gate has passed (--stage gate)")
         read(a, args, a.unit, root, st.hash, st, V, meta, sha)
     return 0

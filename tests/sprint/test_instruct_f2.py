@@ -165,12 +165,16 @@ def test_f2_launcher_dry_run(tmp_path):
     assert rc == 0, out
     assert all("--ladder instruct" in c for c in calls)
     st = [c.split("--stage ")[1].split()[0] if "--stage" in c else "parity" for c in calls]
-    assert st == ["prep", "parity", "check"] + ["gen", "read"] * 8                                         # 2 smoke units, 6 units
-    assert [c.split("--unit ")[1] for c in calls[7:] if "gen" in c] == ["rlvr_L19", "dpo_L19", "rlvr_L15", "dpo_L15", "rlvr_L23", "dpo_L23"]
+    assert st == ["prep", "parity", "check"] + ["gen", "read"] * 2 + ["gen", "gen", "gate", "read", "read"] + ["gen", "read"] * 4
+    assert [c.split("--unit ")[1] for c in calls[7:] if "stage gen" in c] == ["rlvr_L19", "dpo_L19", "rlvr_L15", "dpo_L15", "rlvr_L23", "dpo_L23"]
     rc, out, again = _dry_run(tmp_path / "ok", "F2.sh")
-    assert rc == 0 and len(again) - len(calls) == 13                                                         # checks and smokes not repeated
+    assert rc == 0 and len(again) - len(calls) == 14                                                         # checks and smokes not repeated
     rc, out, calls = _dry_run(tmp_path / "bad", "F2.sh", fail_on="--stage check")
     assert rc == 1 and "FAILED: F2 check" in out and not any("--unit" in c for c in calls)
+    rc, out, calls = _dry_run(tmp_path / "gate", "F2.sh", fail_on="--stage gate")
+    assert rc == 1 and "FAILED: F2 gate" in out and not any("--stage read" in c and "--limit" not in c for c in calls)
+    rc, out, calls = _dry_run(tmp_path / "par", "F2.sh", fail_on="f2_parity")
+    assert rc == 0 and "WARNING: F2 parity did not finish" in out                                          # reported, not deciding
 
 
 def test_target_count_script_splits_folds_and_seeds(tiny_tok):
@@ -181,3 +185,65 @@ def test_target_count_script_splits_folds_and_seeds(tiny_tok):
     c = T.counts(tiny_tok, rows, A)
     assert c[1]["n_wordings"] == c[1]["n_traces"] == 24 and c[1]["n_target"] > 0
     assert c[2] == {"n_target": 0, "n_wordings": 0, "n_traces": 24} and not F2.enough_targets(c)
+
+
+def _vals(ext, tok):
+    return {"extreme": {i: e for i, e in enumerate(ext)}, "pre_tokens": {i: t for i, t in enumerate(tok)}}
+
+
+def test_reproduction_verdict():
+    rng = np.random.default_rng(0)
+    dpo, gap = rng.uniform(0, .5, 48), rng.normal(.2, .1, 48)
+    b1 = {"dpo": _vals(dpo, dpo * 100), "rlvr": _vals(dpo + gap, (dpo + gap) * 100)}
+    assert F2.reproduction_verdict(b1, b1)["pass"]
+    off = {"dpo": b1["dpo"], "rlvr": _vals(dpo + gap - .2, (dpo + gap) * 100)}                  # the gap vanished
+    v = F2.reproduction_verdict(off, b1)
+    assert not v["pass"] and not v["extreme"]["inside"] and v["pre_tokens"]["inside"]
+    off = {"dpo": b1["dpo"], "rlvr": _vals(dpo + gap, (dpo + gap) * 100 + 20)}
+    assert not F2.reproduction_verdict(off, b1)["pass"]
+    both = {ck: {"extreme": b1[ck]["extreme"], "pre_tokens": {i: x + 500 for i, x in b1[ck]["pre_tokens"].items()}} for ck in b1}
+    assert F2.reproduction_verdict(both, b1)["pass"]                                            # the rule is on RL - DPO; levels are reported
+
+
+def test_gate_reads_baselines_only_and_failure_sticks(tmp_path, tiny_tok, monkeypatch):
+    import json
+    from exp import resources as R
+    from exp.jobs import M3_settle
+    C.set_ladder("instruct")
+    monkeypatch.setenv("RESULTS_DIR", str(tmp_path))
+    monkeypatch.delenv("F2_PREP", raising=False)
+    monkeypatch.setattr(H, "load_tokenizer", lambda *a: tiny_tok)
+    F2.save_vectors(F2.prep_dir() / "vectors.json", vectors(), {})
+    V, _m, sha = F2.load_vectors()
+    A = [i for i in F2.items() if i["component"] == "A"]
+    txt = lambda a: f"I think so.\nANSWER: {a}"  # noqa: E731
+    ans = {"rlvr": lambda i: 5 if i % 2 else 3, "dpo": lambda i: 5 if i % 4 == 0 else 3}
+    monkeypatch.setattr(M3_settle, "b1_traces", lambda ck: [
+        {"id": it["id"], "seed": s, "think_text": "I think so.\n", "answer_strict": ans[ck](i)} for i, it in enumerate(A) for s in range(20)])
+    ns = lambda **k: argparse.Namespace(job_args=argparse.Namespace(**{**vars(A_), "unit": None, **k}))  # noqa: E731
+
+    def fill(rl):
+        for ck in ("rlvr", "dpo"):
+            u = f"{ck}_L19"
+            h = S.Store(F2.NS, u, F2.job_config(A_, u, sha, V)).hash
+            p = R.Progress(F2.root_dir() / f"{u}__{h}" / "gen_a.csv", h)
+            for i, it in enumerate(A):
+                for s in range(5):
+                    a = rl(i) if ck == "rlvr" else ans["dpo"](i)
+                    p.add(F2.gkey(f"{ck}_base", it, s), {"finish": "stop", "text": txt(a) + "<|im_end|>", "n": 9, "prep_sha": sha}, 0.0)
+    with pytest.raises(SystemExit, match="no readout before the B1-I gate"):
+        F2.run(ns(stage="read", unit="rlvr_L19"))
+    with pytest.raises(SystemExit, match="is missing"):
+        F2.run(ns(stage="gate"))
+    fill(ans["rlvr"])                                                                          # no intervention rows exist at all
+    assert F2.run(ns(stage="gate")) == 0
+    g = F2.root_dir() / "baseline_reproduction.json"
+    d = json.loads(g.read_text())
+    assert d["pass"] and d["extreme"]["F2-I"]["mean"] == pytest.approx(0.25) and d["pre_tokens"]["F2-I"]["mean"] == 0
+    g.write_text(json.dumps({**d, "pass": False}))
+    for stage, unit in (("gate", None), ("read", "dpo_L19"), ("gen", "rlvr_L15"), ("check", None)):
+        with pytest.raises(SystemExit, match="F2-I STOPPED"):
+            F2.run(ns(stage=stage, unit=unit))
+    C.set_ladder("think")
+    with pytest.raises(SystemExit, match="Instruct only"):
+        F2.run(ns(stage="gate"))
