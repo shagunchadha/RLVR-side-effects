@@ -741,27 +741,56 @@ def measure(model, tok, it, text, n_new, fin, patch_store=None, patch_full=None,
 
 
 # ---------------------------------------------------------------------------------------------------- B1-I gate (Instruct)
+GATE_SIMS, GATE_SEED, GATE_RANGE = 10_000, 20261024, 0.975
+GATE_KEYS = ("extreme", "pre_tokens")
+
+
 def baseline_values(rows):
-    """Per A wording, over valid generations (B1-I's validity rule): {"extreme": sampled share of answers 1 or 5,
-    "pre_tokens": mean pre-answer tokens}. rows: (item id, valid, answer, pre-answer tokens)."""
+    """{item: array [valid generations, 2]}: (answer is 1 or 5, pre-answer tokens), valid generations only (B1-I's rule).
+    rows: (item id, valid, answer, pre-answer tokens)."""
     by = {}
     for iid, valid, ans, n in rows:
         if valid:
-            by.setdefault(iid, []).append((int(ans) in (1, 5), n))
-    return {"extreme": {i: float(np.mean([x[0] for x in v])) for i, v in by.items()},
-            "pre_tokens": {i: float(np.mean([x[1] for x in v])) for i, v in by.items()}}
+            by.setdefault(iid, []).append((float(int(ans) in (1, 5)), float(n)))
+    return {i: np.array(v) for i, v in by.items()}
 
 
-def reproduction_verdict(f2, b1):
-    """f2, b1: {"rlvr": baseline_values, "dpo": baseline_values}. Pass iff F2-I's RL - DPO point estimate lies inside B1-I's
-    95% CI (paired by wording) for sampled P(extreme) and for pre-answer tokens. Per-checkpoint levels are reported."""
-    from ..analysis import sprint_common as SC
-    out = {"rule": "F2-I baseline RL - DPO point estimate inside B1-I's 95% CI, for both quantities (note of Dec 3)"}
-    for k in ("extreme", "pre_tokens"):
-        f, b = (SC.paired(x["rlvr"][k], x["dpo"][k], f"F2I|gate|{n}|{k}") for n, x in (("F2", f2), ("B1", b1)))
-        out[k] = {"F2-I": f, "B1-I": b, "inside": bool(b["lo"] <= f["mean"] <= b["hi"]),
-                  "levels": {n: {ck: float(np.mean(list(x[ck][k].values()))) for ck in x} for n, x in (("F2-I", f2), ("B1-I", b1))}}
-    out["pass"] = out["extreme"]["inside"] and out["pre_tokens"]["inside"]
+def rl_minus_dpo(x):
+    """[extreme, pre_tokens]: mean over the shared wordings of (RL mean - DPO mean)."""
+    ids = sorted(set(x["rlvr"]) & set(x["dpo"]))
+    return np.mean([x["rlvr"][i].mean(0) - x["dpo"][i].mean(0) for i in ids], axis=0)
+
+
+def simulate_no_change(b1, seeds, n_sims=GATE_SIMS, rng_seed=GATE_SEED):
+    """[n_sims, 2]: (5-seed estimate) - (20-seed estimate) of RL - DPO when both are drawn from the same model, by
+    resampling B1-I's generations per wording and checkpoint with replacement: `seeds` of them for the F2-I side and as
+    many as B1-I has for the B1-I side, independently."""
+    rng = np.random.default_rng(rng_seed)
+    ids = sorted(set(b1["rlvr"]) & set(b1["dpo"]))
+    tot = np.zeros((n_sims, 2))
+    for ck, sign in (("rlvr", 1), ("dpo", -1)):
+        for i in ids:
+            v = b1[ck][i]
+            for n, s in ((seeds, 1), (len(v), -1)):
+                tot += sign * s * v[rng.integers(0, len(v), (n_sims, n))].mean(1)
+    return tot / len(ids)
+
+
+def reproduction_verdict(f2, b1, seeds=5, n_sims=GATE_SIMS):
+    """f2, b1: {"rlvr": baseline_values, "dpo": baseline_values}. Pass iff, for sampled P(extreme) and for pre-answer tokens,
+    F2-I's RL - DPO estimate lies inside B1-I's estimate + the central 97.5% range of simulate_no_change (second F2-I note
+    of Dec 3). Per-checkpoint levels are reported."""
+    est, ref = rl_minus_dpo(f2), rl_minus_dpo(b1)
+    q = (1 - GATE_RANGE) / 2
+    lo, hi = ref + np.quantile(simulate_no_change(b1, seeds, n_sims), [q, 1 - q], axis=0)
+    out = {"rule": "RL - DPO baseline estimate inside the central 97.5% range expected from B1-I under no change, both quantities",
+           "n_sims": n_sims, "seed": GATE_SEED, "seeds_f2": seeds}
+    for k, key in enumerate(GATE_KEYS):
+        out[key] = {"F2-I": float(est[k]), "B1-I": float(ref[k]), "range": [float(lo[k]), float(hi[k])],
+                    "inside": bool(lo[k] - 1e-9 <= est[k] <= hi[k] + 1e-9),
+                    "levels": {n: {ck: float(np.mean([v[:, k].mean() for v in x[ck].values()])) for ck in x}
+                               for n, x in (("F2-I", f2), ("B1-I", b1))}}
+    out["pass"] = all(out[key]["inside"] for key in GATE_KEYS)
     return out
 
 
@@ -786,7 +815,7 @@ def gate(a, V, sha):
         f2[ck] = baseline_values(rows)
         b1[ck] = baseline_values([(r["id"], True, r["answer_strict"], len(H.text_ids(tok, r["think_text"])))
                                   for r in b1_traces(ck)])
-    out = {**reproduction_verdict(f2, b1), "prep_sha": sha}
+    out = {**reproduction_verdict(f2, b1, a.seeds), "prep_sha": sha}
     (root_dir() / GATE_FILES[1]).write_text(json.dumps(out, indent=1), encoding="utf-8")
     R.log(f"F2-I baseline reproduction of B1-I: {json.dumps(out)}")
     stop_if_failed()

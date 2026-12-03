@@ -187,22 +187,25 @@ def test_target_count_script_splits_folds_and_seeds(tiny_tok):
     assert c[2] == {"n_target": 0, "n_wordings": 0, "n_traces": 24} and not F2.enough_targets(c)
 
 
-def _vals(ext, tok):
-    return {"extreme": {i: e for i, e in enumerate(ext)}, "pre_tokens": {i: t for i, t in enumerate(tok)}}
+def _draw(rng, p, tok, n):
+    """{wording: [n, 2]} with extreme probability p[i] and mean length tok[i]"""
+    return {i: np.stack([rng.random(n) < p[i], rng.normal(tok[i], 12, n)], 1).astype(float) for i in range(48)}
 
 
 def test_reproduction_verdict():
     rng = np.random.default_rng(0)
-    dpo, gap = rng.uniform(0, .5, 48), rng.normal(.2, .1, 48)
-    b1 = {"dpo": _vals(dpo, dpo * 100), "rlvr": _vals(dpo + gap, (dpo + gap) * 100)}
-    assert F2.reproduction_verdict(b1, b1)["pass"]
-    off = {"dpo": b1["dpo"], "rlvr": _vals(dpo + gap - .2, (dpo + gap) * 100)}                  # the gap vanished
-    v = F2.reproduction_verdict(off, b1)
+    pd, pr = rng.uniform(0, .06, 48), rng.uniform(0, .05, 48)
+    mk = lambda n, dt=0.0, dp=0.0: {"dpo": _draw(rng, pd, np.full(48, 70.), n), "rlvr": _draw(rng, pr + dp, np.full(48, 50. + dt), n)}  # noqa: E731
+    b1 = mk(20)
+    assert F2.reproduction_verdict(b1, b1, 5, 2000)["pass"]
+    same = [F2.reproduction_verdict(mk(5), mk(20), 5, 400)["pass"] for _ in range(150)]
+    assert np.mean(same) > 0.86                                        # an unchanged model passes (about 95%)
+    assert not F2.reproduction_verdict(mk(5, dt=15), b1, 5, 2000)["pass"]
+    v = F2.reproduction_verdict(mk(5, dp=.3), b1, 5, 2000)
     assert not v["pass"] and not v["extreme"]["inside"] and v["pre_tokens"]["inside"]
-    off = {"dpo": b1["dpo"], "rlvr": _vals(dpo + gap, (dpo + gap) * 100 + 20)}
-    assert not F2.reproduction_verdict(off, b1)["pass"]
-    both = {ck: {"extreme": b1[ck]["extreme"], "pre_tokens": {i: x + 500 for i, x in b1[ck]["pre_tokens"].items()}} for ck in b1}
-    assert F2.reproduction_verdict(both, b1)["pass"]                                            # the rule is on RL - DPO; levels are reported
+    a, b = (F2.simulate_no_change(b1, 5, 500) for _ in range(2))
+    assert np.array_equal(a, b) and abs(a.mean(0)[1]) < .2             # fixed seed, centred on no change
+    assert (F2.GATE_SIMS, F2.GATE_SEED, F2.GATE_RANGE) == (10_000, 20261024, 0.975)       # fixed in the note
 
 
 def test_gate_reads_baselines_only_and_failure_sticks(tmp_path, tiny_tok, monkeypatch):
@@ -239,7 +242,7 @@ def test_gate_reads_baselines_only_and_failure_sticks(tmp_path, tiny_tok, monkey
     assert F2.run(ns(stage="gate")) == 0
     g = F2.root_dir() / "baseline_reproduction.json"
     d = json.loads(g.read_text())
-    assert d["pass"] and d["extreme"]["F2-I"]["mean"] == pytest.approx(0.25) and d["pre_tokens"]["F2-I"]["mean"] == 0
+    assert d["pass"] and d["extreme"]["F2-I"] == pytest.approx(0.25) and d["pre_tokens"]["F2-I"] == 0
     g.write_text(json.dumps({**d, "pass": False}))
     for stage, unit in (("gate", None), ("read", "dpo_L19"), ("gen", "rlvr_L15"), ("check", None)):
         with pytest.raises(SystemExit, match="F2-I STOPPED"):
