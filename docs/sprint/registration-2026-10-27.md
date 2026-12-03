@@ -1307,3 +1307,19 @@ Written and committed **before any statistic is recomputed on the finished conti
 - **Changed numbers (step 4):** a number with a submitted 95% CI is "changed" if its new estimate is outside that CI, or if its verdict changes. The verdict is the printed one where the job prints one, otherwise whether the CI of a difference is above 0, below 0 or includes 0. A number without a CI is tabulated old and new, and can only be marked through a verdict. Comparisons use the numbers as printed.
 - **`retok_large`:** the only such generation is B4 Math D_009_o0 seed 4. Math is not continued, so no recomputed statistic contains a re-encoded outlier, and the with/without comparison is not needed. It applies if Math runs later.
 - **Implementation:** `exp/analysis/f3_summary.py` → `results/eacl_revision_1/F3/scores.md`, `changed_numbers.md`, `bounds_final.{md,json}`.
+
+### Eighteenth note to amendment 18 (Dec 4, 2026): F6 details
+
+Written and committed **before any F6 interval, figure or BH value is computed**. It changes no registered rule. Known when written: every submitted result, and F2's, F3's and B5REF's summaries, so every plotted point value has been seen; the new intervals have not.
+
+- **Reproduction check, done first.** Each rebuilt point must equal the number printed on the submitted figure, at its printed precision: Figure 2's eight bar labels; Figure 3b's 1175, 1382, 506, 523; Figure 3c's 0.37, 0.46, 0.50, 0.14. Figure 1 and Figure 3a print no values, so their points are checked against the committed B5 and M3 summaries. A mismatch stops the script.
+- **Intervals:** each plotted value is a mean over units, with a percentile bootstrap over the same units (10,000, seed 20261024, per-label generator). Units: 48 A wordings and 100 D items (Figure 1); the PH units with all four cells, per component (Figure 2); the A wordings with a value in that tenth, per model (Figure 3a); the A items (Figure 3b, c).
+- **Reading:** these intervals include differences between items, so overlapping intervals do not show that two models are alike. The paired differences already reported decide; the captions say so.
+- **Figure 3a** keeps the submitted band (95% CI of the RLVR − DPO difference, drawn around RLVR) and adds an interval to every point of both lines.
+- **Post-freeze versions:**
+  - *Figure 1:* B5 and B5D had no capped generation above 1%, so F3 changed nothing. The post-freeze version adds one line, DPO on commonsense, from the B5-matched DPO reference (eighth note). The submitted figure has no such line.
+  - *Figure 2:* PH had no capped generation and F3 did not touch it, so the post-freeze figure is the submitted data. One file is made, and the summary says so.
+  - *Figure 3a:* M3 is unchanged. *Figure 3b, c:* F2 at layer 19, 48 A items, mean over 5 seeds per item. Bars: RLVR, RLVR with the backtracking direction ablated, RLVR with a random direction ablated (per item, the mean over the 5 random directions), DPO. "Seed 2" is dropped, because each bar now averages 5 seeds.
+- **Benjamini–Hochberg:** computed from the same p-values as the Holm values, in exactly the same families (frozen family 1 per comparison and form; frozen family 2, the 8 traits, per comparison; B1 {H1, H2}), with a missing p set to 1 as the frozen code does. The recomputed Holm values must equal the committed ones. For the frozen run this is done on the submitted rows and, beside them, on the F3 rows (top-k 50). BH decides nothing.
+- **B4 base, when it arrives,** enters no figure and no BH family. Its numbers go into the F3 summary (twelfth note), and the F6 summary is checked again then.
+- **Implementation:** `exp/analysis/f6_figures.py` and `exp/analysis/f6_bh.py` → `results/eacl_revision_1/figures/` (PDF, PNG and the plotted values as CSV) and `results/eacl_revision_1/F6/summary.md`. No paper file is touched.
