@@ -25,7 +25,7 @@ from .m5_summary import ratio_ci
 
 N_RAND = 5
 MAX_TOK = 65536
-B1_GAP = -0.181                        # minus the submitted RLVR - DPO readout gap (Section 4's "about -0.18"); secondary
+B1_GAP = -0.181                        # minus the submitted RLVR - DPO gap in SAMPLED extreme answers (Section 4's "about -0.18"; the readout gap is 0.172); secondary
 OUT = [("lenA", "A think tokens", "A", 0), ("lenD", "D think tokens", "D", 0),
        ("rext", "A readout P(1)+P(5)", "A", 3), ("sext", "A sampled extreme share", "A", 3)]
 COLS = ["condition", "kind", "model", "alpha", "rand", "layer", "fold", "id", "component", "seed", "capped_32k",

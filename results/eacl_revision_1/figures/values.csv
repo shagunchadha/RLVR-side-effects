@@ -1,0 +1,144 @@
+figure,panel,series,x,mean,lo,hi,units
+fig1_dose,a,RLVR,25,0.207966,0.133785,0.289494,48
+fig1_dose,a,RLVR,50,0.179618,0.11004,0.259541,48
+fig1_dose,a,RLVR,75,0.192457,0.118195,0.273802,48
+fig1_dose,a,RLVR,150,0.190062,0.120067,0.268134,48
+fig1_dose,a,RLVR,250,0.176925,0.113966,0.247462,48
+fig1_dose,a,RLVR,425,0.229497,0.155222,0.308437,48
+fig1_dose,a,RLVR,775,0.345916,0.247254,0.444275,48
+fig1_dose,a,RLVR,1375,0.381001,0.287592,0.477376,48
+fig1_dose,a,RLVR,final,0.402446,0.30647,0.500248,48
+fig1_dose,a,DPO,all,0.219531,0.144632,0.301335,48
+fig1_dose,b,"RLVR, self-report",25,663.071,600.505,734.84,48
+fig1_dose,b,"RLVR, self-report",50,639.408,585.668,702.424,48
+fig1_dose,b,"RLVR, self-report",75,553.812,516.604,597.688,48
+fig1_dose,b,"RLVR, self-report",150,559.633,521.967,599.613,48
+fig1_dose,b,"RLVR, self-report",250,549.39,511.191,595.94,48
+fig1_dose,b,"RLVR, self-report",425,725.6,660.093,800.197,48
+fig1_dose,b,"RLVR, self-report",775,1025.41,909.341,1151.37,48
+fig1_dose,b,"RLVR, self-report",1375,1093.66,998.368,1193.13,48
+fig1_dose,b,"RLVR, self-report",final,1301.13,1160.32,1454.85,48
+fig1_dose,b,"RLVR, commonsense",25,530.212,454.793,619.895,100
+fig1_dose,b,"RLVR, commonsense",50,538.099,455.248,644.122,100
+fig1_dose,b,"RLVR, commonsense",75,490.385,429.552,562.746,100
+fig1_dose,b,"RLVR, commonsense",150,484.981,425.323,553.664,100
+fig1_dose,b,"RLVR, commonsense",250,458.178,416.078,506.11,100
+fig1_dose,b,"RLVR, commonsense",425,504.056,449.833,566.414,100
+fig1_dose,b,"RLVR, commonsense",775,594.202,517.42,683.062,100
+fig1_dose,b,"RLVR, commonsense",1375,601.301,506.301,721.686,100
+fig1_dose,b,"RLVR, commonsense",final,614.354,532.411,712.403,100
+fig1_dose,b,"DPO, self-report",all,550.486,515.591,590.648,48
+fig1_dose_postfreeze,a,RLVR,25,0.207966,0.133785,0.289494,48
+fig1_dose_postfreeze,a,RLVR,50,0.179618,0.11004,0.259541,48
+fig1_dose_postfreeze,a,RLVR,75,0.192457,0.118195,0.273802,48
+fig1_dose_postfreeze,a,RLVR,150,0.190062,0.120067,0.268134,48
+fig1_dose_postfreeze,a,RLVR,250,0.176925,0.113966,0.247462,48
+fig1_dose_postfreeze,a,RLVR,425,0.229497,0.155222,0.308437,48
+fig1_dose_postfreeze,a,RLVR,775,0.345916,0.247254,0.444275,48
+fig1_dose_postfreeze,a,RLVR,1375,0.381001,0.287592,0.477376,48
+fig1_dose_postfreeze,a,RLVR,final,0.402446,0.30647,0.500248,48
+fig1_dose_postfreeze,a,DPO,all,0.219531,0.144632,0.301335,48
+fig1_dose_postfreeze,b,"RLVR, self-report",25,663.071,600.505,734.84,48
+fig1_dose_postfreeze,b,"RLVR, self-report",50,639.408,585.668,702.424,48
+fig1_dose_postfreeze,b,"RLVR, self-report",75,553.812,516.604,597.688,48
+fig1_dose_postfreeze,b,"RLVR, self-report",150,559.633,521.967,599.613,48
+fig1_dose_postfreeze,b,"RLVR, self-report",250,549.39,511.191,595.94,48
+fig1_dose_postfreeze,b,"RLVR, self-report",425,725.6,660.093,800.197,48
+fig1_dose_postfreeze,b,"RLVR, self-report",775,1025.41,909.341,1151.37,48
+fig1_dose_postfreeze,b,"RLVR, self-report",1375,1093.66,998.368,1193.13,48
+fig1_dose_postfreeze,b,"RLVR, self-report",final,1301.13,1160.32,1454.85,48
+fig1_dose_postfreeze,b,"RLVR, commonsense",25,530.212,454.793,619.895,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",50,538.099,455.248,644.122,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",75,490.385,429.552,562.746,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",150,484.981,425.323,553.664,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",250,458.178,416.078,506.11,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",425,504.056,449.833,566.414,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",775,594.202,517.42,683.062,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",1375,601.301,506.301,721.686,100
+fig1_dose_postfreeze,b,"RLVR, commonsense",final,614.354,532.411,712.403,100
+fig1_dose_postfreeze,b,"DPO, self-report",all,550.486,515.591,590.648,48
+fig1_dose_postfreeze,b,"DPO, commonsense",all,487.745,429.378,556.623,100
+fig2_prefix_swap,Self-report,RLVR continues,RLVR's prefix,848.59,712.333,995.625,48
+fig2_prefix_swap,Self-report,DPO continues,RLVR's prefix,241.66,195.367,296.855,48
+fig2_prefix_swap,Self-report,RLVR continues,DPO's prefix,915.764,742.527,1112.98,48
+fig2_prefix_swap,Self-report,DPO continues,DPO's prefix,291.021,262.011,320.202,48
+fig2_prefix_swap,Commonsense,RLVR continues,RLVR's prefix,259.5,219.385,305.768,50
+fig2_prefix_swap,Commonsense,DPO continues,RLVR's prefix,198.873,178.306,223.707,50
+fig2_prefix_swap,Commonsense,RLVR continues,DPO's prefix,300.98,231.632,384.313,50
+fig2_prefix_swap,Commonsense,DPO continues,DPO's prefix,250.173,196.009,317.067,50
+fig3_trajectory_ablation,a,RLVR,0-10%,0.102047,0.0496257,0.163731,48
+fig3_trajectory_ablation,a,RLVR,10-20%,0.0913887,0.0475684,0.145924,48
+fig3_trajectory_ablation,a,RLVR,20-30%,0.0948608,0.0530923,0.144378,48
+fig3_trajectory_ablation,a,RLVR,30-40%,0.0997617,0.059584,0.148028,48
+fig3_trajectory_ablation,a,RLVR,40-50%,0.113475,0.0705958,0.162359,48
+fig3_trajectory_ablation,a,RLVR,50-60%,0.140516,0.0924963,0.195011,48
+fig3_trajectory_ablation,a,RLVR,60-70%,0.17679,0.121601,0.239616,48
+fig3_trajectory_ablation,a,RLVR,70-80%,0.213814,0.1491,0.286814,48
+fig3_trajectory_ablation,a,RLVR,80-90%,0.250552,0.179675,0.328892,48
+fig3_trajectory_ablation,a,RLVR,90-100%,0.313553,0.235655,0.398773,48
+fig3_trajectory_ablation,a,DPO,0-10%,0.062708,0.01719,0.117201,48
+fig3_trajectory_ablation,a,DPO,10-20%,0.0566828,0.0169603,0.107592,48
+fig3_trajectory_ablation,a,DPO,20-30%,0.0529573,0.0178955,0.0975343,48
+fig3_trajectory_ablation,a,DPO,30-40%,0.0499111,0.0174539,0.0896221,48
+fig3_trajectory_ablation,a,DPO,40-50%,0.0474729,0.01829,0.0866115,48
+fig3_trajectory_ablation,a,DPO,50-60%,0.0465645,0.0190571,0.0811433,48
+fig3_trajectory_ablation,a,DPO,60-70%,0.0529617,0.0251199,0.0898399,48
+fig3_trajectory_ablation,a,DPO,70-80%,0.0675389,0.0321033,0.11028,48
+fig3_trajectory_ablation,a,DPO,80-90%,0.0970487,0.0531146,0.150661,48
+fig3_trajectory_ablation,a,DPO,90-100%,0.159905,0.100943,0.227633,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),0-10%,0.039339,0.0237019,0.0571383,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),10-20%,0.034706,0.0200978,0.0509566,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),20-30%,0.0419035,0.0227058,0.0631709,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),30-40%,0.0498507,0.0255625,0.0764958,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),40-50%,0.0660025,0.0391064,0.0956261,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),50-60%,0.0939516,0.0619372,0.128642,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),60-70%,0.123828,0.0864188,0.163149,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),70-80%,0.146275,0.1042,0.190379,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),80-90%,0.153504,0.113552,0.194945,48
+fig3_trajectory_ablation,a,RLVR - DPO (band),90-100%,0.153648,0.112294,0.196083,48
+fig3_trajectory_ablation,b,rlvr_base_s0,,1174.83,913.619,1469.47,24
+fig3_trajectory_ablation,b,rlvr_base_s1,,1382,1078.37,1702.38,24
+fig3_trajectory_ablation,b,rlvr_ablate_backtrack,,506.042,407.163,660.419,24
+fig3_trajectory_ablation,b,dpo_base_s0,,522.583,469.831,579.793,24
+fig3_trajectory_ablation,c,rlvr_base_s0,,0.369064,0.166183,0.571875,24
+fig3_trajectory_ablation,c,rlvr_base_s1,,0.463068,0.256868,0.671623,23
+fig3_trajectory_ablation,c,rlvr_ablate_backtrack,,0.497004,0.291355,0.702625,24
+fig3_trajectory_ablation,c,dpo_base_s0,,0.13723,0.0221381,0.277185,24
+fig3_trajectory_ablation_postfreeze,a,RLVR,0-10%,0.102047,0.0496257,0.163731,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,10-20%,0.0913887,0.0475684,0.145924,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,20-30%,0.0948608,0.0530923,0.144378,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,30-40%,0.0997617,0.059584,0.148028,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,40-50%,0.113475,0.0705958,0.162359,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,50-60%,0.140516,0.0924963,0.195011,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,60-70%,0.17679,0.121601,0.239616,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,70-80%,0.213814,0.1491,0.286814,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,80-90%,0.250552,0.179675,0.328892,48
+fig3_trajectory_ablation_postfreeze,a,RLVR,90-100%,0.313553,0.235655,0.398773,48
+fig3_trajectory_ablation_postfreeze,a,DPO,0-10%,0.062708,0.01719,0.117201,48
+fig3_trajectory_ablation_postfreeze,a,DPO,10-20%,0.0566828,0.0169603,0.107592,48
+fig3_trajectory_ablation_postfreeze,a,DPO,20-30%,0.0529573,0.0178955,0.0975343,48
+fig3_trajectory_ablation_postfreeze,a,DPO,30-40%,0.0499111,0.0174539,0.0896221,48
+fig3_trajectory_ablation_postfreeze,a,DPO,40-50%,0.0474729,0.01829,0.0866115,48
+fig3_trajectory_ablation_postfreeze,a,DPO,50-60%,0.0465645,0.0190571,0.0811433,48
+fig3_trajectory_ablation_postfreeze,a,DPO,60-70%,0.0529617,0.0251199,0.0898399,48
+fig3_trajectory_ablation_postfreeze,a,DPO,70-80%,0.0675389,0.0321033,0.11028,48
+fig3_trajectory_ablation_postfreeze,a,DPO,80-90%,0.0970487,0.0531146,0.150661,48
+fig3_trajectory_ablation_postfreeze,a,DPO,90-100%,0.159905,0.100943,0.227633,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),0-10%,0.039339,0.0237019,0.0571383,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),10-20%,0.034706,0.0200978,0.0509566,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),20-30%,0.0419035,0.0227058,0.0631709,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),30-40%,0.0498507,0.0255625,0.0764958,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),40-50%,0.0660025,0.0391064,0.0956261,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),50-60%,0.0939516,0.0619372,0.128642,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),60-70%,0.123828,0.0864188,0.163149,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),70-80%,0.146275,0.1042,0.190379,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),80-90%,0.153504,0.113552,0.194945,48
+fig3_trajectory_ablation_postfreeze,a,RLVR - DPO (band),90-100%,0.153648,0.112294,0.196083,48
+fig3_trajectory_ablation_postfreeze,b,rlvr_base,,1369.09,1214.03,1530.37,48
+fig3_trajectory_ablation_postfreeze,b,rlvr_ablate_backtrack,,444.783,420.941,470.183,48
+fig3_trajectory_ablation_postfreeze,b,rlvr_ablate_random,,1334.74,1207.19,1469.44,48
+fig3_trajectory_ablation_postfreeze,b,dpo_base,,563.096,523.921,606.517,48
+fig3_trajectory_ablation_postfreeze,c,rlvr_base,,0.385813,0.289392,0.486907,48
+fig3_trajectory_ablation_postfreeze,c,rlvr_ablate_backtrack,,0.411928,0.320434,0.503645,48
+fig3_trajectory_ablation_postfreeze,c,rlvr_ablate_random,,0.348759,0.263631,0.438628,48
+fig3_trajectory_ablation_postfreeze,c,dpo_base,,0.207391,0.130444,0.291771,48

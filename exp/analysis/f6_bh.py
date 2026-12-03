@@ -1,0 +1,126 @@
+"""F6: Benjamini-Hochberg adjusted p-values beside the existing Holm values, in the same families (registration amendment
+18, F6; eighteenth note). Reported only; no verdict uses them.
+
+    HF_REPO=<owner>/rlvr-se-runs python -m exp.analysis.f6_bh   -> results/eacl_revision_1/F6/bh.{md,json}
+"""
+import json
+import math
+import re
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from .. import compare_sft_matched as CM
+from . import b1_summary as B1
+from . import f3_summary as F3
+from . import sprint_common as C
+
+OUT = C.ROOT / "results" / "eacl_revision_1" / "F6"
+
+
+def bh(pvals):
+    """Benjamini-Hochberg adjusted p-values, in the input order."""
+    p = np.asarray(pvals, float)
+    m = len(p)
+    if not m:
+        return []
+    order = np.argsort(p, kind="stable")
+    adj = np.minimum.accumulate((p[order] * m / np.arange(1, m + 1))[::-1])[::-1]
+    out = np.empty(m)
+    out[order] = np.minimum(adj, 1.0)
+    return [float(x) for x in out]
+
+
+def families(rows):
+    """[(family name, rows, raw p, Holm stored by analyze.py)]: family 1 per comparison and form, family 2 per comparison."""
+    out = []
+    for cmp_ in ("RLVR-DPO", "DPO-SFT"):
+        for form, k in (("iaf", "p_holm"), ("cc", "p_holm_cc")):
+            fam = [r for r in rows if r["comparison"] == cmp_ and r["family"] == 1 and r["form"] in (form, "cc-only")]
+            out.append((f"family 1 (behavioural), {cmp_}, {form}", fam, k))
+        out.append((f"family 2 (traits, reporting only), {cmp_}", [r for r in rows if r["comparison"] == cmp_ and r["family"] == 2], "p_holm"))
+    return [(n, f, [r["p"] if math.isfinite(r["p"]) else 1.0 for r in f], k) for n, f, k in out]
+
+
+def frozen(files):
+    res = []
+    for name, fam, p, k in families(CM.analyse(files)["rows"]):
+        holm, b = CM.AN.S.holm(p), bh(p)
+        for r, x, h, y in zip(fam, p, holm, b):
+            if abs(r[k] - h) > 1e-12:
+                raise SystemExit(f"F6: Holm of {name} / {r['probe']} is not reproduced: {r[k]} and {h}")
+            res.append({"family": name, "m": len(fam), "probe": r["probe"], "p": x, "holm": h, "bh": y})
+    return res
+
+
+def committed_holm():
+    import csv
+    with open(C.ROOT / "results/analysis/table3_comparison.csv", encoding="utf-8") as f:
+        return {(r["comparison"], r["probe"], r["form"]): r for r in csv.DictReader(f)}
+
+
+def b1_family():
+    """B1 {H1, H2} from the B1 main arms, by b1_summary's own functions."""
+    items = json.loads((C.ROOT / "items" / "items_A_selfreport.json").read_text(encoding="utf-8"))["items"]
+    A = {}
+    for ck in ("rlvr", "dpo"):
+        for f in C.fetch(f"runs/B1/{ck}__sys-own/"):
+            rows = C.read(f)
+            gen = {f"{r['id']}|{r['seed']}": r for r in rows}
+            if B1.arm_label(f"{ck}__sys-own", gen)[2].startswith("main"):
+                A[ck] = B1.per_arm(gen, {**gen, **{f"prior|{r['id']}": r for r in rows}})
+    e1, e2 = A["rlvr"]["ext_w"], A["dpo"]["ext_w"]
+    d1 = np.array([e1[u] - e2[u] for u in sorted(set(e1) & set(e2))])
+    ar, ad = (B1.acquiescence(A[c]["valid_rows"], items) for c in ("rlvr", "dpo"))
+    d2 = np.array([ar[t] - ad[t] for t in sorted(set(ar) & set(ad))])
+    p = [C.DI.wilcoxon_detail(d)["p"] for d in (d1, d2)]
+    holm = CM.AN.S.holm(p)
+    md = (C.ROOT / "results/sprint/B1/b1_summary.md").read_text(encoding="utf-8")
+    m = re.search(r"H1 p_adj = (\S+); H2 p_adj = (\S+) \|", md)
+    if [f"{x:.3g}" for x in holm] != [m.group(1), m.group(2)]:
+        raise SystemExit(f"F6: B1's Holm values are not reproduced: {holm} and {m.groups()}")
+    return [{"family": "B1 {H1, H2}", "m": 2, "probe": n, "p": x, "holm": h, "bh": y}
+            for n, x, h, y in zip(("B1-H1 extreme answers, RLVR > DPO", "B1-H2 acquiescence, RLVR < DPO"), p, holm, bh(p))]
+
+
+def main():
+    sub = frozen({c: Path(p) for c, p in CM.FROZEN.items()})
+    com = committed_holm()
+    for r in sub:
+        cmp_ = r["family"].split(", ")[-2 if "family 1" in r["family"] else -1]
+        form = r["family"].split(", ")[-1] if "family 1" in r["family"] else "cc-only"
+        row = com.get((cmp_, r["probe"], form)) or com[(cmp_, r["probe"], "cc-only")]
+        want = row["p_holm_cc" if form == "cc" else "p_holm_iaf"]
+        if want != CM.AN.fnum(r["holm"], 4):
+            raise SystemExit(f"F6: committed Holm of {r['family']} / {r['probe']} is {want}, recomputed {r['holm']}")
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        f = {"sft": F3.stitched_json(CM.FROZEN["sft"], "frozen_k50__sft", t / "sft.json"), "dpo": CM.FROZEN["dpo"],
+             "rlvr": F3.stitched_json(CM.FROZEN["rlvr"], "frozen_k50__rlvr", t / "rlvr.json")}
+        post = frozen(f)
+    b1 = b1_family()
+    g = lambda x: f"{x:.2g}" if x < 0.001 else f"{x:.4f}"  # noqa: E731
+    cross = [(r, w) for w, rs in (("submitted", sub + b1), ("F3", post)) for r in rs if (r["holm"] < 0.05) != (r["bh"] < 0.05)]
+    L = ["# F6: Benjamini–Hochberg beside Holm", "",
+         "Generated by `exp/analysis/f6_bh.py`. Same p-values and same families as the Holm values (amendment 18, F6). "
+         "**Reported only: verdicts stay CI-based.** The recomputed Holm values equal the committed ones.", "",
+         f"Rows where Holm and BH fall on different sides of 0.05: {len(cross)}"
+         + ("." if not cross else ": " + "; ".join(f"{r['family']} / {r['probe']} ({w}): Holm {g(r['holm'])}, BH {g(r['bh'])}" for r, w in cross) + "."),
+         "", "## B1 {H1, H2}", "", "| test | p | Holm | BH |", "|---|---|---|---|"]
+    L += [f"| {r['probe']} | {g(r['p'])} | {g(r['holm'])} | {g(r['bh'])} |" for r in b1]
+    L += ["", "## Frozen run (pilot): submitted rows, and the rows continued in F3 (top-k 50)", "",
+          "| family (size) | probe | p | Holm | BH | p, F3 | Holm, F3 | BH, F3 |", "|---|---|---|---|---|---|---|---|"]
+    for r, q in zip(sub, post):
+        if (r["family"], r["probe"]) != (q["family"], q["probe"]):
+            raise SystemExit("F6: the submitted and the continued families differ")
+        L.append(f"| {r['family']} ({r['m']}) | {r['probe']} | " + " | ".join(g(x[k]) for x in (r, q) for k in ("p", "holm", "bh")) + " |")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "bh.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (OUT / "bh.json").write_text(json.dumps({"b1": b1, "frozen_submitted": sub, "frozen_f3_k50": post}, indent=1), encoding="utf-8")
+    print("\n".join(L))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

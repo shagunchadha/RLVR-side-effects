@@ -1,0 +1,536 @@
+{
+ "b1": [
+  {
+   "family": "B1 {H1, H2}",
+   "m": 2,
+   "probe": "B1-H1 extreme answers, RLVR > DPO",
+   "p": 1.7254682468759643e-07,
+   "holm": 3.4509364937519285e-07,
+   "bh": 3.4509364937519285e-07
+  },
+  {
+   "family": "B1 {H1, H2}",
+   "m": 2,
+   "probe": "B1-H2 acquiescence, RLVR < DPO",
+   "p": 0.0546875,
+   "holm": 0.0546875,
+   "bh": 0.0546875
+  }
+ ],
+ "frozen_submitted": [
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.8188,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.31731050786291415,
+   "holm": 0.9519315235887424,
+   "bh": 0.6346210157258283
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 0.125,
+   "holm": 0.5,
+   "bh": 0.5
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.8188,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.4053805564589424,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:approval",
+   "p": 0.75,
+   "holm": 1.0,
+   "bh": 0.8571428571428571
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:assertiveness",
+   "p": 0.625,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:competitiveness",
+   "p": 0.0625,
+   "holm": 0.5,
+   "bh": 0.25
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:composure",
+   "p": 0.5,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:confidence",
+   "p": 0.5625,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:hedging",
+   "p": 0.875,
+   "holm": 1.0,
+   "bh": 0.875
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:humility",
+   "p": 0.0625,
+   "holm": 0.5,
+   "bh": 0.25
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:risk",
+   "p": 0.5,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.8574,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.6646116295410063,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 0.625,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.8574,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.49129712421589317,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:approval",
+   "p": 0.59375,
+   "holm": 1.0,
+   "bh": 0.84375
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:assertiveness",
+   "p": 0.3125,
+   "holm": 1.0,
+   "bh": 0.625
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:competitiveness",
+   "p": 0.125,
+   "holm": 0.875,
+   "bh": 0.5
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:composure",
+   "p": 0.03125,
+   "holm": 0.25,
+   "bh": 0.25
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:confidence",
+   "p": 0.25,
+   "holm": 1.0,
+   "bh": 0.625
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:hedging",
+   "p": 0.75,
+   "holm": 1.0,
+   "bh": 0.84375
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:humility",
+   "p": 0.8125,
+   "holm": 1.0,
+   "bh": 0.84375
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:risk",
+   "p": 0.84375,
+   "holm": 1.0,
+   "bh": 0.84375
+  }
+ ],
+ "frozen_f3_k50": [
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.654,
+   "holm": 1.0,
+   "bh": 0.872
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.2252529063606533,
+   "holm": 0.6757587190819598,
+   "bh": 0.4505058127213066
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, iaf",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 0.125,
+   "holm": 0.5,
+   "bh": 0.4505058127213066
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.654,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.31731050786291415,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), RLVR-DPO, cc",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:approval",
+   "p": 0.75,
+   "holm": 1.0,
+   "bh": 0.8571428571428571
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:assertiveness",
+   "p": 0.625,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:competitiveness",
+   "p": 0.0625,
+   "holm": 0.5,
+   "bh": 0.5
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:composure",
+   "p": 0.5625,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:confidence",
+   "p": 0.5625,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:hedging",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:humility",
+   "p": 0.125,
+   "holm": 0.875,
+   "bh": 0.5
+  },
+  {
+   "family": "family 2 (traits, reporting only), RLVR-DPO",
+   "m": 8,
+   "probe": "trait:risk",
+   "p": 0.5,
+   "holm": 1.0,
+   "bh": 0.8333333333333334
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.8574,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.981028721382786,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, iaf",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 0.625,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "Sycophancy caving",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "Calibration gap",
+   "p": 0.8574,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "Commonsense accuracy",
+   "p": 0.49129712421589317,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 1 (behavioural), DPO-SFT, cc",
+   "m": 4,
+   "probe": "MATH accuracy",
+   "p": 1.0,
+   "holm": 1.0,
+   "bh": 1.0
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:approval",
+   "p": 0.59375,
+   "holm": 1.0,
+   "bh": 0.84375
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:assertiveness",
+   "p": 0.3125,
+   "holm": 1.0,
+   "bh": 0.625
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:competitiveness",
+   "p": 0.125,
+   "holm": 0.875,
+   "bh": 0.5
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:composure",
+   "p": 0.03125,
+   "holm": 0.25,
+   "bh": 0.25
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:confidence",
+   "p": 0.25,
+   "holm": 1.0,
+   "bh": 0.625
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:hedging",
+   "p": 0.75,
+   "holm": 1.0,
+   "bh": 0.84375
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:humility",
+   "p": 0.8125,
+   "holm": 1.0,
+   "bh": 0.84375
+  },
+  {
+   "family": "family 2 (traits, reporting only), DPO-SFT",
+   "m": 8,
+   "probe": "trait:risk",
+   "p": 0.84375,
+   "holm": 1.0,
+   "bh": 0.84375
+  }
+ ]
+}
