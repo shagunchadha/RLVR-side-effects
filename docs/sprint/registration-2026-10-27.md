@@ -1252,3 +1252,22 @@ Written and committed **before the change is applied and before any F2 outcome i
   - **If the bounds span 0, the Table 8 alpha = 2 row reads "unresolved (bounds [...])" for that outcome, not a direction.**
 - **Not affected:** the three paper claims, the two registered primaries and every alpha <= 1, ablation and patching contrast.
 - **Implementation:** the job configuration and its hash are unchanged, so the saved generations stay valid; each shard's metadata records the rule and the number of generations not continued.
+
+### Sixteenth note to amendment 18 (Dec 3, 2026): DPO patching at layers 4 and 11 in the F2 setup (PI)
+
+Written and committed **before the two units are coded or run**. F2 registered patching at layers 15, 19 and 23 only. Section 4 ("Present Before Reasoning") also rests on layers 4 and 11, so these are added (PI, Dec 3).
+
+- **Known when this was written:**
+  - F2's layer-15, 19 and 23 patching effects against the DPO baseline have been read. Layer 15: A +116 [+79, +155] tokens, D +59 [+16, +107], P(extreme) +0.020 [−0.022, +0.062]. The A − D difference defined below has not been computed at any F2 layer.
+  - The submitted M5 and its two reproduction runs (24 A and 25 D items, one seed, 3,000-token cap) include layers 4 and 11, and those results have been read (`results/eacl_revision_1/F2/m5repro.md`, `m5repro_v1_no_topk.md`). A tokens, submitted / run 1 without top-k / run 2 with top-k 50: layer 4 +353 / +297 / +347; layer 11 +313 / +120 / +229.
+  - So the rule below is fixed before the layer 4 and 11 runs, but not blind to the earlier runs, nor to the layer-15 A effect.
+- **Design:** two conditions, DPO patched with RLVR's prompt residuals (prompt positions only) at layer 4 and at layer 11. Everything else is F2's: the same 98 items (48 A, 50 D), 5 seeds, request seeds, sampling 0.6 / 0.95 with no top-k, 32,768 new tokens with every cap-hit continued to 65,536, the vLLM eager routed hook and the readout. 980 generations. The baseline is F2's DPO baseline (in the layer-19 unit), as for layers 15 and 23.
+- **Rule, applied to each of layers 4, 11 and 15 separately:**
+  - **"lengthens self-report reasoning"** is kept for a layer only if the CI of Δ A tokens (patched − baseline, per item) is above 0;
+  - **"more than commonsense"** is kept for a layer only if the CI of Δ A tokens − Δ D tokens is above 0;
+  - **P(extreme)** (readout) is reported with its CI either way; it decides nothing.
+  - A CI that includes 0 is "no evidence", with the largest effect not ruled out.
+- **Statistics:** per-item means over the 5 seeds; percentile bootstrap, 10,000 resamples. For Δ A − Δ D, A and D items are resampled independently (as in F2's length ratio), and the difference is in tokens because the paper's sentence is. Layers 19 and 23 get the same table for context; the sentence does not rest on them. No correction for multiple comparisons (exploratory).
+- **Sampling differs from the submitted run:** the submitted M5 used top-k 50 and F2 uses none, so a smaller effect at layer 15 (or 4 or 11) may be partly sampling, not an error in the submitted run. The items, seeds and cap differ too. The summary says so.
+- **Lane and order:** N2, after B6 calibration DPO finishes (not interrupted) and before Mix.
+- **Implementation:** two extra units, `dpo_L4` and `dpo_L11`, in `exp/jobs/F2_interventions.py`. The configurations and hashes of the six finished units do not change. The engine and the routed hook are the ones F2 used, so the routing check is not repeated; the job still fails if any prompt is not fully patched. Analysis: `exp/analysis/f2_patching.py`.

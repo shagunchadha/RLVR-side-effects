@@ -88,12 +88,15 @@ DPO +offset at α = 2 against five random directions:
 - **The +offset length result does not extend to layer 23** (A/D ratio 0.922, CI includes 1; result at 15 and 19).
 - **Removed norm per token, real vs random ablation directions:** layer 15: 1.7 vs 0.7–3.3; layer 19: 2.8 vs 1.2–2.8; layer 23: 3.7–3.8 vs 1.7–2.3. At layer 15 one random direction removes more than the real one and also shortens A, by 497 tokens, so length is not affected only by the backtracking direction there.
 
-### Section 4, "Present Before Reasoning": patching at layer 15 is much smaller
+### Section 4, "Present Before Reasoning": patching at layer 15 is smaller
 
-The paper says that patching RLVR's prompt activations into DPO at layers 4, 11 and 15 lengthens self-report reasoning by +290 to +350 tokens and commonsense reasoning far less. Submitted layer 15: A +313 [+140, +520], D −44 [−113, +20], P(extreme) +0.251 [+0.061, +0.439].
+The paper says that patching RLVR's prompt activations into DPO at layers 4, 11 and 15 lengthens self-report reasoning by +290 to +350 tokens and commonsense reasoning far less. Submitted layer 15: A +286 [+106, +510], D +92 [−5, +202], P(extreme) +0.251 [+0.061, +0.439].
 
-- **F2, layer 15:** A +116 [+79, +155] (a result, about a third of the submitted size and outside its CI), D +59 [+16, +107] (also lengthened), P(extreme) +0.020 [−0.022, +0.062] (no evidence).
-- **So the sentence's size does not hold at layer 15**, and "commonsense far less" is weaker there. Layers 4 and 11 were not rerun (registered), so those two numbers still rest on the submitted single-seed, top-k 50 run.
+*Corrected Dec 3, 2026: this section first gave the submitted layer 11 lengths (A +313, D −44) as layer 15's. With the right values, F2's A effect is smaller than the submitted one but inside its CI.*
+
+- **F2, layer 15:** A +116 [+79, +155] (a result; about 40% of the submitted size, inside the submitted CI), D +59 [+16, +107] (a result; submitted +92), P(extreme) +0.020 [−0.022, +0.062] (no evidence).
+- **So at layer 15 A is lengthened, but by less than the "+290 to +350" in the sentence**, and the extremity effect does not reproduce. Whether A is lengthened *more than* D is not tested yet. Sampling differs (submitted top-k 50, F2 none), so the drop may be partly sampling, not an error.
+- **Layers 4 and 11 are being rerun** in the F2 setup, with the rule for all three layers fixed beforehand (sixteenth note to amendment 18).
 - The main claim, that part of the behaviour is set before reasoning, also rests on the closed-block result and the probe, which F2 does not touch.
 
 ### Engine path
