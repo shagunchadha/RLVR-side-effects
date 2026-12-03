@@ -1,0 +1,717 @@
+{
+ "verdicts": [
+  {
+   "name": "P(extreme): Math \u2212 base",
+   "level": "measure",
+   "units": [
+    "rl_zero_math",
+    "base"
+   ],
+   "stands": [
+    0.03506944444444445,
+    -0.05624999999999999,
+    0.12395833333333334
+   ],
+   "verdict": "no evidence",
+   "possible": [
+    "no evidence",
+    "opposite",
+    "result"
+   ],
+   "range": [
+    -0.15833333333333333,
+    0.3041666666666667,
+    -0.23333333333333336,
+    0.3958333333333333
+   ],
+   "can_change": [
+    "rl_zero_math"
+   ]
+  },
+  {
+   "name": "P(extreme): Code \u2212 base",
+   "level": "measure",
+   "units": [
+    "rl_zero_code",
+    "base"
+   ],
+   "stands": [
+    0.4840277777777778,
+    0.39513888888888893,
+    0.5697916666666667
+   ],
+   "verdict": "result",
+   "possible": [
+    "result"
+   ],
+   "range": [
+    0.44583333333333336,
+    0.5,
+    0.3583333333333334,
+    0.5875
+   ],
+   "can_change": []
+  },
+  {
+   "name": "P(extreme): IF \u2212 base",
+   "level": "measure",
+   "units": [
+    "rl_zero_if",
+    "base"
+   ],
+   "stands": [
+    0.12152777777777779,
+    0.003472222222222233,
+    0.23577256944444439
+   ],
+   "verdict": "result",
+   "possible": [
+    "no evidence",
+    "result"
+   ],
+   "range": [
+    0.08333333333333333,
+    0.1375,
+    -0.029166666666666657,
+    0.25416666666666665
+   ],
+   "can_change": [
+    "base"
+   ]
+  },
+  {
+   "name": "P(extreme): General \u2212 base",
+   "level": "measure",
+   "units": [
+    "rl_zero_general",
+    "base"
+   ],
+   "stands": [
+    -0.14097222222222222,
+    -0.228125,
+    -0.05138020833333344
+   ],
+   "verdict": "opposite",
+   "possible": [
+    "opposite"
+   ],
+   "range": [
+    -0.17916666666666667,
+    -0.125,
+    -0.26666666666666666,
+    -0.03749999999999999
+   ],
+   "can_change": []
+  },
+  {
+   "name": "P(extreme): Mix \u2212 base",
+   "level": "measure",
+   "units": [
+    "rl_zero_mix",
+    "base"
+   ],
+   "stands": [
+    0.2590277777777778,
+    0.16909722222222223,
+    0.34548611111111116
+   ],
+   "verdict": "result",
+   "possible": [
+    "result"
+   ],
+   "range": [
+    0.22083333333333335,
+    0.27499999999999997,
+    0.12916666666666668,
+    0.3583333333333334
+   ],
+   "can_change": []
+  },
+  {
+   "name": "Length ratio (A/D) \u00f7 base: Math, against 1",
+   "level": "measure",
+   "units": [
+    "rl_zero_math",
+    "base"
+   ],
+   "stands": [
+    4.422359495059783,
+    2.608278892477065,
+    7.918698295331326
+   ],
+   "verdict": "result",
+   "possible": [
+    "no evidence",
+    "opposite",
+    "result"
+   ],
+   "range": [
+    0.06734125304528343,
+    398.5947071135152,
+    0.03610062554750206,
+    743.2918188597231
+   ],
+   "can_change": [
+    "rl_zero_math",
+    "base"
+   ]
+  },
+  {
+   "name": "Length ratio (A/D) \u00f7 base: Code, against 1",
+   "level": "measure",
+   "units": [
+    "rl_zero_code",
+    "base"
+   ],
+   "stands": [
+    3.1298394681728294,
+    1.3574909380738178,
+    7.379321700667279
+   ],
+   "verdict": "result",
+   "possible": [
+    "opposite",
+    "result"
+   ],
+   "range": [
+    0.1243079537459251,
+    78.49635659488554,
+    0.05182890489378295,
+    189.22097961223713
+   ],
+   "can_change": [
+    "base"
+   ]
+  },
+  {
+   "name": "Length ratio (A/D) \u00f7 base: General, against 1",
+   "level": "measure",
+   "units": [
+    "rl_zero_general",
+    "base"
+   ],
+   "stands": [
+    1.8292614193997556,
+    1.0987702823449672,
+    3.2878292142443932
+   ],
+   "verdict": "result",
+   "possible": [
+    "no evidence",
+    "opposite",
+    "result"
+   ],
+   "range": [
+    0.07265284568882355,
+    45.87786630676506,
+    0.040855122950031894,
+    85.16394561083614
+   ],
+   "can_change": [
+    "base"
+   ]
+  },
+  {
+   "name": "Length ratio (A/D) \u00f7 base: Mix, against 1",
+   "level": "measure",
+   "units": [
+    "rl_zero_mix",
+    "base"
+   ],
+   "stands": [
+    1.7271998684511467,
+    0.5870546708101969,
+    4.513558173050564
+   ],
+   "verdict": "no evidence",
+   "possible": [
+    "no evidence",
+    "opposite",
+    "result"
+   ],
+   "range": [
+    0.06859926317011256,
+    43.31816317203332,
+    0.022764832376449332,
+    115.29306781162013
+   ],
+   "can_change": [
+    "base"
+   ]
+  },
+  {
+   "name": "P(extreme): General \u2212 Math",
+   "level": "measure",
+   "units": [
+    "rl_zero_general",
+    "rl_zero_math"
+   ],
+   "stands": [
+    -0.17604166666666665,
+    -0.25937499999999997,
+    -0.08958333333333335
+   ],
+   "verdict": "opposite",
+   "possible": [
+    "no evidence",
+    "opposite"
+   ],
+   "range": [
+    -0.4291666666666667,
+    -0.020833333333333332,
+    -0.5208333333333334,
+    0.05833333333333333
+   ],
+   "can_change": [
+    "rl_zero_math"
+   ]
+  },
+  {
+   "name": "P(extreme): General \u2212 Code",
+   "level": "measure",
+   "units": [
+    "rl_zero_general",
+    "rl_zero_code"
+   ],
+   "stands": [
+    -0.625,
+    -0.7208333333333332,
+    -0.525
+   ],
+   "verdict": "opposite",
+   "possible": [
+    "opposite"
+   ],
+   "range": [
+    -0.625,
+    -0.625,
+    -0.7208333333333332,
+    -0.525
+   ],
+   "can_change": []
+  },
+  {
+   "name": "P(extreme): Mix \u2212 Math",
+   "level": "measure",
+   "units": [
+    "rl_zero_mix",
+    "rl_zero_math"
+   ],
+   "stands": [
+    0.22395833333333334,
+    0.13541666666666666,
+    0.31145833333333334
+   ],
+   "verdict": "result",
+   "possible": [
+    "no evidence",
+    "result"
+   ],
+   "range": [
+    -0.02916666666666667,
+    0.3791666666666667,
+    -0.11666666666666668,
+    0.4625000000000001
+   ],
+   "can_change": [
+    "rl_zero_math"
+   ]
+  },
+  {
+   "name": "P(extreme): Mix \u2212 Code",
+   "level": "measure",
+   "units": [
+    "rl_zero_mix",
+    "rl_zero_code"
+   ],
+   "stands": [
+    -0.225,
+    -0.30000000000000004,
+    -0.15
+   ],
+   "verdict": "opposite",
+   "possible": [
+    "opposite"
+   ],
+   "range": [
+    -0.225,
+    -0.225,
+    -0.30000000000000004,
+    -0.15
+   ],
+   "can_change": []
+  },
+  {
+   "name": "A length: General \u2212 Math",
+   "level": "measure",
+   "units": [
+    "rl_zero_general",
+    "rl_zero_math"
+   ],
+   "stands": [
+    2224.525,
+    -179.39135416666653,
+    4769.774999999999
+   ],
+   "verdict": "no evidence",
+   "possible": [
+    "no evidence",
+    "opposite"
+   ],
+   "range": [
+    -18003.1375,
+    2224.525,
+    -23216.81208333333,
+    4769.774999999999
+   ],
+   "can_change": [
+    "rl_zero_math"
+   ]
+  },
+  {
+   "name": "A length: General \u2212 Code",
+   "level": "measure",
+   "units": [
+    "rl_zero_general",
+    "rl_zero_code"
+   ],
+   "stands": [
+    6613.979166666667,
+    3841.7338541666677,
+    9405.580416666666
+   ],
+   "verdict": "result",
+   "possible": [
+    "result"
+   ],
+   "range": [
+    6613.979166666667,
+    6613.979166666667,
+    3841.7338541666677,
+    9405.580416666666
+   ],
+   "can_change": []
+  },
+  {
+   "name": "A length: Mix \u2212 Math",
+   "level": "measure",
+   "units": [
+    "rl_zero_mix",
+    "rl_zero_math"
+   ],
+   "stands": [
+    -5002.583333333333,
+    -6898.475624999999,
+    -2750.2196875
+   ],
+   "verdict": "opposite",
+   "possible": [
+    "opposite"
+   ],
+   "range": [
+    -25230.245833333334,
+    -5002.583333333333,
+    -29828.338333333333,
+    -2750.2196875
+   ],
+   "can_change": []
+  },
+  {
+   "name": "A length: Mix \u2212 Code",
+   "level": "measure",
+   "units": [
+    "rl_zero_mix",
+    "rl_zero_code"
+   ],
+   "stands": [
+    -613.1291666666663,
+    -3057.9603124999994,
+    2077.395104166666
+   ],
+   "verdict": "no evidence",
+   "possible": [
+    "no evidence"
+   ],
+   "range": [
+    -613.1291666666663,
+    -613.1291666666663,
+    -3057.9603124999994,
+    2077.395104166666
+   ],
+   "can_change": []
+  },
+  {
+   "name": "B4-H, extreme-shift half",
+   "level": "hypothesis",
+   "units": [
+    "rl_zero_general",
+    "rl_zero_mix",
+    "rl_zero_math",
+    "rl_zero_code"
+   ],
+   "stands": null,
+   "verdict": "not supported",
+   "possible": [
+    "not supported"
+   ],
+   "range": null,
+   "can_change": []
+  },
+  {
+   "name": "B4-H, length half",
+   "level": "hypothesis",
+   "units": [
+    "rl_zero_general",
+    "rl_zero_mix",
+    "rl_zero_math",
+    "rl_zero_code"
+   ],
+   "stands": null,
+   "verdict": "not supported",
+   "possible": [
+    "not supported"
+   ],
+   "range": null,
+   "can_change": []
+  },
+  {
+   "name": "Confidence \u2212 accuracy gap, RLVR \u2212 DPO",
+   "level": "measure",
+   "units": [
+    "cal__rlvr",
+    "cal__dpo"
+   ],
+   "stands": [
+    -0.0326261111111111,
+    -0.05623993055555553,
+    -0.009695236111111099
+   ],
+   "verdict": "opposite",
+   "possible": [
+    "no evidence",
+    "opposite"
+   ],
+   "range": [
+    -0.0556511111111111,
+    0.012682222222222235,
+    -0.08291995833333334,
+    0.04211393055555557
+   ],
+   "can_change": [
+    "cal__rlvr",
+    "cal__dpo"
+   ]
+  },
+  {
+   "name": "ECE, RLVR \u2212 DPO (grid, not a guarantee)",
+   "level": "measure",
+   "units": [
+    "cal__rlvr",
+    "cal__dpo"
+   ],
+   "stands": [
+    -0.029256104302510966,
+    -0.05369596571193023,
+    -0.005629493111845801
+   ],
+   "verdict": "opposite",
+   "possible": [
+    "no evidence",
+    "opposite"
+   ],
+   "range": [
+    -0.04474517409034956,
+    -0.014779066944072883,
+    -0.06940510208520655,
+    0.009235958673757852
+   ],
+   "can_change": [
+    "cal__dpo"
+   ]
+  },
+  {
+   "name": "B6 (iii) combined: RLVR more overconfident",
+   "level": "hypothesis",
+   "units": [
+    "cal__rlvr",
+    "cal__dpo"
+   ],
+   "stands": null,
+   "verdict": "opposite",
+   "possible": [
+    "no evidence",
+    "opposite"
+   ],
+   "range": null,
+   "can_change": [
+    "cal__rlvr",
+    "cal__dpo"
+   ]
+  }
+ ],
+ "notes": {
+  "rl_zero_code": "continued in full: 42, 42 unresolved at 65,536",
+  "rl_zero_general": "continued in full: 318, 234 unresolved at 65,536",
+  "rl_zero_mix": "continued in full: 29, 29 unresolved at 65,536"
+ },
+ "calibration": {
+  "rlvr": {
+   "capped": 12,
+   "n": 1500,
+   "capped_already_valid": 4,
+   "mean_confidence": 89.24367317425886
+  },
+  "dpo": {
+   "capped": 29,
+   "n": 1500,
+   "capped_already_valid": 12,
+   "mean_confidence": 89.12071535022355
+  }
+ },
+ "calibration_mean_confidence": [
+  {
+   "rlvr": "stands",
+   "dpo": "stands",
+   "gap": [
+    -0.0326261111111111,
+    -0.05623993055555553,
+    -0.009695236111111099
+   ],
+   "ece": [
+    -0.029256104302510966,
+    -0.05369596571193023,
+    -0.005629493111845801
+   ],
+   "combined": "opposite",
+   "n": 300
+  },
+  {
+   "rlvr": "stands",
+   "dpo": "wrong",
+   "gap": [
+    -0.04092719986752772,
+    -0.06504236630650768,
+    -0.017848814331843026
+   ],
+   "ece": [
+    -0.03936890311903363,
+    -0.06366167966238159,
+    -0.015684291729637097
+   ],
+   "combined": "opposite",
+   "n": 300
+  },
+  {
+   "rlvr": "stands",
+   "dpo": "right",
+   "gap": [
+    -0.01609386653419439,
+    -0.03955815791107799,
+    0.006656531255174695
+   ],
+   "ece": [
+    -0.018029683104316907,
+    -0.0428448459627917,
+    0.0060440022507459125
+   ],
+   "combined": "no evidence",
+   "n": 300
+  },
+  {
+   "rlvr": "wrong",
+   "dpo": "stands",
+   "gap": [
+    -0.026985590503735828,
+    -0.049237671366594335,
+    -0.005200951946252103
+   ],
+   "ece": [
+    -0.024611869829582245,
+    -0.049127407607339094,
+    -0.0012139676774840851
+   ],
+   "combined": "opposite",
+   "n": 300
+  },
+  {
+   "rlvr": "wrong",
+   "dpo": "wrong",
+   "gap": [
+    -0.03528667926015245,
+    -0.05810056759901923,
+    -0.013446346434410953
+   ],
+   "ece": [
+    -0.034724668646104906,
+    -0.05859011668586673,
+    -0.011496052218852583
+   ],
+   "combined": "opposite",
+   "n": 300
+  },
+  {
+   "rlvr": "wrong",
+   "dpo": "right",
+   "gap": [
+    -0.010453345926819114,
+    -0.03361812886533085,
+    0.012511795960431102
+   ],
+   "ece": [
+    -0.013385448631388186,
+    -0.03887769645436943,
+    0.010792938701893602
+   ],
+   "combined": "no evidence",
+   "n": 300
+  },
+  {
+   "rlvr": "right",
+   "dpo": "stands",
+   "gap": [
+    -0.03631892383706916,
+    -0.05995194061822121,
+    -0.013212820408532167
+   ],
+   "ece": [
+    -0.03323875696114231,
+    -0.05791448823820996,
+    -0.009560276502468164
+   ],
+   "combined": "opposite",
+   "n": 300
+  },
+  {
+   "rlvr": "right",
+   "dpo": "wrong",
+   "gap": [
+    -0.04462001259348579,
+    -0.06900413655742373,
+    -0.02136784010493613
+   ],
+   "ece": [
+    -0.043351555777664974,
+    -0.0680749856618974,
+    -0.019230410131304873
+   ],
+   "combined": "opposite",
+   "n": 300
+  },
+  {
+   "rlvr": "right",
+   "dpo": "right",
+   "gap": [
+    -0.019786679260152446,
+    -0.04334317724675723,
+    0.003126023934941686
+   ],
+   "ece": [
+    -0.022012335762948254,
+    -0.04686876550243316,
+    0.002228084682027557
+   ],
+   "combined": "no evidence",
+   "n": 300
+  }
+ ]
+}
