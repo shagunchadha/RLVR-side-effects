@@ -1337,3 +1337,14 @@ Written and committed **before the job is coded or run**. The seventeenth note n
 - **Prefix handoff (PH)** used valid frozen traces as prefixes. It is not touched.
 - **Lane and order:** N2, after B4 base, in the F3 queue.
 - **Implementation:** `exp/jobs/F3M2_rescore.py`, `exp/launch/F3M2.sh`, `exp/analysis/f3_m2.py` → `results/eacl_revision_1/F3/m2_rescored.md`.
+
+### Twentieth note to amendment 18 (Dec 4, 2026): B4 base is finished; how its comparisons are recomputed
+
+Written and committed **before any text, answer or statistic of the continued base generations is read**. It applies the twelfth note and its second addendum and changes no registered rule.
+
+- **Known when this was written:** the job's bookkeeping only. All 79 generations are finished as a unit; 73 are still unfinished at 65,536 tokens, 6 ended, and none is a re-tokenisation outlier. From the bounds check: 13 of the 79 are A and 66 are D. The earlier F3 results and bounds have been read.
+- **Now resolved and reported on continued rows, in place of the bounds:** P(extreme) IF − base; the length ratios of Code, General and Mix against base. P(extreme) Code − base, General − base and Mix − base are recomputed the same way.
+- **Length ratio of IF against base:** IF has no capped generation, so its lengths are the same under any cap, and it is compared with the continued base. (The seventeenth note's script had it at the original caps because base was not continued.)
+- **Still unresolved, because they need Math:** P(extreme) Math − base, General − Math, Mix − Math; A length General − Math; the length ratio of Math against base. They keep the original caps on both sides for lengths, with bounds recomputed with only Math open.
+- **Unfinished generations** stay in, scored as they stand, as in every other F3 arm. Their lengths are lower bounds, so a ratio against base that rests on them is reported with that caveat and with the number unfinished, per set.
+- **Implementation:** `exp/analysis/f3_summary.py`, full rerun. Every number not involving base must come out as before.
