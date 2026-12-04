@@ -4,22 +4,26 @@
 # Dec 2 (PI, sampling audit items 9 and 4; seventh and eighth notes): the three frozen-run continuations with top_k 50
 # and the B5-matched DPO D reference (run:B5REF -> exp/launch/B5REF.sh) go next, on the lane that frees first (N2).
 # Dec 2: F2 production pre-empts F3 at the next unit boundary (run:F2_N2 -> exp/launch/F2_N2.sh)
-run:F2_N2
-B6:ref__dpo
-frozen_k50:sft
-frozen_k50:rlvr
-frozen_matched_k50:sft
-run:B5REF
-B7:sft
-B3:sft
-B4:rl_zero_code
+# done: run:F2_N2
+# done: B6:ref__dpo
+# done: frozen_k50:sft
+# done: frozen_k50:rlvr
+# done: frozen_matched_k50:sft
+# done: run:B5REF
+# done: B7:sft
+# done: B3:sft
+# done: B4:rl_zero_code
 # Dec 2, after the bounds check (eleventh and twelfth notes; results/eacl_revision_1/F3/bounds.md): the calibration arms
 # could change a hypothesis-level verdict and run; Mix moved here from N6. Then N2 goes to the Instruct session (PI).
 # Until Dec 3 (Math is now a filler on N6), B4:base and B4:rl_zero_math were NOT queued: they run after the Instruct work, only if GPU time is left before Dec 10.
-B6:cal__dpo
+# done: B6:cal__dpo
 # B6:cal__rlvr moved to N6 on Dec 3 (it had not started; N6 would have gone idle after F5)
 # Dec 3 (PI, sixteenth note): DPO patching at layers 4 and 11 in the F2 setup, before Mix
-run:F2PATCH_N2
+# done: run:F2PATCH_N2
 # F4B4:rl_zero_mix moved to N6 on Dec 3 (not started; N6 would go idle at about 17:45 IST). It returns here, after the
 # patching, when N6 goes to the Instruct session, and resumes from its saved progress.
 # B4:base was queued here as a filler on Dec 3 and removed the same day, before it started (PI). N2 then goes to the Instruct session.
+# Dec 4 (PI): N2 comes back for B4 base, then M2 on the continued RLVR traces (nineteenth note), then goes back to the Instruct session.
+# The finished entries above are commented out, because a fresh sandbox has no done markers and would start them again.
+B4:base
+run:F3M2
