@@ -197,3 +197,38 @@ def test_f2i_summary(roots, estimable):
     assert R["F2-ablation"]["verdict"] == ("not contradicted" if estimable else "untested (direction not estimable)")
     txt = (roots / "iroot" / "F2" / "summary.md").read_text(encoding="utf-8")
     assert "Layers finished: 19, 15." in txt and ("rlvr_ablate_backtrack" in txt) is estimable
+
+
+# ------------------------------------------------------------------------------------------------ PH-I
+def _ph_rows(cont, rl_tokens, dpo_tokens, rl_ext):
+    """Length follows the continuing model (policy); RL as continuer is more extreme by rl_ext."""
+    rng = np.random.default_rng(1 if cont == "rlvr" else 2)
+    rows = []
+    for src in ("rlvr", "dpo"):
+        for comp, n in (("A", 48), ("D", 50)):
+            for i in range(n):
+                for cut in (0.25, 0.5, 0.75):
+                    for s in range(3):
+                        t = (rl_tokens if cont == "rlvr" else dpo_tokens) + rng.normal(0, 3)
+                        e = rng.random() < 0.1 + (rl_ext if cont == "rlvr" else 0)
+                        rows.append({"cont_ckpt": cont, "prefix_src": src, "id": f"{comp}{i}_o0" if comp == "D" else f"{comp}{i}", "component": comp, "cut": cut, "seed": s,
+                                     "trace_seed": 0, "remaining_think_tok": float(t), "closed": True, "status": "valid",
+                                     "answer": ("5" if e else "3") if comp == "A" else "B", "trace_answer": "3" if comp == "A" else "B", "answer_changed": False})
+    return rows
+
+
+def test_ph_summary(roots):
+    from exp.analysis import instruct_ph as PH
+    for ck in ("rlvr", "dpo"):
+        _shard(roots, "PH", ck, _ph_rows(ck, 20, 35, 0.4))
+    assert PH.main(["--no-fetch"]) == 0
+    R = {r["id"]: r for r in json.loads((roots / "iroot" / "PH" / "rows.json").read_text())}
+    assert R["PH-share"]["verdict"] == "replicates" and abs(R["PH-share"]["estimate"]) < 0.1            # RL shorter: the share still reads right
+    assert all(R[f"PH-ext-{s}"]["verdict"] == "replicates" for s in ("rlvr", "dpo"))
+    txt = (roots / "iroot" / "PH" / "summary.md").read_text(encoding="utf-8")
+    assert "F3b" in txt and "48 of 48" in txt
+    for ck in ("rlvr", "dpo"):
+        _shard(roots, "PH", ck, _ph_rows(ck, 30, 30, 0.0))
+    PH.main(["--no-fetch"])
+    R = {r["id"]: r for r in json.loads((roots / "iroot" / "PH" / "rows.json").read_text())}
+    assert R["PH-share"]["verdict"].startswith(("not read", "does not"))

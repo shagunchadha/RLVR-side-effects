@@ -1766,3 +1766,15 @@ were known.
 - **Lanes.** After F2-I, N2 goes to the Think session first (B4 base and M2 rescoring) through a handover line. When N2 comes back, the CAP-I units that have not
   started are split over both lanes at a unit boundary.
 - **Unchanged:** every unit, sample count, cap, continuation, sampling setting, score and decision rule.
+
+### Note to amendment 19 (Dec 4, 2026): reading rules for PH-I, written before PH-I runs
+
+Known when this was written: B1-I and B5-I (Instruct RL writes less than DPO before its answer). No PH-I output exists.
+
+- **Text share** (A, 50% cut; registered: at most 0.2 means the length lives in the policy, at least 0.5 in the text):
+  - The definition and bootstrap are Think's. On Instruct both differences in it are expected to be negative, which does not change its meaning.
+  - It is **not read** if the CI of its denominator includes 0 (RL on its own prefixes minus DPO on its own prefixes, paired by wording): there is then
+    no length gap to share out.
+  - Otherwise: "replicates" if the CI's upper limit is at most 0.2; "opposite (the text)" if its lower limit is at least 0.5; else "does not replicate".
+- **Extremity (F3b):** the continuing-model effect on P(extreme), RL − DPO, is reported per prefix source. The claim replicates only if **both** are above 0.
+- Implementation: `exp/analysis/instruct_ph.py`.
