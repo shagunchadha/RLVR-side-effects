@@ -1793,4 +1793,7 @@ Written before any M3a-I output exists. B1-I has been read; its stored texts gav
 - **Also reported, not deciding:** the 10-bin table with the number of responses per bin, and each checkpoint's own build-up.
 - **Limit, stated with the result.** The first sentence already covers a good part of a short response, so build-up inside it is not seen. P(extreme) is near its floor on this
   ladder (about 0.02 to 0.03), which leaves little room for a gap to grow or shrink.
-- **Unchanged:** the settle point, the wrap-up onset and their registered directions.
+- **The excluded count and share are reported per checkpoint** (PI): RL writes less, so the exclusion may differ between DPO and RL.
+- **Settle point, reading:** tokens before the settle point, RL − DPO: "earlier" if the CI is below 0, "later (opposite)" if above 0, otherwise "no evidence of a difference".
+  The second half of Think's hypothesis (more than half of RL's extra tokens come after settling) is not applicable if RL writes no extra tokens, as in B1-I.
+- **Unchanged:** the settle point's definition, the wrap-up onset and its registered direction. Implementation: `exp/analysis/instruct_m3a.py`.

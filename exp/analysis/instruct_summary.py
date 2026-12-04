@@ -20,6 +20,12 @@ import numpy as np
 
 from . import instruct_common as IC
 
+# for the paper's writing pass; kept here because summary.md is regenerated
+WRITING_FLAGS = [
+    "Backtracking ablation not estimable on Instruct (3 and 0 positions vs minimum 200); write one sentence in the replication section: Instruct barely "
+    "deliberates, so deliberation-linked effects have nowhere to appear. (PI, Dec 4. Scope: this holds for the self-report answers, about 50 to 70 pre-answer "
+    "tokens. On AIME 2024, Instruct RL writes about 6,350 tokens, and 434 of 960 answers contain a stray `</think>`.)",
+]
 ORDER = ["CAP-I", "B1", "B8", "B5", "B2", "B6"]       # Tier 1; Tier 2 jobs are appended as their rows appear
 
 
@@ -74,6 +80,7 @@ def main(argv=None):
     L += ["", "## Flags for the PI", "",
           ("- " + "\n- ".join(f"{r['id']}: opposite to the Think direction ({fmt_est(r)})" for r in flags)) if flags
           else "- none so far.", ""]
+    L += ["## Writing-pass flags (PI)", "", *[f"- {x}" for x in WRITING_FLAGS], ""]
     IC.IROOT.mkdir(parents=True, exist_ok=True)
     (IC.IROOT / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     (IC.IROOT / "replication_rows.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")

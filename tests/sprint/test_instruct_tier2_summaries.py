@@ -232,3 +232,32 @@ def test_ph_summary(roots):
     PH.main(["--no-fetch"])
     R = {r["id"]: r for r in json.loads((roots / "iroot" / "PH" / "rows.json").read_text())}
     assert R["PH-share"]["verdict"].startswith(("not read", "does not"))
+
+
+# ------------------------------------------------------------------------------------------------ M3a-I
+def _m3a_rows(ck, grow, one_every):
+    rows = []
+    for w in range(48):
+        for s in range(20):
+            one = one_every and s % one_every == 0
+            e = [0.5] if one else [0.02, 0.02 + grow / 2, 0.02 + grow + 0.001 * (w % 5)]        # a one-sentence response must not enter the estimate
+            rows.append({"ckpt": ck, "id": f"a{w}", "seed": s, "component": "A", "answer": "3", "n_think_tok": 20 * len(e), "sent_tok": [20 * (i + 1) for i in range(len(e))],
+                         "p_sent": [[x / 2, .2, 1 - x - .4, .2, x / 2] for x in e], "argmax_sent": ["3"] * len(e), "settle_sent": 0, "settled": True, "share_after": 0.5,
+                         "p_wrapup_sent": [0.3, 0.1, None][:len(e)] if not one else [None], "p_wrapup_noso_sent": [0.0] * (len(e) - 1) + [None]})
+    return rows
+
+
+def test_m3a_summary(roots):
+    from exp.analysis import instruct_m3a as M
+    for ck, g, k in (("sft", 0.0, 0), ("dpo", 0.02, 10), ("rlvr", 0.10, 4)):                       # RL: 5 of 20 seeds one sentence, DPO: 2 of 20
+        _shard(roots, "M3", ck, _m3a_rows(ck, g, k))
+    assert M.main(["--no-fetch"]) == 0
+    R = {r["id"]: r for r in json.loads((roots / "iroot" / "M3A" / "rows.json").read_text())}
+    assert R["M3a-buildup"]["verdict"] == "replicates" and abs(R["M3a-buildup"]["estimate"] - 0.08) < 1e-6
+    assert "RL 240 of 960, DPO 96 of 960" in R["M3a-buildup"]["note"]
+    z = R["M3a-buildup-zero"]
+    assert z["verdict"] == "descriptive" and not z["s3"] and z["estimate"] < R["M3a-buildup"]["estimate"]
+    assert R["M3a-settle"]["verdict"] == "no evidence of a difference" and R["M3a-wrapup"]["verdict"] == "replicates"
+    assert R["M3a-wrapup-noso"]["verdict"].startswith("no data")
+    txt = (roots / "iroot" / "M3A" / "summary.md").read_text(encoding="utf-8")
+    assert "| RL | 960 | 240 | 0.250 | 0 |" in txt and "| DPO | 960 | 96 | 0.100 | 0 |" in txt
