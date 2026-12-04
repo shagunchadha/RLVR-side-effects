@@ -1,0 +1,17 @@
+[
+ {
+  "id": "M6-gap",
+  "claim": "DPO<->RL A-D CKA gap < 0 at layers 15-29, SFT<->DPO none",
+  "estimate": null,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "DPO<->RL all CIs below 0 at layers >= 15: False; SFT<->DPO all include 0: False",
+  "think": "-0.022 vs -0.021 point estimates (CIs lost): not supported",
+  "verdict": "does not replicate",
+  "s3": true
+ }
+]
