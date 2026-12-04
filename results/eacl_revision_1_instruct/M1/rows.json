@@ -1,0 +1,32 @@
+[
+ {
+  "id": "M1-H1",
+  "claim": "RL update smaller than DPO's (share of 2-D tensors with ratio < 1)",
+  "estimate": 0.12389380530973451,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "28 of 226; sign test p = 1.02e-32; median ratio 1.23",
+  "think": "failed (opposite): 0 of 226, median ratio 2.03",
+  "verdict": "opposite",
+  "s3": true
+ },
+ {
+  "id": "M1-H2",
+  "claim": "the two updates are not orthogonal (share above the random baseline)",
+  "estimate": 1.0,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "226 of 226; sign test p = 1.85e-68",
+  "think": "226 of 226 above the baseline (result)",
+  "verdict": "replicates",
+  "s3": true
+ }
+]

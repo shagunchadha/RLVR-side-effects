@@ -1,0 +1,86 @@
+{
+ "config": {
+  "job": "M1b",
+  "ladder": {
+   "sft": [
+    "allenai/Olmo-3-7B-Instruct-SFT",
+    "e1452fc572d51966ff4aaeb25118b891eb93e549"
+   ],
+   "dpo": [
+    "allenai/Olmo-3-7B-Instruct-DPO",
+    "b33130b7de49f0c2553b5c2b3bc8409ff3e627d1"
+   ],
+   "rlvr": [
+    "allenai/Olmo-3-7B-Instruct",
+    "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc"
+   ]
+  },
+  "comparisons": [
+   [
+    "rlvr",
+    "dpo"
+   ],
+   [
+    "dpo",
+    "sft"
+   ]
+  ],
+  "shuffles": 5,
+  "ulp_bins": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    7
+   ],
+   [
+    8,
+    15
+   ],
+   [
+    16,
+    255
+   ],
+   [
+    256,
+    null
+   ]
+  ],
+  "svd": "torch.linalg.svdvals float32",
+  "version": 1,
+  "ladder_name": "instruct"
+ },
+ "config_hash": "4d30b9db24ee",
+ "git_sha": "210be5fa74ab8e6cd1d53d2f6605d88c62a2363e-dirty",
+ "package_versions": {
+  "python": "3.13.0",
+  "torch": "2.13.0",
+  "transformers": "5.17.0",
+  "vllm": null,
+  "tokenizers": "0.23.3",
+  "safetensors": "0.8.0",
+  "huggingface-hub": "1.33.0",
+  "pyarrow": "26.0.0",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "pandas": "3.0.6",
+  "datasets": null,
+  "accelerate": "1.15.0",
+  "flashinfer-python": null,
+  "triton": null
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "config": {
+  "job": "M1",
+  "ladder": {
+   "sft": [
+    "allenai/Olmo-3-7B-Instruct-SFT",
+    "e1452fc572d51966ff4aaeb25118b891eb93e549"
+   ],
+   "dpo": [
+    "allenai/Olmo-3-7B-Instruct-DPO",
+    "b33130b7de49f0c2553b5c2b3bc8409ff3e627d1"
+   ],
+   "rlvr": [
+    "allenai/Olmo-3-7B-Instruct",
+    "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc"
+   ]
+  },
+  "comparisons": [
+   [
+    "rlvr",
+    "dpo"
+   ],
+   [
+    "dpo",
+    "sft"
+   ]
+  ],
+  "k_top": 32,
+  "k_angles": [
+   8,
+   32
+  ],
+  "dtype": "float32",
+  "version": 1,
+  "ladder_name": "instruct"
+ },
+ "config_hash": "a084d41ef57a",
+ "git_sha": "3f523875ad45444c87e684c6cc659855b63b35b6-dirty",
+ "n_shards": 1,
+ "package_versions": {
+  "python": "3.13.0",
+  "torch": "2.13.0",
+  "transformers": "5.17.0",
+  "vllm": null,
+  "tokenizers": "0.23.3",
+  "safetensors": "0.8.0",
+  "huggingface-hub": "1.33.0",
+  "pyarrow": "26.0.0",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "pandas": "3.0.6",
+  "datasets": null,
+  "accelerate": "1.15.0",
+  "flashinfer-python": null,
+  "triton": null
+ }
+}
