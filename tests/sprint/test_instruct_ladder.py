@@ -262,7 +262,8 @@ def test_instruct_queues_and_launchers():
     assert not set(first) & set(second)                                                        # two lanes never run one job
     assert _queue("instruct_CAP_first.txt") == []
     cap = _queue("instruct_CAP_second.txt")
-    assert cap[:4] == ["dpo:aime2024", "rlvr:aime2024", "dpo:aime2025", "rlvr:aime2025"]       # DPO and RL AIME first
+    assert cap[0] == "dpo:aime2024" and not any("aime" in u for u in cap[1:7])                 # PI, Dec 4: MATH-500, IF before the other AIME units
+    assert cap[7:10] == ["rlvr:aime2024", "dpo:aime2025", "rlvr:aime2025"]
     assert [u.startswith("sft") for u in cap] == [False] * 10 + [True] * 5                     # RL - DPO complete before SFT
     from exp.jobs.F1_capability import BENCH
     assert sorted(cap) == sorted(f"{c}:{b}" for c in ("sft", "dpo", "rlvr") for b in BENCH)   # all 15 units, once
@@ -322,7 +323,7 @@ def test_launcher_dry_runs(tmp_path):
     assert rc == 0, out
     units = [c for c in calls if "--limit" not in c]
     assert len(units) == 15 and sum("--limit" in c for c in calls) == 3      # 15 units, one smoke per checkpoint
-    assert units[0].endswith("--ckpt dpo --bench aime2024") and units[1].endswith("--ckpt rlvr --bench aime2024")
+    assert units[0].endswith("--ckpt dpo --bench aime2024") and units[1].endswith("--ckpt dpo --bench math500")
     rc, out, again = _dry_run(tmp_path / "cap", "CAP.sh", "second")
     assert rc == 0 and len(again) == len(calls), "finished units are not rerun"
 

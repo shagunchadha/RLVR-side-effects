@@ -1,15 +1,16 @@
-# CAP-I units <ckpt>:<bench>, top to bottom (amendment 19; split of Dec 3). RL - DPO is the primary contrast, so every
-# DPO and RL unit runs before any SFT unit; AIME first. Re-read after a git pull before every unit.
+# CAP-I units <ckpt>:<bench>, top to bottom (amendment 19; order of Dec 4, PI): after the running DPO AIME 2024 unit, MATH-500,
+# IFEval and IFBench come before the remaining AIME units. RL - DPO is the primary contrast, so every DPO and RL unit still runs
+# before any SFT unit. Re-read after a git pull before every unit.
 dpo:aime2024
-rlvr:aime2024
-dpo:aime2025
-rlvr:aime2025
 dpo:math500
 rlvr:math500
 dpo:ifeval
 rlvr:ifeval
 dpo:ifbench
 rlvr:ifbench
+rlvr:aime2024
+dpo:aime2025
+rlvr:aime2025
 sft:math500
 sft:ifeval
 sft:ifbench

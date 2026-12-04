@@ -1754,3 +1754,15 @@ Written after B1-I and B8-I were read and before any PH-I or M3a-I output exists
 The row passes its registered rule (slope difference +0.030 [+0.012, +0.049]), but A pre-answer length falls with RL steps; D falls
 faster after standardisation. It is reported as "passes the registered rule, but A length falls; D falls faster", **never as a
 replication**. The estimate, its CI and the rule are unchanged.
+
+### Note to amendment 19 (Dec 4, 2026): CAP-I order and lanes (operational, PI)
+
+Written while the first CAP-I unit (DPO AIME 2024) was running and before any CAP-I answer was scored. Only lengths, cap counts and timings
+were known.
+
+- **Why.** That unit took 5.9 h before its continuations, so CAP-I is now projected at about 90 GPU-h (range 65–140).
+- **Order.** After the running unit, MATH-500, IFEval and IFBench run before the remaining AIME units. Every DPO and RL unit still runs before any SFT
+  unit: DPO and RL on MATH-500, IFEval and IFBench; then RL AIME 2024, DPO and RL AIME 2025; then SFT in the same order.
+- **Lanes.** After F2-I, N2 goes to the Think session first (B4 base and M2 rescoring) through a handover line. When N2 comes back, the CAP-I units that have not
+  started are split over both lanes at a unit boundary.
+- **Unchanged:** every unit, sample count, cap, continuation, sampling setting, score and decision rule.
