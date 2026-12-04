@@ -1,5 +1,22 @@
 [
  {
+  "id": "CAP-math500",
+  "claim": "RL - DPO on math500 (mv_65k, points)",
+  "estimate": 10.133333333333335,
+  "lo": 8.066666666666668,
+  "hi": 12.333333333333334,
+  "n": 500,
+  "p": 1.1451604620822127e-17,
+  "direction": 1,
+  "unit": "item",
+  "note": "",
+  "think": "+2.1 [+0.9, +3.3] points (F1, math-verify at 65,536)",
+  "verdict": "replicates",
+  "s3": true,
+  "job": "CAP-I",
+  "bh": 1.4887086007068767e-16
+ },
+ {
   "id": "B1-H1",
   "claim": "RL answers self-reports more extremely (sampled P(extreme), valid only)",
   "estimate": -0.007291666666666666,
@@ -14,7 +31,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05967167796320083
+  "bh": 0.05656377806928412
  },
  {
   "id": "B1-H2",
@@ -31,7 +48,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.046464179597049925
+  "bh": 0.037752145922603064
  },
  {
   "id": "B1-H3",
@@ -48,7 +65,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B1",
-  "bh": 0.04646814063839956
+  "bh": 0.0419504047429996
  },
  {
   "id": "B1-H4",
@@ -65,7 +82,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05782990194677002
+  "bh": 0.053699194664857876
  },
  {
   "id": "B1-readout",
@@ -184,7 +201,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B8",
-  "bh": 0.8728602363879497
+  "bh": 0.8728602363879496
  },
  {
   "id": "B8-acq",
@@ -201,7 +218,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "B8",
-  "bh": 0.0864884620074297
+  "bh": 0.08412654403038439
  },
  {
   "id": "B8-midpoint",
@@ -388,7 +405,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.15283343138942612
+  "bh": 0.15051777333807118
  },
  {
   "id": "B6-iii-ece",
@@ -422,7 +439,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.20550767921872157
+  "bh": 0.20408054255748043
  },
  {
   "id": "F2-steer-RL",
@@ -439,7 +456,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "F2",
-  "bh": 0.04646814063839956
+  "bh": 0.0419504047429996
  },
  {
   "id": "F2-steer-DPO",
@@ -456,7 +473,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "F2",
-  "bh": 0.0864884620074297
+  "bh": 0.08432625045724396
  },
  {
   "id": "F2-patch",
@@ -541,7 +558,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 1.957212051715485e-08
+  "bh": 1.0601565280125543e-08
  },
  {
   "id": "M2-H3",
@@ -558,7 +575,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 5.6323298536695035e-05
+  "bh": 4.067793783205752e-05
  },
  {
   "id": "M2-H2",
