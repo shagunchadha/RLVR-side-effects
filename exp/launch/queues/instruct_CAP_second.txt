@@ -1,6 +1,6 @@
 # CAP-I units <ckpt>:<bench>, top to bottom (amendment 19; order of Dec 4, PI): after the running DPO AIME 2024 unit, MATH-500,
 # IFEval and IFBench come before the remaining AIME units. RL - DPO is the primary contrast, so every DPO and RL unit still runs
-# before any SFT unit. Re-read after a git pull before every unit.
+# before any SFT unit on a lane. Split of Dec 4 (PI): N2 has RL AIME 2025 and four SFT units (instruct_CAP_first.txt). Re-read after a git pull before every unit.
 dpo:aime2024
 dpo:math500
 rlvr:math500
@@ -10,9 +10,4 @@ dpo:ifbench
 rlvr:ifbench
 rlvr:aime2024
 dpo:aime2025
-rlvr:aime2025
-sft:math500
-sft:ifeval
-sft:ifbench
-sft:aime2024
 sft:aime2025

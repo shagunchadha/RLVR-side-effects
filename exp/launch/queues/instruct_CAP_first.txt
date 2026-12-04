@@ -1,1 +1,7 @@
-# CAP-I units for queue "first": none (the split of Dec 3 puts CAP-I on the second lane, instruct_CAP_second.txt).
+# CAP-I units on N2 (queue first), after the split of Dec 4 (PI): RL before SFT. N6 keeps the rest (instruct_CAP_second.txt).
+# Re-read after a git pull before every unit; a unit is in exactly one of the two files.
+rlvr:aime2025
+sft:math500
+sft:ifeval
+sft:ifbench
+sft:aime2024

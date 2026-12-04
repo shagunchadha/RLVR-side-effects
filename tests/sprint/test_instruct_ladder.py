@@ -257,16 +257,16 @@ def test_instruct_queues_and_launchers():
     import subprocess
     from exp.run import INSTRUCT_READY
     first, second = _queue("instruct_first.txt"), _queue("instruct_second.txt")               # split (PI, Dec 3)
-    assert first == ["CHECK", "B1", "B8", "B5", "M2", "M1", "M4", "M6", "M3P", "M4R", "F2"]           # headline jobs first, F2-I last
+    assert first == ["CHECK", "B1", "B8", "B5", "M2", "M1", "M4", "M6", "M3P", "M4R", "F2", "CAP"]           # headline jobs first, F2-I last
     assert second == ["B2", "B6", "CAP", "B3", "SYC", "B7", "M3A", "PH"]                       # Tier 3 last (reads B1-I, B5-I from HF)
-    assert not set(first) & set(second)                                                        # two lanes never run one job
-    assert _queue("instruct_CAP_first.txt") == []
-    cap = _queue("instruct_CAP_second.txt")
+    assert set(first) & set(second) == {"CAP"}                                                        # two lanes never run one job
+    cap_n2, cap = _queue("instruct_CAP_first.txt"), _queue("instruct_CAP_second.txt")              # split (PI, Dec 4)
+    assert not set(cap_n2) & set(cap)
     assert cap[0] == "dpo:aime2024" and not any("aime" in u for u in cap[1:7])                 # PI, Dec 4: MATH-500, IF before the other AIME units
-    assert cap[7:10] == ["rlvr:aime2024", "dpo:aime2025", "rlvr:aime2025"]
-    assert [u.startswith("sft") for u in cap] == [False] * 10 + [True] * 5                     # RL - DPO complete before SFT
+    for q in (cap, cap_n2):                                                                     # no SFT unit before a DPO / RL unit on a lane
+        assert [u.startswith("sft") for u in q] == sorted(u.startswith("sft") for u in q)
     from exp.jobs.F1_capability import BENCH
-    assert sorted(cap) == sorted(f"{c}:{b}" for c in ("sft", "dpo", "rlvr") for b in BENCH)   # all 15 units, once
+    assert sorted(cap + cap_n2) == sorted(f"{c}:{b}" for c in ("sft", "dpo", "rlvr") for b in BENCH)   # all 15 units, once
     for job in first + second:
         f = LAUNCH / "instruct" / f"{job}.sh"
         assert f.exists() or job == "F2", job          # F2-I waits for the Think F2 engine verdict (no launcher yet)
@@ -322,7 +322,7 @@ def test_launcher_dry_runs(tmp_path):
     rc, out, calls = _dry_run(tmp_path / "cap", "CAP.sh", "second")
     assert rc == 0, out
     units = [c for c in calls if "--limit" not in c]
-    assert len(units) == 15 and sum("--limit" in c for c in calls) == 3      # 15 units, one smoke per checkpoint
+    assert len(units) == 10 and sum("--limit" in c for c in calls) == 3      # N6's share of the 15 units, one smoke per checkpoint
     assert units[0].endswith("--ckpt dpo --bench aime2024") and units[1].endswith("--ckpt dpo --bench math500")
     rc, out, again = _dry_run(tmp_path / "cap", "CAP.sh", "second")
     assert rc == 0 and len(again) == len(calls), "finished units are not rerun"
