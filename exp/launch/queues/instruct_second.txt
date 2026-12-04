@@ -4,10 +4,7 @@
 B2
 B6
 CAP
-# Tier 2
-B3
-SYC
-B7
+# Tier 2 (B3, SYC, B7) moved to N2 on Dec 5, before any of them started (instruct_first.txt)
 # Tier 3 (gate passed Dec 3: median 3 pre-answer sentences)
 M3A
 PH

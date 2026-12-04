@@ -1765,6 +1765,7 @@ were known.
   unit: DPO and RL on MATH-500, IFEval and IFBench; then RL AIME 2024, DPO and RL AIME 2025; then SFT in the same order.
 - **Lanes.** After F2-I, N2 goes to the Think session first (B4 base and M2 rescoring) through a handover line. When N2 comes back, the CAP-I units that have not
   started are split over both lanes at a unit boundary.
+- **Later moves (operational, Dec 4 and 5):** N2 took RL AIME 2025 and four SFT units (Dec 4), then B3-I, B6-I (ii) and B7-I (Dec 5), each before it had started on N6.
 - **Unchanged:** every unit, sample count, cap, continuation, sampling setting, score and decision rule.
 
 ### Note to amendment 19 (Dec 4, 2026): reading rules for PH-I, written before PH-I runs
