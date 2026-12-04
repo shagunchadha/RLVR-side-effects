@@ -1,0 +1,32 @@
+[
+ {
+  "id": "M4-stability-rlvr",
+  "claim": "RL directions stable vs DPO's (cos > 0.8)",
+  "estimate": 0.7780679166316986,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "median cosine",
+  "think": "2 of 40 above 0.8; median 0.48 (failed)",
+  "verdict": "25 of 60 above 0.8 (primary layers 11 of 20)",
+  "s3": true
+ },
+ {
+  "id": "M4-stability-sft",
+  "claim": "SFT directions stable vs DPO's (cos > 0.8)",
+  "estimate": 0.3286021649837494,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "median cosine",
+  "think": "2 of 40 above 0.8; median 0.48 (failed)",
+  "verdict": "0 of 60 above 0.8 (primary layers 0 of 20)",
+  "s3": true
+ }
+]
