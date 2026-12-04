@@ -1,15 +1,19 @@
 # F3 continuation units, top to bottom (exp/jobs/F3_continue.py UNITS); re-read after a git pull before every unit.
 # N6 (Dec 1, re-planned by the PI): frozen units, then B4 General, then F4's Mix. F2 pre-empts when ready.
-frozen:sft
-frozen_matched:sft
-frozen:rlvr
-B4:rl_zero_general
-run:F2_N6
-run:F5
+# done: frozen:sft
+# done: frozen_matched:sft
+# done: frozen:rlvr
+# done: B4:rl_zero_general
+# done: run:F2_N6
+# done: run:F5
 # Dec 3: calibration RLVR moved here from N2 so N6 does not idle until the Instruct session takes it (PI can pull it).
-B6:cal__rlvr
+# done: B6:cal__rlvr
 # Dec 3: Mix moved here from N2 (not started) so N6 does not idle until the handover; what is left goes back to N2 then
-F4B4:rl_zero_mix
+# done: F4B4:rl_zero_mix
 # Dec 3 (PI; addendum to the twelfth note): filler after Mix until N6 goes to the Instruct session
 # B4:rl_zero_math removed at the handover on Dec 3 (no saved progress); it stays deferred
 # then N6 goes to the Instruct session (PI, Dec 2 and 3: at the ~20:30 relaunch if it is ready, otherwise 08:00 on Dec 4).
+# Dec 4 (PI; twenty-first note): B4 Math, 246 continuations, on whichever lane the Instruct session frees first (about Dec 6).
+# It is in both F3 queues so either lane can take it, but it runs on ONE lane only, after that lane's handover line.
+# If it is unfinished at Dec 9 it stops, and its comparisons stay "unresolved". It resumes from progress after a relaunch.
+B4:rl_zero_math

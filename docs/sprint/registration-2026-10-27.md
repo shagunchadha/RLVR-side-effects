@@ -1352,3 +1352,13 @@ Written and committed **before any text, answer or statistic of the continued ba
 #### Correction to the twentieth note (Dec 4, 2026, written after the results were read)
 
 The note says "13 of the 79 are A and 66 are D", from the bounds check. That was wrong: the bounds check gives 13 A, and the other 66 were assumed to be D. The stored rows have 13 A, 33 D and 33 from the indeterminate item sets (25 `self_det`, 8 `other_indet`), which enter none of these comparisons. Nothing in the rules or the code depended on the number.
+
+### Twenty-first note to amendment 18 (Dec 4, 2026; PI): B4 Math is scheduled
+
+Written **before any Math generation is continued**.
+
+- **Known when this was written:** every F3 result so far, including base continued, and the bounds of the five comparisons Math still holds open. From the stored original Math texts: 98 A, 35 D and 113 indeterminate generations are capped, and 245 of the 246 already end in repeated text at 16,000 tokens (rough check: fewer than 150 distinct words in the last 4,000 characters).
+- **Decision (PI):** all 246 are continued under F3's rule, on whichever lane the Instruct session frees first after its queues finish (about Dec 6), after a handover line. This replaces the earlier terms for Math in the twelfth note's addenda.
+- **Stop:** if the unit is unfinished at Dec 9, it stops. Its partial continuations are not used, and the five comparisons stay "unresolved" with the bounds in `bounds_final.md`.
+- **If it finishes:** the five comparisons (P(extreme) Math − base, General − Math, Mix − Math; A length General − Math; the length ratio of Math against base) and A length Mix − Math are recomputed on continued rows on both sides, by `f3_summary.py`, as in the twentieth note. Unfinished generations are scored as they stand.
+- **`retok_large`:** D_009_o0 seed 4 (re-encoded 1,066 tokens shorter) is in this unit. Every statistic that uses Math's D lengths is also computed without that one generation (the item then averages its other seeds). The version with it is reported first; a verdict that differs between the two is flagged.

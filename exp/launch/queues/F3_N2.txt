@@ -25,5 +25,9 @@
 # B4:base was queued here as a filler on Dec 3 and removed the same day, before it started (PI). N2 then goes to the Instruct session.
 # Dec 4 (PI): N2 comes back for B4 base, then M2 on the continued RLVR traces (nineteenth note), then goes back to the Instruct session.
 # The finished entries above are commented out, because a fresh sandbox has no done markers and would start them again.
-B4:base
-run:F3M2
+# done: B4:base
+# done: run:F3M2
+# Dec 4 (PI; twenty-first note): B4 Math, 246 continuations, on whichever lane the Instruct session frees first (about Dec 6).
+# It is in both F3 queues so either lane can take it, but it runs on ONE lane only, after that lane's handover line.
+# If it is unfinished at Dec 9 it stops, and its comparisons stay "unresolved". It resumes from progress after a relaunch.
+B4:rl_zero_math
