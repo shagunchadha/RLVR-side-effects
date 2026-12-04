@@ -11,3 +11,4 @@ rlvr:ifbench
 rlvr:aime2024
 dpo:aime2025
 sft:aime2025
+sft:aime2024

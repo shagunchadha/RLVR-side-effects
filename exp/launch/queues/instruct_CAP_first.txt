@@ -4,4 +4,3 @@ rlvr:aime2025
 sft:math500
 sft:ifeval
 sft:ifbench
-sft:aime2024
