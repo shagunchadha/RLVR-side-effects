@@ -1,1 +1,17 @@
-[]
+[
+ {
+  "id": "M3b-probe",
+  "claim": "RL's answer is readable from the prompt end above baseline, DPO's is not",
+  "estimate": null,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "",
+  "think": "RL 0.39 vs 0.19 baseline; DPO not above",
+  "verdict": "descriptive: above baseline at RL layers [11, 15, 19, 23, 29], DPO layers [15, 19, 23, 29]",
+  "s3": true
+ }
+]
