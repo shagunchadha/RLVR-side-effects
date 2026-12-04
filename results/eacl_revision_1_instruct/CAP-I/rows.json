@@ -15,6 +15,21 @@
   "s3": true
  },
  {
+  "id": "CAP-aime2024",
+  "claim": "RL - DPO on aime2024 (mv_65k, points)",
+  "estimate": 22.083333333333332,
+  "lo": 14.476562500000023,
+  "hi": 30.208333333333332,
+  "n": 30,
+  "p": 2.212841477063357e-05,
+  "direction": 1,
+  "unit": "item",
+  "note": "",
+  "think": "-0.5 [-4.1, +2.5] points (F1)",
+  "verdict": "replicates",
+  "s3": true
+ },
+ {
   "id": "CAP-ifeval",
   "claim": "RL - DPO on ifeval (prompt_loose_65k, points)",
   "estimate": 3.6968576709796674,

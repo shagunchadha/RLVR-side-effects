@@ -14,7 +14,58 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 1.4887086007068767e-16
+  "bh": 1.603224646915098e-16
+ },
+ {
+  "id": "CAP-aime2024",
+  "claim": "RL - DPO on aime2024 (mv_65k, points)",
+  "estimate": 22.083333333333332,
+  "lo": 14.476562500000023,
+  "hi": 30.208333333333332,
+  "n": 30,
+  "p": 2.212841477063357e-05,
+  "direction": 1,
+  "unit": "item",
+  "note": "",
+  "think": "-0.5 [-4.1, +2.5] points (F1)",
+  "verdict": "replicates",
+  "s3": true,
+  "job": "CAP-I",
+  "bh": 7.74494516972175e-05
+ },
+ {
+  "id": "CAP-ifeval",
+  "claim": "RL - DPO on ifeval (prompt_loose_65k, points)",
+  "estimate": 3.6968576709796674,
+  "lo": 1.9100431300061615,
+  "hi": 5.545286506469501,
+  "n": 541,
+  "p": 0.0001763334108936288,
+  "direction": null,
+  "unit": "item",
+  "note": "",
+  "think": "",
+  "verdict": "descriptive",
+  "s3": false,
+  "job": "CAP-I",
+  "bh": null
+ },
+ {
+  "id": "CAP-ifbench",
+  "claim": "RL - DPO on ifbench (prompt_loose_65k, points)",
+  "estimate": 2.666666666666667,
+  "lo": 0.33333333333333304,
+  "hi": 5.111111111111112,
+  "n": 300,
+  "p": 0.03682168021521318,
+  "direction": null,
+  "unit": "item",
+  "note": "",
+  "think": "",
+  "verdict": "descriptive",
+  "s3": false,
+  "job": "CAP-I",
+  "bh": null
  },
  {
   "id": "B1-H1",
@@ -31,7 +82,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05656377806928412
+  "bh": 0.05414652259623779
  },
  {
   "id": "B1-H2",
@@ -48,7 +99,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.037752145922603064
+  "bh": 0.03252492571793495
  },
  {
   "id": "B1-H3",
@@ -65,7 +116,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B1",
-  "bh": 0.0419504047429996
+  "bh": 0.038723450531999624
  },
  {
   "id": "B1-H4",
@@ -82,7 +133,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.053699194664857876
+  "bh": 0.05060116420342377
  },
  {
   "id": "B1-readout",
@@ -218,7 +269,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "B8",
-  "bh": 0.08412654403038439
+  "bh": 0.08153803498329565
  },
  {
   "id": "B8-midpoint",
@@ -405,7 +456,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.15051777333807118
+  "bh": 0.1485880582952754
  },
  {
   "id": "B6-iii-ece",
@@ -439,7 +490,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.20408054255748043
+  "bh": 0.2028729653825841
  },
  {
   "id": "F2-steer-RL",
@@ -456,7 +507,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "F2",
-  "bh": 0.0419504047429996
+  "bh": 0.038723450531999624
  },
  {
   "id": "F2-steer-DPO",
@@ -473,7 +524,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "F2",
-  "bh": 0.08432625045724396
+  "bh": 0.08255716827981925
  },
  {
   "id": "F2-patch",
@@ -558,7 +609,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 1.0601565280125543e-08
+  "bh": 1.1417070301673662e-08
  },
  {
   "id": "M2-H3",
@@ -575,7 +626,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 4.067793783205752e-05
+  "bh": 4.380700997298502e-05
  },
  {
   "id": "M2-H2",
