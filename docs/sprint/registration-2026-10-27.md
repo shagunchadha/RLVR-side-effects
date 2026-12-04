@@ -1323,3 +1323,17 @@ Written and committed **before any F6 interval, figure or BH value is computed**
 - **Benjamini–Hochberg:** computed from the same p-values as the Holm values, in exactly the same families (frozen family 1 per comparison and form; frozen family 2, the 8 traits, per comparison; B1 {H1, H2}), with a missing p set to 1 as the frozen code does. The recomputed Holm values must equal the committed ones. For the frozen run this is done on the submitted rows and, beside them, on the F3 rows (top-k 50). BH decides nothing.
 - **B4 base, when it arrives,** enters no figure and no BH family. Its numbers go into the F3 summary (twelfth note), and the F6 summary is checked again then.
 - **Implementation:** `exp/analysis/f6_figures.py` and `exp/analysis/f6_bh.py` → `results/eacl_revision_1/figures/` (PDF, PNG and the plotted values as CSV) and `results/eacl_revision_1/F6/summary.md`. No paper file is touched.
+
+### Nineteenth note to amendment 18 (Dec 4, 2026): M2 cross-scoring on the continued RLVR traces (PI)
+
+Written and committed **before the job is coded or run**. The seventeenth note named M2 as not covered by F3, because it needs a GPU. The PI lets it ride along with B4 base on N2.
+
+- **Known when this was written:** every submitted M2 number; which RLVR traces were cut off and how long their continuations are. No M2 quantity has been computed on a continued trace.
+- **Traces:** the RLVR-written self-report (A) and commonsense (D) traces of the frozen run that were cut off at 4,000 tokens and continued in F3: 8 of the 13 (5 A, 3 D), all ended. The submitted M2 scored them but left them out of every test, because only valid answers count; now they can enter. The other five (B, C, E) enter no M2 statistic and are not scored. The continued texts of these 8 are the same with and without top-k 50, so one scoring covers both versions.
+- **Not covered:** the cut-off SFT-written traces, which enter only descriptive rows. DPO was not continued (0.5%). Those rows stay as submitted.
+- **Scoring:** exactly the submitted M2's (its own functions, bf16, the same token ids for every scorer): the three scorers RLVR, DPO and SFT; the wrap-up words (amendment 4) for RLVR and DPO; KL(RLVR || DPO) with the detail of Gate 1.
+- **Check against the submitted scores:** a continued trace begins with the text the submitted M2 already scored. Over the sentence ends both share, the mean P(switch word) of each scorer must agree with the submitted row to within 0.002 per trace (the submitted RLVR − DPO effect on switch words is 0.031), and the mean KL to within 5%. The last 50 tokens before the old cut are left out, because the cut can change how the final text is split into tokens. If any trace fails, no number is used and the PI is told.
+- **Statistics:** the 8 rows replace the submitted ones, the other 1,834 stay. The submitted summary code (`m2_summary`, `gate1_m2`, `gate1_b2`) runs unchanged on them, after first reproducing the committed M2 numbers on the submitted rows. Every registered M2 test (H1 to H5) and every exploratory row is tabulated old and new; "changed" is the seventeenth note's rule (new estimate outside the submitted CI, or a changed verdict).
+- **Prefix handoff (PH)** used valid frozen traces as prefixes. It is not touched.
+- **Lane and order:** N2, after B4 base, in the F3 queue.
+- **Implementation:** `exp/jobs/F3M2_rescore.py`, `exp/launch/F3M2.sh`, `exp/analysis/f3_m2.py` → `results/eacl_revision_1/F3/m2_rescored.md`.
