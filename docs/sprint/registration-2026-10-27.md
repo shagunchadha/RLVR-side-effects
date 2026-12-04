@@ -1778,3 +1778,19 @@ Known when this was written: B1-I and B5-I (Instruct RL writes less than DPO bef
   - Otherwise: "replicates" if the CI's upper limit is at most 0.2; "opposite (the text)" if its lower limit is at least 0.5; else "does not replicate".
 - **Extremity (F3b):** the continuing-model effect on P(extreme), RL − DPO, is reported per prefix source. The claim replicates only if **both** are above 0.
 - Implementation: `exp/analysis/instruct_ph.py`.
+
+### Note to amendment 19 (Dec 5, 2026): M3a-I build-up, first sentence against full text (PI; before M3a-I runs)
+
+Written before any M3a-I output exists. B1-I has been read; its stored texts gave the sentence positions below.
+
+- **Why.** Section 3 registers "the RL − DPO P(extreme) gap grows from the first to the last tenth of the response". No RL response and 2.6% of DPO
+  responses end a sentence in the first tenth, so it cannot be computed as written (Dec 3 note on Tier 3).
+- **Replacement (PI).** Per response, build-up = P(1) + P(5) of the readout after the **full pre-answer text** minus the same after the **first sentence**. It is averaged
+  over the valid responses of a wording, then RL − DPO, paired by wording over the 48 wordings (percentile bootstrap, 10,000 resamples, seed 20261024; Wilcoxon).
+- **Direction:** the registered one, RL − DPO > 0. "Replicates" if the CI is above 0, "does not replicate" if it includes 0, "opposite" if it is below 0.
+- **Responses with a single readout** (one sentence, so first = full text) have no build-up. They are left out of the estimate and counted per checkpoint. The same test
+  with their build-up set to 0 is reported beside it and decides nothing.
+- **Also reported, not deciding:** the 10-bin table with the number of responses per bin, and each checkpoint's own build-up.
+- **Limit, stated with the result.** The first sentence already covers a good part of a short response, so build-up inside it is not seen. P(extreme) is near its floor on this
+  ladder (about 0.02 to 0.03), which leaves little room for a gap to grow or shrink.
+- **Unchanged:** the settle point, the wrap-up onset and their registered directions.
