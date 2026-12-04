@@ -1348,3 +1348,7 @@ Written and committed **before any text, answer or statistic of the continued ba
 - **Still unresolved, because they need Math:** P(extreme) Math − base, General − Math, Mix − Math; A length General − Math; the length ratio of Math against base. They keep the original caps on both sides for lengths, with bounds recomputed with only Math open.
 - **Unfinished generations** stay in, scored as they stand, as in every other F3 arm. Their lengths are lower bounds, so a ratio against base that rests on them is reported with that caveat and with the number unfinished, per set.
 - **Implementation:** `exp/analysis/f3_summary.py`, full rerun. Every number not involving base must come out as before.
+
+#### Correction to the twentieth note (Dec 4, 2026, written after the results were read)
+
+The note says "13 of the 79 are A and 66 are D", from the bounds check. That was wrong: the bounds check gives 13 A, and the other 66 were assumed to be D. The stored rows have 13 A, 33 D and 33 from the indeterminate item sets (25 `self_det`, 8 `other_indet`), which enter none of these comparisons. Nothing in the rules or the code depended on the number.

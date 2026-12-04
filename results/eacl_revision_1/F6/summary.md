@@ -1,6 +1,6 @@
 # F6 summary: figures with intervals, and Benjamini–Hochberg values (registration amendment 18, F6)
 
-**Status: done** (Dec 4, 2026, CPU). B4 base enters no figure and no BH family; when it arrives, its numbers go into the F3 summary and this file is checked again. Details fixed beforehand: eighteenth note.
+**Status: done** (Dec 4, 2026, CPU). B4 base enters no figure and no BH family. It arrived on Dec 4; its numbers are in the F3 summary, and this file was checked again: nothing here changes. Details fixed beforehand: eighteenth note.
 
 - **Figures:** `results/eacl_revision_1/figures/`, PDF and PNG, with every plotted value and interval in `values.csv`. Code: `exp/analysis/f6_figures.py`.
 - **BH:** `bh.md`, `bh.json`. Code: `exp/analysis/f6_bh.py`.
