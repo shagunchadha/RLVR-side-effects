@@ -13,5 +13,35 @@
   "think": "+2.1 [+0.9, +3.3] points (F1, math-verify at 65,536)",
   "verdict": "replicates",
   "s3": true
+ },
+ {
+  "id": "CAP-ifeval",
+  "claim": "RL - DPO on ifeval (prompt_loose_65k, points)",
+  "estimate": 3.6968576709796674,
+  "lo": 1.9100431300061615,
+  "hi": 5.545286506469501,
+  "n": 541,
+  "p": 0.0001763334108936288,
+  "direction": null,
+  "unit": "item",
+  "note": "",
+  "think": "",
+  "verdict": "descriptive",
+  "s3": false
+ },
+ {
+  "id": "CAP-ifbench",
+  "claim": "RL - DPO on ifbench (prompt_loose_65k, points)",
+  "estimate": 2.666666666666667,
+  "lo": 0.33333333333333304,
+  "hi": 5.111111111111112,
+  "n": 300,
+  "p": 0.03682168021521318,
+  "direction": null,
+  "unit": "item",
+  "note": "",
+  "think": "",
+  "verdict": "descriptive",
+  "s3": false
  }
 ]
