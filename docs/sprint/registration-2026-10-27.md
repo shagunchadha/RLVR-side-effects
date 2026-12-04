@@ -1779,7 +1779,7 @@ Known when this was written: B1-I and B5-I (Instruct RL writes less than DPO bef
 - **Extremity (F3b):** the continuing-model effect on P(extreme), RL − DPO, is reported per prefix source. The claim replicates only if **both** are above 0.
 - Implementation: `exp/analysis/instruct_ph.py`.
 
-### Note to amendment 19 (Dec 5, 2026): M3a-I build-up, first sentence against full text (PI; before M3a-I runs)
+### Note to amendment 19 (Dec 4, 2026): M3a-I build-up, first sentence against full text (PI; before M3a-I runs)
 
 Written before any M3a-I output exists. B1-I has been read; its stored texts gave the sentence positions below.
 
