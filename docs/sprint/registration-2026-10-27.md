@@ -1362,3 +1362,13 @@ Written **before any Math generation is continued**.
 - **Stop:** if the unit is unfinished at Dec 9, it stops. Its partial continuations are not used, and the five comparisons stay "unresolved" with the bounds in `bounds_final.md`.
 - **If it finishes:** the five comparisons (P(extreme) Math − base, General − Math, Mix − Math; A length General − Math; the length ratio of Math against base) and A length Mix − Math are recomputed on continued rows on both sides, by `f3_summary.py`, as in the twentieth note. Unfinished generations are scored as they stand.
 - **`retok_large`:** D_009_o0 seed 4 (re-encoded 1,066 tokens shorter) is in this unit. Every statistic that uses Math's D lengths is also computed without that one generation (the item then averages its other seeds). The version with it is reported first; a verdict that differs between the two is flagged.
+
+### Twenty-second note to amendment 18 (Dec 5, 2026; PI): B4 Math split across N2 and N6
+
+Written before any Math generation is continued.
+
+- **Change (PI):** both lanes came to this session (handover lines on `eacl_revision_1_instruct`: N6 at 09:15 IST, N2 at 17:06 IST). The PI asked for B4 Math to be split across both lanes instead of running on one.
+- **How it is split:** two parts, `B4:rl_zero_math.p1of2` on N2 and `B4:rl_zero_math.p2of2` on N6 (`exp/jobs/F3_continue.py`, `PARTS`). Part 1 has the 1st, 3rd, 5th, … capped generations in the stored source order, and part 2 has the rest: 123 each. The order is fixed by the stored shard, so the split doesn't depend on any outcome. Alternating positions spreads A, D and indeterminate items over both parts.
+- **What does not change:** each request keeps its own seed (1,000,000 + seed, then 2,000,000 + seed), sampling, stop strings and caps. So the split changes no request; it changes only which GPU runs it, and which other requests share its batch, as a relaunch already does. Each part writes its own shard, and the analysis joins the two before computing anything. It uses Math only when **both** parts are finished.
+- **Stop:** unchanged from the twenty-first note. If either part is unfinished at Dec 9, both stop. No partial continuation is used, and the five comparisons stay "unresolved" with the bounds in `bounds_final.md`.
+- **`retok_large`:** D_009_o0 seed 4 is in one of the parts. The with/without rule of the twenty-first note applies to the joined data.

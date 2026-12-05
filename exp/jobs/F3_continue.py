@@ -71,10 +71,14 @@ UNITS = {
 }
 # B3: only the two SFT arms above 1% (no reasoning-cap instruction); the capped arms' cap hits are 0.4% (not continued)
 B3_ARMS = {(False, "strict"), (False, "bare")}
+# Dec 5 (PI; twenty-second note): a unit can be split across lanes. A part runs every n-th capped generation of its
+# unit (source order, offset i), with the same seeds, sampling and caps (each request has its own seed, so splitting
+# changes no request); each part writes its own shard, and the analysis joins the parts.
+PARTS = {"B4:rl_zero_math.p1of2": ("B4:rl_zero_math", 0, 2), "B4:rl_zero_math.p2of2": ("B4:rl_zero_math", 1, 2)}
 
 
 def add_args(p):
-    p.add_argument("--unit", required=True, choices=list(UNITS))
+    p.add_argument("--unit", required=True, choices=list(UNITS) + list(PARTS))
     p.add_argument("--cap1", type=int, default=CAP1, help="smoke only")
     p.add_argument("--cap2", type=int, default=CAP_TOTAL, help="smoke only")
     p.add_argument("--limit", type=int, default=None, help="smoke: first N capped generations")
@@ -188,7 +192,8 @@ def keyof(r):
 
 
 def job_config(unit, sampling, stop, src, n, a):
-    return {"job": "F3", "unit": unit, "source": src, "ckpt": list(C.ckpt(UNITS[unit][1])), "n_capped": n,
+    part = {"part": {"of_unit": PARTS[unit][0], "offset": PARTS[unit][1], "every": PARTS[unit][2]}} if unit in PARTS else {}
+    return {"job": "F3", "unit": unit, **part, "source": src, "ckpt": list(C.ckpt(UNITS[PARTS[unit][0] if unit in PARTS else unit][1])), "n_capped": n,
             "sampling": sampling, "stop": stop, "cap1": a.cap1, "cap2": a.cap2, "limit": a.limit,
             **({"smoke_new": a.smoke_new} if getattr(a, "smoke_new", None) else {}),
             "continuation": {"mode": "continue own tokens (stored ids, else re-tokenized text)", "seed_a": SEED_A,
@@ -199,12 +204,15 @@ def job_config(unit, sampling, stop, src, n, a):
 def run(args, llm=None, tok=None, generate_fn=None, donor_tok=None):
     a = args.job_args
     unit = a.unit
-    kind, ck, arm = UNITS[unit][:3]
+    base = PARTS[unit][0] if unit in PARTS else unit
+    kind, ck, arm = UNITS[base][:3]
     repo, sha = C.ckpt(ck)
     tok = tok or H.load_tokenizer(repo, sha)
     if unit.startswith("frozen_matched") and donor_tok is None:        # the matched run used DPO's chat template (same vocab)
         donor_tok = H.load_tokenizer(*C.ckpt("dpo"))
-    reqs, sampling, stop, src = requests(unit, tok, donor_tok)
+    reqs, sampling, stop, src = requests(base, tok, donor_tok)
+    if unit in PARTS:
+        reqs = reqs[PARTS[unit][1]::PARTS[unit][2]]
     reqs = reqs[: a.limit]
     if generate_fn is not None:
         sampling = {**sampling, "source": "test"}

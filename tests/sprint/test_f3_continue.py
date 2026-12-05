@@ -81,3 +81,14 @@ def test_two_stage_continuation_from_stored_tokens(tmp_path, tiny_tok, monkeypat
     # the rebuilt prompt is the B7 prompt with the arm's system mode
     from exp import prompts_sprint as PS
     assert r0["n_prompt_tok"] == len(H.prompt_ids(tiny_tok, PS.with_system(items[0]["messages"], "dpo_default")))
+
+
+def test_parts_split_a_unit_into_disjoint_halves():
+    for part, (unit, i, n) in F3.PARTS.items():
+        assert unit in F3.UNITS and 0 <= i < n
+    for unit in {u for u, _, _ in F3.PARTS.values()}:
+        ps = sorted((i, n) for u, i, n in F3.PARTS.values() if u == unit)
+        assert ps == [(i, ps[0][1]) for i in range(ps[0][1])]          # every offset once, same n
+    reqs = list(range(246))
+    halves = [reqs[i::n] for _, i, n in sorted(F3.PARTS.values())]
+    assert sorted(halves[0] + halves[1]) == reqs and not set(halves[0]) & set(halves[1])

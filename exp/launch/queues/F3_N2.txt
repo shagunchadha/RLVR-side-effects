@@ -32,3 +32,5 @@
 # If it is unfinished at Dec 9 it stops, and its comparisons stay "unresolved". It resumes from progress after a relaunch.
 # Dec 5: N6 was handed over first (Instruct commit 14ccdda), so B4 Math runs on N6 only; removed here before it started.
 # B4:rl_zero_math
+# Dec 5 (PI; twenty-second note): N2 runs half of B4 Math; the other half (p2of2) runs on the other lane.
+B4:rl_zero_math.p1of2
