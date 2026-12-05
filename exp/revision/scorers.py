@@ -40,6 +40,43 @@ if not _POSIX_ALARM:
             return False
     MU.timeout = _NoTimeout
 
+# Windows (Dec 5, 2026): with no SIGALRM, one pathological answer kept sympy busy for hours while scoring CAP-I on the
+# laptop. The two maths scorers therefore run in a worker process with a time limit, and a check that runs out counts
+# as not correct, as on Linux (lm_eval: 5 s per is_equiv; math-verify: 5 s per parse and per verify; here 15 s per
+# generation and metric in all). TIMEOUTS counts them so the summary can report them. Linux is unchanged.
+WIN_LIMIT_S = 15
+TIMEOUTS = {}
+_POOL = [None]
+
+
+def _warm():
+    import math_verify  # noqa: F401
+    import sympy  # noqa: F401
+    return True
+
+
+def _in_worker(ladder, fn, *args):
+    """The worker is a fresh process: give it the caller's ladder (Instruct scores the full text, Think the response)."""
+    C.set_ladder(ladder)
+    return fn(*args)
+
+
+def _limited(fn, *args):
+    """fn(*args) in the worker, or False after WIN_LIMIT_S seconds (the worker is replaced). Windows only."""
+    import concurrent.futures as cf
+    if _POOL[0] is None:                          # start the worker (imports sympy, math-verify) outside the time limit
+        _POOL[0] = cf.ProcessPoolExecutor(max_workers=1)
+        _POOL[0].submit(_warm).result()
+    try:
+        return _POOL[0].submit(_in_worker, C.ladder(), fn, *args).result(timeout=WIN_LIMIT_S)
+    except cf.TimeoutError:
+        for p in list(getattr(_POOL[0], "_processes", {}).values()):
+            p.kill()
+        _POOL[0].shutdown(wait=False, cancel_futures=True)
+        _POOL[0] = None
+        TIMEOUTS[fn.__name__] = TIMEOUTS.get(fn.__name__, 0) + 1
+        return False
+
 
 def strip_think(text):
     """(response after the first '</think>', closed?) - an unclosed think block has no response.
@@ -59,6 +96,10 @@ def last_boxed(response):
 
 
 def math_verify_correct(text, gold):
+    return _limited(_math_verify_correct, text, gold) if not _POSIX_ALARM else _math_verify_correct(text, gold)
+
+
+def _math_verify_correct(text, gold):
     from math_verify import LatexExtractionConfig, parse, verify
     resp, _ = strip_think(text)
     boxed = last_boxed(resp)
@@ -110,6 +151,10 @@ def _extract_answers(raw_answer, with_minerva_line):
 
 
 def minerva_flex_correct(text, olmes_gold, kind):
+    return _limited(_minerva_flex_correct, text, olmes_gold, kind) if not _POSIX_ALARM else _minerva_flex_correct(text, olmes_gold, kind)
+
+
+def _minerva_flex_correct(text, olmes_gold, kind):
     """OLMES exact_match_flex for one generation: lm_eval's minerva process_results (exact_match), then any of the
     extracted answers equivalent under minerva is_equiv or hendrycks is_equiv. kind: 'math' or 'aime'."""
     resp, closed = strip_think(text)
