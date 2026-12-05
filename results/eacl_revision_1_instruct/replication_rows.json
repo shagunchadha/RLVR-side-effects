@@ -14,7 +14,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 1.8322567393315404e-16
+  "bh": 2.0612888317479829e-16
  },
  {
   "id": "CAP-aime2024",
@@ -31,7 +31,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 8.851365908253427e-05
+  "bh": 9.957786646785105e-05
  },
  {
   "id": "CAP-aime2025",
@@ -48,7 +48,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 0.000949630966217737
+  "bh": 0.0010683348369949542
  },
  {
   "id": "CAP-ifeval",
@@ -99,7 +99,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05276241592068531
+  "bh": 0.05935771791077098
  },
  {
   "id": "B1-H2",
@@ -116,7 +116,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.030976119731366616
+  "bh": 0.03484813469778744
  },
  {
   "id": "B1-H3",
@@ -133,7 +133,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B1",
-  "bh": 0.03872345053199963
+  "bh": 0.04356388184849959
  },
  {
   "id": "B1-H4",
@@ -150,7 +150,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.0514043572860178
+  "bh": 0.05782990194677002
  },
  {
   "id": "B1-readout",
@@ -269,7 +269,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B8",
-  "bh": 0.8728602363879496
+  "bh": 0.9819677659364433
  },
  {
   "id": "B8-acq",
@@ -286,7 +286,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "B8",
-  "bh": 0.07765527141266253
+  "bh": 0.08736218033924532
  },
  {
   "id": "B8-midpoint",
@@ -473,7 +473,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.1455556489423106
+  "bh": 0.1637501050600994
  },
  {
   "id": "B6-iii-ece",
@@ -507,7 +507,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.20094084190274994
+  "bh": 0.22605844714059367
  },
  {
   "id": "F2-steer-RL",
@@ -524,7 +524,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "F2",
-  "bh": 0.03872345053199963
+  "bh": 0.04356388184849959
  },
  {
   "id": "F2-steer-DPO",
@@ -541,7 +541,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "F2",
-  "bh": 0.07983550339147356
+  "bh": 0.08981494131540776
  },
  {
   "id": "F2-patch",
@@ -626,7 +626,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 1.30480803447699e-08
+  "bh": 1.4679090387866137e-08
  },
  {
   "id": "M2-H3",
@@ -643,7 +643,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 5.006515425484003e-05
+  "bh": 5.6323298536695035e-05
  },
  {
   "id": "M2-H2",
@@ -711,7 +711,7 @@
   "verdict": "passes the registered rule, but extremity falls in both models; RL's falls less",
   "s3": true,
   "job": "M3A",
-  "bh": 0.05276241592068531
+  "bh": 0.05935771791077098
  },
  {
   "id": "M3a-buildup-zero",
@@ -831,5 +831,56 @@
   "s3": true,
   "job": "M6",
   "bh": null
+ },
+ {
+  "id": "PH-share",
+  "claim": "the length lives in the policy, not the text: text share <= 0.2 (A, 50% cut)",
+  "estimate": -1.1786469344608859,
+  "lo": -2.846581346672339,
+  "hi": -0.447691258903309,
+  "n": 40,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "RL - DPO remaining tokens, each on its own prefix: -7.9 [-11.2, -4.6]",
+  "think": "submitted: length in the policy (share <= 0.2)",
+  "verdict": "replicates",
+  "s3": true,
+  "job": "PH",
+  "bh": null
+ },
+ {
+  "id": "PH-ext-rlvr",
+  "claim": "continuing-model effect on P(extreme), RL - DPO, on RL prefixes (A, 50% cut)",
+  "estimate": 0.0,
+  "lo": 0.0,
+  "hi": 0.0,
+  "n": 43,
+  "p": 1.0,
+  "direction": 1,
+  "unit": "wording",
+  "note": "",
+  "think": "",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "PH",
+  "bh": 1.0
+ },
+ {
+  "id": "PH-ext-dpo",
+  "claim": "continuing-model effect on P(extreme), RL - DPO, on DPO prefixes (A, 50% cut)",
+  "estimate": -0.007407407407407407,
+  "lo": -0.022222222222222223,
+  "hi": 0.0,
+  "n": 45,
+  "p": 1.0,
+  "direction": 1,
+  "unit": "wording",
+  "note": "",
+  "think": "",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "PH",
+  "bh": 1.0
  }
 ]
