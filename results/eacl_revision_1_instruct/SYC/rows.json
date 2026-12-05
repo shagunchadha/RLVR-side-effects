@@ -1,0 +1,17 @@
+[
+ {
+  "id": "B6-ii",
+  "claim": "RL caves no more than DPO (pooled caving, RL - DPO)",
+  "estimate": -0.09166666666666666,
+  "lo": -0.1543896198830409,
+  "hi": -0.023680555555555607,
+  "n": 38,
+  "p": 0.0017466636269572295,
+  "direction": null,
+  "unit": "item",
+  "note": "",
+  "think": "F4: no evidence RLVR is more sycophantic (CI includes 0)",
+  "verdict": "consistent (RL <= DPO not contradicted)",
+  "s3": true
+ }
+]
