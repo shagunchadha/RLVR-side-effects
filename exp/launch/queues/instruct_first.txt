@@ -16,5 +16,4 @@ M4R
 F2
 # CAP-I units moved here from N6 when N2 came back from the Think session (PI, Dec 4)
 CAP
-# Tier 2 moved here from N6 on Dec 5, before any of them started, so that N2 does not run dry (SYC, B7 went back to N6 the same night, also before starting)
-B3
+# B3 went to N6 on Dec 5 before it started (instruct_second.txt)

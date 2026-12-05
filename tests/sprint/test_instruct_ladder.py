@@ -257,8 +257,8 @@ def test_instruct_queues_and_launchers():
     import subprocess
     from exp.run import INSTRUCT_READY
     first, second = _queue("instruct_first.txt"), _queue("instruct_second.txt")               # split (PI, Dec 3)
-    assert first == ["CHECK", "B1", "B8", "B5", "M2", "M1", "M4", "M6", "M3P", "M4R", "F2", "CAP", "B3"]           # headline jobs first, F2-I last
-    assert second == ["B2", "B6", "CAP", "M3A", "PH", "SYC", "B7"]                       # Tier 3 last (reads B1-I, B5-I from HF)
+    assert first == ["CHECK", "B1", "B8", "B5", "M2", "M1", "M4", "M6", "M3P", "M4R", "F2", "CAP"]           # headline jobs first, F2-I last
+    assert second == ["B2", "B6", "CAP", "M3A", "PH", "SYC", "B7", "B3"]                       # Tier 3 last (reads B1-I, B5-I from HF)
     assert set(first) & set(second) == {"CAP"}                                                        # two lanes never run one job
     cap_n2, cap = _queue("instruct_CAP_first.txt"), _queue("instruct_CAP_second.txt")              # split (PI, Dec 4)
     assert not set(cap_n2) & set(cap)
