@@ -1803,4 +1803,4 @@ Written before any M3a-I output exists. B1-I has been read; its stored texts gav
 
 The row passes its registered test (RL − DPO build-up +0.0043 [+0.0015, +0.0078]), but P(extreme) **falls** from the first sentence to the full text in both models: RL −0.004
 [−0.008, −0.001], DPO −0.009 [−0.016, −0.003]. There is no build-up to compare. Following the PI's rule for the B5-I slope row, it is reported as "passes the registered rule, but
-extremity falls in both models; RL's falls less", **not as a replication**. The estimate, its CI and the rule are unchanged. The PI may overrule this wording.
+extremity falls in both models; RL's falls less", **not as a replication**. The estimate, its CI and the rule are unchanged. Wording approved by the PI on Dec 5.
