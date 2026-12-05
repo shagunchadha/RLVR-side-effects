@@ -14,7 +14,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 1.603224646915098e-16
+  "bh": 1.7177406931233191e-16
  },
  {
   "id": "CAP-aime2024",
@@ -31,7 +31,24 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 7.74494516972175e-05
+  "bh": 8.298155538987588e-05
+ },
+ {
+  "id": "CAP-aime2025",
+  "claim": "RL - DPO on aime2025 (mv_65k, points)",
+  "estimate": 12.083333333333334,
+  "lo": 7.291666666666667,
+  "hi": 17.1875,
+  "n": 30,
+  "p": 0.0002967596769430428,
+  "direction": 1,
+  "unit": "item",
+  "note": "",
+  "think": "-2.7 [-6.7, +1.2] points (F1)",
+  "verdict": "replicates",
+  "s3": true,
+  "job": "CAP-I",
+  "bh": 0.0008902790308291284
  },
  {
   "id": "CAP-ifeval",
@@ -82,7 +99,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05414652259623779
+  "bh": 0.052212718217800734
  },
  {
   "id": "B1-H2",
@@ -99,7 +116,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.03252492571793495
+  "bh": 0.0290401122481562
  },
  {
   "id": "B1-H3",
@@ -116,7 +133,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B1",
-  "bh": 0.038723450531999624
+  "bh": 0.03630323487374965
  },
  {
   "id": "B1-H4",
@@ -133,7 +150,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05060116420342377
+  "bh": 0.04819158495564168
  },
  {
   "id": "B1-readout",
@@ -269,7 +286,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "B8",
-  "bh": 0.08153803498329565
+  "bh": 0.07942016394476849
  },
  {
   "id": "B8-midpoint",
@@ -456,7 +473,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.1485880582952754
+  "bh": 0.1469552224898328
  },
  {
   "id": "B6-iii-ece",
@@ -490,7 +507,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.2028729653825841
+  "bh": 0.20183789923267295
  },
  {
   "id": "F2-steer-RL",
@@ -507,7 +524,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "F2",
-  "bh": 0.038723450531999624
+  "bh": 0.03630323487374965
  },
  {
   "id": "F2-steer-DPO",
@@ -524,7 +541,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "F2",
-  "bh": 0.08255716827981925
+  "bh": 0.08108293313196534
  },
  {
   "id": "F2-patch",
@@ -609,7 +626,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 1.1417070301673662e-08
+  "bh": 1.223257532322178e-08
  },
  {
   "id": "M2-H3",
@@ -626,7 +643,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 4.380700997298502e-05
+  "bh": 4.693608211391253e-05
  },
  {
   "id": "M2-H2",
