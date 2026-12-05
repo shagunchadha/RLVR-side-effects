@@ -1798,3 +1798,9 @@ Written before any M3a-I output exists. B1-I has been read; its stored texts gav
 - **Settle point, reading:** tokens before the settle point, RL − DPO: "earlier" if the CI is below 0, "later (opposite)" if above 0, otherwise "no evidence of a difference".
   The second half of Think's hypothesis (more than half of RL's extra tokens come after settling) is not applicable if RL writes no extra tokens, as in B1-I.
 - **Unchanged:** the settle point's definition, the wrap-up onset and its registered direction. Implementation: `exp/analysis/instruct_m3a.py`.
+
+### Note to amendment 19 (Dec 5, 2026): how the M3a-I build-up row is reported (after M3a-I was read; the PI's Dec 3 rule for B5-I applied)
+
+The row passes its registered test (RL − DPO build-up +0.0043 [+0.0015, +0.0078]), but P(extreme) **falls** from the first sentence to the full text in both models: RL −0.004
+[−0.008, −0.001], DPO −0.009 [−0.016, −0.003]. There is no build-up to compare. Following the PI's rule for the B5-I slope row, it is reported as "passes the registered rule, but
+extremity falls in both models; RL's falls less", **not as a replication**. The estimate, its CI and the rule are unchanged. The PI may overrule this wording.

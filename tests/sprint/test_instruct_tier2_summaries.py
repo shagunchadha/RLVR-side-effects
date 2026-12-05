@@ -249,6 +249,8 @@ def _m3a_rows(ck, grow, one_every):
 
 def test_m3a_summary(roots):
     from exp.analysis import instruct_m3a as M
+    assert M.buildup_verdict("replicates", 0.01) == "replicates" and M.buildup_verdict("opposite", -0.1) == "opposite"
+    assert M.buildup_verdict("replicates", -0.004).startswith("passes the registered rule, but extremity falls")
     for ck, g, k in (("sft", 0.0, 0), ("dpo", 0.02, 10), ("rlvr", 0.10, 4)):                       # RL: 5 of 20 seeds one sentence, DPO: 2 of 20
         _shard(roots, "M3", ck, _m3a_rows(ck, g, k))
     assert M.main(["--no-fetch"]) == 0

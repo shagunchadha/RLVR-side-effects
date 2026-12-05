@@ -14,7 +14,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 1.7177406931233191e-16
+  "bh": 1.8322567393315404e-16
  },
  {
   "id": "CAP-aime2024",
@@ -31,7 +31,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 8.298155538987588e-05
+  "bh": 8.851365908253427e-05
  },
  {
   "id": "CAP-aime2025",
@@ -48,7 +48,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 0.0008902790308291284
+  "bh": 0.000949630966217737
  },
  {
   "id": "CAP-ifeval",
@@ -99,7 +99,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.052212718217800734
+  "bh": 0.05276241592068531
  },
  {
   "id": "B1-H2",
@@ -116,7 +116,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.0290401122481562
+  "bh": 0.030976119731366616
  },
  {
   "id": "B1-H3",
@@ -133,7 +133,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B1",
-  "bh": 0.03630323487374965
+  "bh": 0.03872345053199963
  },
  {
   "id": "B1-H4",
@@ -150,7 +150,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.04819158495564168
+  "bh": 0.0514043572860178
  },
  {
   "id": "B1-readout",
@@ -286,7 +286,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "B8",
-  "bh": 0.07942016394476849
+  "bh": 0.07765527141266253
  },
  {
   "id": "B8-midpoint",
@@ -473,7 +473,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.1469552224898328
+  "bh": 0.1455556489423106
  },
  {
   "id": "B6-iii-ece",
@@ -507,7 +507,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.20183789923267295
+  "bh": 0.20094084190274994
  },
  {
   "id": "F2-steer-RL",
@@ -524,7 +524,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "F2",
-  "bh": 0.03630323487374965
+  "bh": 0.03872345053199963
  },
  {
   "id": "F2-steer-DPO",
@@ -541,7 +541,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "F2",
-  "bh": 0.08108293313196534
+  "bh": 0.07983550339147356
  },
  {
   "id": "F2-patch",
@@ -626,7 +626,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 1.223257532322178e-08
+  "bh": 1.30480803447699e-08
  },
  {
   "id": "M2-H3",
@@ -643,7 +643,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 4.693608211391253e-05
+  "bh": 5.006515425484003e-05
  },
  {
   "id": "M2-H2",
@@ -694,6 +694,91 @@
   "verdict": "descriptive: above baseline at RL layers [11, 15, 19, 23, 29], DPO layers [15, 19, 23, 29]",
   "s3": true,
   "job": "M3",
+  "bh": null
+ },
+ {
+  "id": "M3a-buildup",
+  "claim": "the RL - DPO P(extreme) gap grows from the first sentence to the full text",
+  "estimate": 0.004330345756650614,
+  "lo": 0.0014684385967823719,
+  "hi": 0.0077796099141081865,
+  "n": 48,
+  "p": 0.03627416094547115,
+  "direction": 1,
+  "unit": "wording",
+  "note": "one-sentence responses excluded: RL 58 of 960, DPO 14 of 960",
+  "think": "",
+  "verdict": "passes the registered rule, but extremity falls in both models; RL's falls less",
+  "s3": true,
+  "job": "M3A",
+  "bh": 0.05276241592068531
+ },
+ {
+  "id": "M3a-buildup-zero",
+  "claim": "the same with one-sentence responses at 0 (decides nothing)",
+  "estimate": 0.004342291666666667,
+  "lo": 0.0015023791666666667,
+  "hi": 0.007827538541666665,
+  "n": 48,
+  "p": 0.03268020940929196,
+  "direction": null,
+  "unit": "wording",
+  "note": "",
+  "think": "",
+  "verdict": "descriptive",
+  "s3": false,
+  "job": "M3A",
+  "bh": null
+ },
+ {
+  "id": "M3a-settle",
+  "claim": "RL settles its answer at a similar or earlier point (tokens before settling, RL - DPO)",
+  "estimate": 0.14375851034858433,
+  "lo": -1.6380486509753749,
+  "hi": 1.8418875303685074,
+  "n": 48,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "total pre-answer tokens RL - DPO -19.6 [-21.2, -18.0]: the extra-token half is not applicable (RL writes no extra tokens)",
+  "think": "failed: RLVR settles later",
+  "verdict": "no evidence of a difference",
+  "s3": true,
+  "job": "M3A",
+  "bh": null
+ },
+ {
+  "id": "M3a-wrapup",
+  "claim": "extremity grows after the wrap-up onset more for RL (So/Therefore/Thus/Final)",
+  "estimate": null,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "onset with text after it: RL 1, DPO 9; no onset: RL 959, DPO 951",
+  "think": "",
+  "verdict": "no data (too few onsets)",
+  "s3": true,
+  "job": "M3A",
+  "bh": null
+ },
+ {
+  "id": "M3a-wrapup-noso",
+  "claim": "extremity grows after the wrap-up onset more for RL (without So)",
+  "estimate": null,
+  "lo": null,
+  "hi": null,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "onset with text after it: RL 1, DPO 6; no onset: RL 959, DPO 954",
+  "think": "",
+  "verdict": "no data (too few onsets)",
+  "s3": true,
+  "job": "M3A",
   "bh": null
  },
  {

@@ -32,6 +32,13 @@ def build_up(r, fill=None):
     return e[-1] - e[0] if len(e) > 1 else fill
 
 
+def buildup_verdict(v, rl_own):
+    """As the PI ruled for B5's slope row (Dec 3): passing the registered difference test is not a replication when nothing builds up."""
+    if v == "replicates" and rl_own <= 0:
+        return "passes the registered rule, but extremity falls in both models; RL's falls less"
+    return v
+
+
 def excluded_table(A):
     out = ["| checkpoint | valid responses | one sentence only (excluded) | share excluded | wordings with every response excluded | mean sentences per response |",
            "|---|---|---|---|---|---|"]
@@ -53,6 +60,7 @@ def analyse(A):
     note = f"one-sentence responses excluded: RL {n1['rlvr']} of {len(A['rlvr'])}, DPO {n1['dpo']} of {len(A['dpo'])}"
     R.append(IC.row("M3a-buildup", "the RL - DPO P(extreme) gap grows from the first sentence to the full text", SC.paired(b["rlvr"], b["dpo"], "M3AI|buildup"),
                     +1, "wording", note))
+    R[-1]["verdict"] = buildup_verdict(R[-1]["verdict"], float(np.mean(list(b["rlvr"].values()))))
     R.append(IC.row("M3a-buildup-zero", "the same with one-sentence responses at 0 (decides nothing)", SC.paired(z["rlvr"], z["dpo"], "M3AI|buildup0"), None, "wording"))
     st = {ck: M3S.by_unit(A[ck], lambda r: r["sent_tok"][r["settle_sent"]] if r["settled"] and r["settle_sent"] is not None else None) for ck in CKS}
     s = SC.paired(st["rlvr"], st["dpo"], "M3AI|settle")
