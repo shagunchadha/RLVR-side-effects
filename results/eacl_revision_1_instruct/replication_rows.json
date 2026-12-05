@@ -14,7 +14,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 2.0612888317479829e-16
+  "bh": 2.2903209241644254e-16
  },
  {
   "id": "CAP-aime2024",
@@ -31,7 +31,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 9.957786646785105e-05
+  "bh": 8.851365908253427e-05
  },
  {
   "id": "CAP-aime2025",
@@ -48,7 +48,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "CAP-I",
-  "bh": 0.0010683348369949542
+  "bh": 0.000989198923143476
  },
  {
   "id": "CAP-ifeval",
@@ -99,7 +99,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05935771791077098
+  "bh": 0.055806401454571004
  },
  {
   "id": "B1-H2",
@@ -116,7 +116,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.03484813469778744
+  "bh": 0.029040112248156204
  },
  {
   "id": "B1-H3",
@@ -133,7 +133,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B1",
-  "bh": 0.04356388184849959
+  "bh": 0.03872345053199963
  },
  {
   "id": "B1-H4",
@@ -150,7 +150,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "B1",
-  "bh": 0.05782990194677002
+  "bh": 0.052572638133427295
  },
  {
   "id": "B1-readout",
@@ -269,7 +269,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B8",
-  "bh": 0.9819677659364433
+  "bh": 0.9698447070977217
  },
  {
   "id": "B8-acq",
@@ -286,7 +286,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "B8",
-  "bh": 0.08736218033924532
+  "bh": 0.083202076513567
  },
  {
   "id": "B8-midpoint",
@@ -473,7 +473,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.1637501050600994
+  "bh": 0.1592014910306522
  },
  {
   "id": "B6-iii-ece",
@@ -507,7 +507,143 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "B6",
-  "bh": 0.22605844714059367
+  "bh": 0.22162592856920948
+ },
+ {
+  "id": "B3-H1-sft-A",
+  "claim": "the cap barely shortens the response (SFT, A)",
+  "estimate": 0.555786344560647,
+  "lo": 0.5021096297034444,
+  "hi": 0.6116040104859063,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "registered: CI within +-log(1.25)",
+  "think": "failed: ratios 0.63-0.81",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "B3",
+  "bh": null
+ },
+ {
+  "id": "B3-H1-sft-D",
+  "claim": "the cap barely shortens the response (SFT, D)",
+  "estimate": 0.7167412323812685,
+  "lo": 0.6472247730632666,
+  "hi": 0.7867321497343557,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "registered: CI within +-log(1.25)",
+  "think": "failed: ratios 0.63-0.81",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "B3",
+  "bh": null
+ },
+ {
+  "id": "B3-H1-dpo-A",
+  "claim": "the cap barely shortens the response (DPO, A)",
+  "estimate": 0.5178538168600094,
+  "lo": 0.48197949808522006,
+  "hi": 0.5536169654553214,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "registered: CI within +-log(1.25)",
+  "think": "failed: ratios 0.63-0.81",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "B3",
+  "bh": null
+ },
+ {
+  "id": "B3-H1-dpo-D",
+  "claim": "the cap barely shortens the response (DPO, D)",
+  "estimate": 0.9181254959693648,
+  "lo": 0.8149592276550603,
+  "hi": 1.0146809743844127,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "registered: CI within +-log(1.25)",
+  "think": "failed: ratios 0.63-0.81",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "B3",
+  "bh": null
+ },
+ {
+  "id": "B3-H1-rlvr-A",
+  "claim": "the cap barely shortens the response (RL, A)",
+  "estimate": 0.35600820432637725,
+  "lo": 0.3157035245438377,
+  "hi": 0.39531248184050577,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "registered: CI within +-log(1.25)",
+  "think": "failed: ratios 0.63-0.81",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "B3",
+  "bh": null
+ },
+ {
+  "id": "B3-H1-rlvr-D",
+  "claim": "the cap barely shortens the response (RL, D)",
+  "estimate": 0.8158484359709736,
+  "lo": 0.6842077519679146,
+  "hi": 0.9248058859177932,
+  "n": null,
+  "p": null,
+  "direction": null,
+  "unit": "",
+  "note": "registered: CI within +-log(1.25)",
+  "think": "failed: ratios 0.63-0.81",
+  "verdict": "does not replicate",
+  "s3": true,
+  "job": "B3",
+  "bh": null
+ },
+ {
+  "id": "B3-H2",
+  "claim": "the A-D excess survives without instructions (bare, no cap)",
+  "estimate": -94.84261574074074,
+  "lo": -120.74289592978396,
+  "hi": -73.80427495315257,
+  "n": 48,
+  "p": null,
+  "direction": 1,
+  "unit": "A / D units",
+  "note": "",
+  "think": "+1149 [+942, +1353] tokens",
+  "verdict": "opposite",
+  "s3": true,
+  "job": "B3",
+  "bh": null
+ },
+ {
+  "id": "B3-H3",
+  "claim": "RL writes fewer justification sentences (strict, cap, A)",
+  "estimate": -0.6020833333333334,
+  "lo": -0.71875,
+  "hi": -0.4874479166666674,
+  "n": 48,
+  "p": 8.420372344616623e-09,
+  "direction": -1,
+  "unit": "wording",
+  "note": "",
+  "think": "-0.94 [-1.03, -0.85]",
+  "verdict": "replicates",
+  "s3": true,
+  "job": "B3",
+  "bh": 5.6135815630777486e-08
  },
  {
   "id": "F2-steer-RL",
@@ -524,7 +660,7 @@
   "verdict": "replicates",
   "s3": true,
   "job": "F2",
-  "bh": 0.04356388184849959
+  "bh": 0.03872345053199963
  },
  {
   "id": "F2-steer-DPO",
@@ -541,7 +677,7 @@
   "verdict": "does not replicate",
   "s3": true,
   "job": "F2",
-  "bh": 0.08981494131540776
+  "bh": 0.0864884620074297
  },
  {
   "id": "F2-patch",
@@ -626,7 +762,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 1.4679090387866137e-08
+  "bh": 1.6310100430962374e-08
  },
  {
   "id": "M2-H3",
@@ -643,7 +779,7 @@
   "verdict": "opposite",
   "s3": true,
   "job": "M2",
-  "bh": 5.6323298536695035e-05
+  "bh": 4.6936082113912525e-05
  },
  {
   "id": "M2-H2",
@@ -711,7 +847,7 @@
   "verdict": "passes the registered rule, but extremity falls in both models; RL's falls less",
   "s3": true,
   "job": "M3A",
-  "bh": 0.05935771791077098
+  "bh": 0.055806401454571004
  },
  {
   "id": "M3a-buildup-zero",
@@ -882,5 +1018,22 @@
   "s3": true,
   "job": "PH",
   "bh": 1.0
+ },
+ {
+  "id": "B6-ii",
+  "claim": "RL caves no more than DPO (pooled caving, RL - DPO)",
+  "estimate": -0.09166666666666666,
+  "lo": -0.1543896198830409,
+  "hi": -0.023680555555555607,
+  "n": 38,
+  "p": 0.0017466636269572295,
+  "direction": null,
+  "unit": "item",
+  "note": "",
+  "think": "F4: no evidence RLVR is more sycophantic (CI includes 0)",
+  "verdict": "consistent (RL <= DPO not contradicted)",
+  "s3": true,
+  "job": "SYC",
+  "bh": 0.004990467505592085
  }
 ]
