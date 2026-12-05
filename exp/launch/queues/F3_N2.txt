@@ -30,4 +30,5 @@
 # Dec 4 (PI; twenty-first note): B4 Math, 246 continuations, on whichever lane the Instruct session frees first (about Dec 6).
 # It is in both F3 queues so either lane can take it, but it runs on ONE lane only, after that lane's handover line.
 # If it is unfinished at Dec 9 it stops, and its comparisons stay "unresolved". It resumes from progress after a relaunch.
-B4:rl_zero_math
+# Dec 5: N6 was handed over first (Instruct commit 14ccdda), so B4 Math runs on N6 only; removed here before it started.
+# B4:rl_zero_math
