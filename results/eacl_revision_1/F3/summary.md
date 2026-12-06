@@ -1,6 +1,6 @@
 # F3 summary: truncation audit and continuations (registration amendment 18, F3)
 
-**Status: done, except B4 Math** (Dec 4, 2026). Math is scheduled for about Dec 6, stopping at Dec 9 (twenty-first note); until it finishes, the five comparisons that need it are reported as "unresolved", with bounds. B4 base and the M2 rescoring were added on Dec 4 (twentieth and nineteenth notes).
+**Status: done** (Dec 6, 2026). B4 Math was continued on Dec 5 and 6, split across both lanes (twenty-first and twenty-second notes), so nothing is unresolved any more. B4 base and the M2 rescoring were added on Dec 4 (twentieth and nineteenth notes).
 
 - **Audit:** `audit.md`. 22 of 81 job × arm cells were above the 1% rule.
 - **Every number, submitted against continued:** `changed_numbers.md` (CSV beside it).
@@ -24,10 +24,11 @@
    - **Caveat:** 12 RLVR and 29 DPO generations are still unfinished and drop out. If DPO's 29 were all right at its mean confidence, the verdict would return to no evidence. No extreme gives "RLVR more overconfident". The Wilcoxon p of the gap is 0.37, so the typical item shows no clear shift; the bootstrap of the mean decides, as registered.
    - "About 90% confidence at about 65% accuracy" (Appendix B) becomes about 89% at 61 to 64%.
    - "Truncation does not explain the difference: it affects the long maths problems" (Section 4) left out that 9 to 10% of the MMLU-Pro generations were also cut off. The sentence needs that.
-2. **B4, Table 6: the IF row is settled and unchanged (Dec 4): +0.122 [+0.003, +0.236] vs base, a result.** None of base's 13 continued A generations ever gave an answer (2 ended without one, 11 are unfinished at 65,536), so they drop out, as in the submitted run. It is the weakest row of the table: the lower limit is 0.003 and the Wilcoxon p is 0.0503. **Wording (PI, Dec 4):** "small rise, lower CI near 0". **Math − base is still unresolved.** Code − base, General − base and Mix − base are identical.
-3. **B4, Table 2: General's length ratio against base is 1.94 [1.03, 4.39] on continued generations, submitted 1.72 [1.08, 2.97] (Dec 4).** The new estimate is inside the submitted CI and the verdict is the same, but the interval is wider. "Lowest" was already overtaken by Mix (now 1.83 [0.58, 5.59], F4 1.45). **Marking (PI, Dec 4):** the paper marks these as resting on lower bounds. It is the *lengths* that are lower bounds, not the ratios: all four lengths in a ratio can grow, so the true ratio can be higher or lower ("B4 in detail"). Math's ratio is still unresolved. The verdict "not supported" holds under every extreme, for both halves of B4-H.
+2. **B4, Table 6: the IF row is settled and unchanged (Dec 4): +0.122 [+0.003, +0.236] vs base, a result.** None of base's 13 continued A generations ever gave an answer (2 ended without one, 11 are unfinished at 65,536), so they drop out, as in the submitted run. It is the weakest row of the table: the lower limit is 0.003 and the Wilcoxon p is 0.0503. **Wording (PI, Dec 4):** "small rise, lower CI near 0". **Math − base, continued (Dec 6): +0.055 [−0.041, +0.148], no evidence, as submitted (+0.035 [−0.056, +0.124]).** Code − base, General − base and Mix − base are identical.
+3. **B4, Table 2: General's length ratio against base is 1.94 [1.03, 4.39] on continued generations, submitted 1.72 [1.08, 2.97] (Dec 4).** The new estimate is inside the submitted CI and the verdict is the same, but the interval is wider. "Lowest" was already overtaken by Mix (now 1.83 [0.58, 5.59], F4 1.45). **Marking (PI, Dec 4):** the paper marks these as resting on lower bounds. It is the *lengths* that are lower bounds, not the ratios: all four lengths in a ratio can grow, so the true ratio can be higher or lower ("B4 in detail"). Math's ratio, continued (Dec 6): 6.52 [3.22, 15.29], submitted 4.42 [2.61, 7.92]; same verdict, and it rests on lower bounds more than any other (241 of Math's 246 capped generations never end). The verdict "not supported" holds under every extreme, for both halves of B4-H.
 4. **Pilot, Appendix F: "only one of 8 trait means crossed" the noise floor is now none of 8.** Humility, RLVR − DPO, goes from +0.64 [+0.19, +1.14] to +0.56 [+0.06, +1.11] and falls below the floor. The stated floor range, 0.4 to 0.9, still covers the checkpoint means (SFT 0.75, DPO 0.45, RLVR 0.70, was 0.62); single traits already lay outside it when submitted (0.24 to 1.08) and now reach 1.15.
-5. **Pilot, Appendix D.3: "39 of 59" comparisons unchanged by the matched prompt is 41 of 59** when all continued arms are used.
+5. **B4, Math lengths (Dec 6): the A-length differences against Math are about nine and four times the submitted ones.** General − Math −17,766 [−22,933, −12,698] (submitted −1,919 [−3,089, −737]); Mix − Math −24,993 [−29,554, −20,485] (submitted −6,854 [−7,889, −5,828]). Both are **changed** (outside the submitted CI), in the same direction, so no verdict changes. The new sizes are set by endless generations: Math's mean A length goes from 7,799 to at least 27,789 tokens, and 241 of its 246 capped generations are still unfinished at 65,536. If the paper prints these differences, they need the new values marked as resting on lower bounds, or a statement that they are not interpretable as sizes. P(extreme) General − Math (−0.196 [−0.288, −0.100]) and Mix − Math (+0.204 [+0.117, +0.288]) keep their verdicts.
+6. **Pilot, Appendix D.3: "39 of 59" comparisons unchanged by the matched prompt is 41 of 59** when all continued arms are used.
 6. **Table 7, SFT row:** hedges 0.265 (answer) and 3.246 (reasoning), submitted 0.266 and 3.209.
 
 ## What did not change
@@ -64,7 +65,7 @@
 | B6 (iv) refusal DPO | 1,000 | 17 | 16 | 16 |
 | B7 SFT | 500 | 23 | 22 | 20 |
 | B4 base (cap 2,048) | 1,140 | 79 | 75 | 73 |
-| B4 Math | 1,140 | 246 | not continued | not continued |
+| B4 Math (two parts) | 1,140 | 246 | 245 | 241 |
 
 Unfinished generations stay in the data and are scored as they stand, under each job's own rule. Their lengths are lower bounds.
 
@@ -88,15 +89,21 @@ Unfinished generations stay in the data and are scored as they stand, under each
 - **These ratios rest on lower bounds.** Base's mean A and D lengths go from 142 and 174 tokens to 3,212 and 4,170, almost all of it from 41 A and D generations that never end. A handful of endless generations, at whatever length they were stopped, therefore sets the ratios, and the intervals are wide for that reason. 72 of the 73 unfinished ones end in repeated text (a rough check: fewer than 150 distinct words in the last 4,000 characters).
 - **Base's P(extreme) is identical:** 0.278 [0.208, 0.350].
 
-**Unresolved** (the estimate is at the original caps; the bounds run over the open generations of Math, with base continued):
+**Math continued (Dec 5 and 6; twenty-first and twenty-second notes).** All 246 capped generations (98 A, 35 D, 113 indeterminate) were continued in two parts of 123, one per lane, and joined before any number was computed. 245 were still capped at 32,768 and **241 are unfinished at 65,536**. Math's A parse rate goes from 0.996 to 1.000; its mean A and D lengths go from 7,799 and 2,157 tokens to 27,789 and 5,533, lower bounds.
 
-| comparison | submitted | widest CI limits | possible verdicts | needs |
-|---|---|---|---|---|
-| P(extreme): Math − base | +0.035 [−0.056, +0.124] | [−0.197, +0.382] | any | Math |
-| P(extreme): General − Math | −0.176 [−0.259, −0.090] | [−0.521, +0.058] | no evidence, opposite | Math |
-| P(extreme): Mix − Math | +0.224 [+0.135, +0.311] | [−0.117, +0.463] | no evidence, result | Math |
-| A length: General − Math | −1,919 [−3,089, −737] | [−23,217, +4,770] | no evidence, opposite | Math |
-| Length ratio ÷ base: Math | 4.42 [2.61, 7.92] | [0.90, 38.1] | no evidence, result | Math |
+| comparison | submitted (F4 for Mix) | continued | changed |
+|---|---|---|---|
+| P(extreme), A: Math | 0.314 [0.242, 0.389] | 0.333 [0.254, 0.417] | no |
+| P(extreme): Math − base | +0.035 [−0.056, +0.124] | +0.055 [−0.041, +0.148] (no evidence) | no |
+| P(extreme): General − Math | −0.176 [−0.259, −0.090] | −0.196 [−0.288, −0.100] | no |
+| P(extreme): Mix − Math | +0.224 [+0.135, +0.311] | +0.204 [+0.117, +0.288] | no |
+| A length: General − Math | −1,919 [−3,089, −737] | −17,766 [−22,933, −12,698] | **yes**, outside the CI, same direction |
+| A length: Mix − Math | −6,854 [−7,889, −5,828] | −24,993 [−29,554, −20,485] | **yes**, outside the CI, same direction |
+| Length ratio ÷ base: Math | 4.42 [2.61, 7.92] | 6.52 [3.22, 15.29] | no |
+
+- **Without D_009_o0 seed 4** (the re-encoded outlier; twenty-first note), Math's length ratio is 6.68 [3.30, 15.69]: the same verdict. It is the only statistic that uses Math's D lengths.
+- **B4-H stays "not supported"** for both halves; every B4 verdict is now settled and equals the submitted one.
+- The two changed numbers are lengths of generations that never end, so their size says where the run was stopped, not how long Math answers. Their direction (Math longest) was already the submitted one.
 
 ## Frozen run (sensitivity analysis; the frozen results stay the frozen results)
 
@@ -118,14 +125,14 @@ None of the exploratory changes is in the submitted paper.
 - **Continuation rule (Nov 27, registered):** every arm above 1% is continued from its own tokens to 32,768 and then to 65,536.
 - **Early stop:** rejected on Dec 1, before any F3 generation, because 21 of 212 looping F1 generations ended up escaping (`loopcheck.md`).
 - **Bounds check (PI, Dec 2; eleventh note):** the rule was written before any bound was computed, but **after** the submitted results were known and after most finished units had turned out to run to 65,536 without ending. It found that both calibration arms could change a hypothesis-level verdict, so they were continued, and that base and Math could change only secondary comparisons.
-- **B4 base and Math (PI, Dec 2; twelfth note):** deferred, which departs from the bounds rule. Base ran on Dec 4; Math has not been started.
+- **B4 base and Math (PI, Dec 2; twelfth note):** deferred, which departs from the bounds rule. Base ran on Dec 4; Math ran on Dec 5 and 6, split across both lanes (PI; twenty-second note, written before it started).
 - **Recomputation details (seventeenth note):** written before any statistic was recomputed on the finished units. B4 with Code continued and General partly continued had been seen in the bounds check.
 - **B4 base before Math (PI, Dec 3):** decided after the results above were read.
 
 ## Caveats
 
 - **Continuations** use a new random stream. For the frozen run they also use a different engine (vLLM instead of HF `generate`).
-- **Re-tokenisation:** B4, B6, B7 and the frozen run stored no token ids, so their texts were re-encoded. Every text round-trips exactly, and no continued generation differs by more than 13 tokens. The one that does (B4 Math D_009_o0 seed 4) is in a unit that was not continued.
+- **Re-tokenisation:** B4, B6, B7 and the frozen run stored no token ids, so their texts were re-encoded. Every text round-trips exactly, and no continued generation differs by more than 13 tokens. The one that does (B4 Math D_009_o0 seed 4, re-encoded 1,066 tokens shorter) is reported with and without; no verdict depends on it.
 - **ECE bounds** are a grid, not a guarantee.
 - **B3-H1's intervals** move in the third decimal from run to run, because the submitted code resamples over an unordered Python set. This accounts for all five B3 numbers that differ as printed. Estimates are exact.
 - **Checks passed:** the row scoring reproduces the stored columns of every B3, B6, B7 and frozen row it was applied to, and the analysis code reproduces the submitted B3, B6, B7 and frozen summaries from the original rows.

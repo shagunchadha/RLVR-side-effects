@@ -86,8 +86,18 @@ def load_b4():
     sub = {d: [dict(r) for r in R[d]] for d in DOMS}
     for d in DOMS:
         fs = C.fetch(f"runs/eacl_revision_1/F3/B4__{d}/") + C.fetch(f"runs/eacl_revision_1/F3/F4B4__{d}/")
-        if fs:                                                          # completed: the F3 shard
-            tok, done = tokenizer(d), {rkey(r): r for r in C.read(fs[0], ["id", "set", "seed", "text", "unresolved"])}
+        parts = [C.fetch(f"runs/eacl_revision_1/F3/B4__{d}.p{i}of2/") for i in (1, 2)]   # Math split in two (22nd note)
+        if all(parts):                                                  # used only when both parts are finished
+            fs = [p[0] for p in parts]
+        if fs:                                                          # completed: the F3 shard(s)
+            tok, done = tokenizer(d), {}
+            for f in fs:
+                for x in C.read(f, ["id", "set", "seed", "text", "unresolved"]):
+                    if rkey(x) in done:
+                        raise SystemExit(f"F3: {d} {rkey(x)} continued twice")
+                    done[rkey(x)] = x
+            if {rkey(r) for r in R[d] if r["open"]} != set(done):
+                raise SystemExit(f"F3: {d}: the continued rows are not exactly the capped ones")
             R[d] = [{**rescore(r, done[rkey(r)]["text"], tok), "open": False} if r["open"] else r for r in R[d]]
             note[d] = f"continued in full: {len(done)}, {sum(x['unresolved'] for x in done.values())} unresolved at 65,536"
             continue
