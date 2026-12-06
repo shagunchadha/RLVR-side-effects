@@ -69,6 +69,19 @@ the replication cannot separate these explanations.
 
 ---
 
+## Proposed wording elsewhere in the paper (the Think session left these to the Instruct pass)
+
+- **Abstract (one sentence, if the PI wants it there):** "On the Olmo 3 7B Instruct ladder, where RLVR is short and
+  clearly improves capability, the extremity shift does not replicate and RLVR's self-reports become shorter, not
+  longer."
+- **Future Work:** replace "the shift is not specific to a reasoning model" (or its equivalent) with: "A registered
+  replication on Olmo 3 7B Instruct (§X) did not find the shift; whether it depends on long deliberation or on the
+  Think recipe remains open, and a ladder that varies one of the two would separate them."
+- **Amendment count:** the Instruct replication is registration amendment 19, so the count of amendments the paper
+  reports includes it (whatever total the Think pass arrives at).
+
+---
+
 ## Appendix table (all registered rows)
 
 RLVR − DPO unless stated; 95% percentile bootstrap CIs (10,000 resamples). Verdicts are CI-based as registered.

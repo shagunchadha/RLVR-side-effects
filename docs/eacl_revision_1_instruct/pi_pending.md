@@ -36,3 +36,12 @@ Writing pass for the Instruct part (amendment 19). Draft: `docs/eacl_revision_1_
     it touches: `docs/sprint/registration-2026-10-27.md` (amendment 19 notes), `exp/revision/scorers.py` (Windows
     time limit), `exp/run.py`, `exp/jobs/F2_interventions.py`, `exp/jobs/M3_settle.py`, `exp/jobs/PH_handoff.py`,
     `exp/revision/f2_parity.py` (Think hashes pinned by tests).
+
+## Depends on a Think decision
+
+11. **F2 Think comparison numbers.** The draft cites the submitted M5 steering values (+0.350 RLVR −offset,
+    +0.184 DPO +offset). If the PI picks F2 as the main run (Think pending list D4/D5), they become +0.040
+    [−0.035, +0.115] and +0.152 [+0.085, +0.220] (layer 19), and the Instruct sentence changes from "Think 0.35 and
+    0.18" to those values. The Instruct verdict (does not replicate) does not change.
+12. **Abstract, Future Work, amendment count:** proposed wording is in the draft (section "Proposed wording
+    elsewhere"); it depends on item 5.
