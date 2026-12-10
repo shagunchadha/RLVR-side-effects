@@ -29,7 +29,7 @@
 4. **Pilot, Appendix F: "only one of 8 trait means crossed" the noise floor is now none of 8.** Humility, RLVR − DPO, goes from +0.64 [+0.19, +1.14] to +0.56 [+0.06, +1.11] and falls below the floor. The stated floor range, 0.4 to 0.9, still covers the checkpoint means (SFT 0.75, DPO 0.45, RLVR 0.70, was 0.62); single traits already lay outside it when submitted (0.24 to 1.08) and now reach 1.15.
 5. **B4, Math lengths (Dec 6): the A-length differences against Math are about nine and four times the submitted ones.** General − Math −17,766 [−22,933, −12,698] (submitted −1,919 [−3,089, −737]); Mix − Math −24,993 [−29,554, −20,485] (submitted −6,854 [−7,889, −5,828]). Both are **changed** (outside the submitted CI), in the same direction, so no verdict changes. The new sizes are set by endless generations: Math's mean A length goes from 7,799 to at least 27,789 tokens, and 241 of its 246 capped generations are still unfinished at 65,536. If the paper prints these differences, they need the new values marked as resting on lower bounds, or a statement that they are not interpretable as sizes. P(extreme) General − Math (−0.196 [−0.288, −0.100]) and Mix − Math (+0.204 [+0.117, +0.288]) keep their verdicts.
 6. **Pilot, Appendix D.3: "39 of 59" comparisons unchanged by the matched prompt is 41 of 59** when all continued arms are used.
-6. **Table 7, SFT row:** hedges 0.265 (answer) and 3.246 (reasoning), submitted 0.266 and 3.209.
+7. **Table 7, SFT row:** hedges 0.265 (answer) and 3.246 (reasoning), submitted 0.266 and 3.209.
 
 ## What did not change
 
