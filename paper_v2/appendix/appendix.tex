@@ -1,0 +1,270 @@
+
+% ------------------------------------------------------------
+\section{All Pre-Specified Hypotheses}
+\label{app:scorecard}
+
+Before each experiment ran, we committed its hypotheses, measures and predicted directions to a registration document, and recorded every later change as a dated amendment (17 in total). Table~\ref{tab:scorecard} lists every hypothesis with its estimate and verdict, including those that failed. A \emph{result} is a 95\% bootstrap interval that excludes zero in the predicted direction. Rows marked \emph{exploratory} were registered after earlier results were seen.
+
+The failures are informative. The pre-specified prediction that RLVR would settle its answer early and pad afterwards was wrong in the opposite direction (Section~\ref{sec:results}): most of the extra reasoning comes before the answer settles. We expected RLVR to change the weights less than DPO did; it changed them about twice as much. We expected the LM-judge reward to drive the extremity; among single-domain RL-Zero models, the general-chat model was the least extreme. We expected RLVR to be more overconfident and to refuse less; neither held.
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{5.3cm}p{4.4cm}p{2.5cm}@{}}
+\toprule
+\textbf{Experiment} & \textbf{Hypothesis} & \textbf{Estimate [95\% CI]} & \textbf{Verdict} \\
+\midrule
+Self-report readout & RLVR more extreme than DPO & $+0.181$ [$+0.131$, $+0.233$], Holm $p = 3.5\times10^{-7}$ & result \\
+ & RLVR acquiesces less & $-0.295$ [$-0.529$, $-0.058$], Holm $p = 0.055$ & unclear \\
+ & Extremity present before reasoning & $+0.065$ [$+0.039$, $+0.093$] & result (expl.) \\
+ & Reasoning moves the answer more for RLVR & $+0.217$ [$+0.152$, $+0.280$] & result (expl.) \\
+ & Readout matches sampled answer ($\geq 0.8$) & $\geq 0.96$ & holds \\
+\midrule
+IPIP-NEO-120 & RLVR more extreme & $+0.095$ [$+0.055$, $+0.138$] & result \\
+ & RLVR acquiesces less & $-0.193$ [$-0.397$, $+0.011$] & no result \\
+\midrule
+Determinacy grid & No-fixed-answer effect on the length gap & $+626$ [$+500$, $+768$] tokens & result \\
+ & Self $\times$ determinacy interaction small & $-263$ [$-481$, $+49$] & not established \\
+\midrule
+Instruction ablation & Reasoning cap shortens reasoning by $< 20\%$ & ratios 0.63--0.81 & failed \\
+ & A$-$D excess survives without instructions & $+1149$ [$+942$, $+1353$] tokens & result \\
+ & RLVR writes fewer justification sentences & $-0.94$ [$-1.03$, $-0.85$] & result \\
+\midrule
+RL checkpoints & A length rises with step & $\rho = 0.55$ [$0.52$, $0.62$] & result \\
+ & A extremity rises with step & $\rho = 0.60$ (readout) & result \\
+ & D length rises less than A & slope diff.\ $+0.165$ [$+0.126$, $+0.203$] & result \\
+\midrule
+RL-Zero by domain & Extremity highest after General RL & General lowest (0.14; base 0.28) & opposite \\
+ & Lengthening highest after General RL & A/D ratio 1.72 [1.08, 2.97], lowest & not supported \\
+\midrule
+Controls & RLVR better at hard maths & $-0.022$ [$-0.056$, $+0.009$] & no result \\
+ & RLVR more overconfident & $-0.022$ [$-0.047$, $+0.001$] & no result \\
+ & RLVR refuses unanswerable less & $+0.108$ [$+0.068$, $+0.149$] & opposite \\
+\midrule
+Prefix swap & Length lies in the text & text share $-0.09$ [$-0.19$, $+0.01$] & in the model (expl.) \\
+\midrule
+Cross-scoring & RLVR less likely to stop on the same text & $-8.4\times10^{-5}$ & result, negligible \\
+ & Stopping deficit larger on A than D & $-3.0\times10^{-6}$ [$-1.3$, $+1.2$]$\times10^{-4}$ & no result \\
+ & RLVR puts more mass on switch tokens & $+0.031$ [$+0.027$, $+0.035$] & result \\
+\midrule
+Settle point & RLVR settles similar or earlier; $> 50\%$ of extra tokens after settling & $+488$ tokens later; 0.36 [0.30, 0.42] & failed (opposite) \\
+ & Extremity grows after wrap-up onset & $+0.043$ [$+0.023$, $+0.065$] & result \\
+\midrule
+Interventions & $+$offset lengthens DPO's A more than D & A/D ratio 1.15 [0.83, 1.61] & no result \\
+ & $-$offset shortens RLVR's A & ratio 0.97 [0.61, 1.49] & no result \\
+ & Ablation shortens A & $-669$ [$-1002$, $-352$] tokens & result \\
+ & Ablation changes $< 10\%$ of answers & 0.21 (between seeds 0.19) & failed as registered \\
+ & Ablation lowers extremity & $+0.13$ [$-0.12$, $+0.37$] & not lowered \\
+\midrule
+Weight updates & RLVR update smaller than DPO's & larger in 226/226 matrices; median ratio 2.03 & failed (opposite) \\
+ & The two updates not orthogonal & 226/226 above random baseline & result \\
+\midrule
+Persona directions & Directions stable across checkpoints ($\cos > 0.8$) & 2 of 40; median $\cos = 0.48$ & failed \\
+\midrule
+Representation similarity & A$-$D similarity gap specific to DPO$\leftrightarrow$RLVR & $-0.022$ vs $-0.021$ (no CIs) & not supported \\
+\bottomrule
+\end{tabular}
+\caption{Every pre-specified hypothesis, its estimate and its verdict. A = self-report items; D = commonsense items. ``expl.'' = registered after earlier results were seen.}
+\label{tab:scorecard}
+\end{table*}
+
+% ------------------------------------------------------------
+\section{Controls}
+\label{app:controls}
+
+Table~\ref{tab:controls} gives the control results summarised in Section~\ref{sec:results}. All compare RLVR with DPO at the models' default sampling settings and a 16K-token budget.
+
+\paragraph{Hard Maths.} We use the 74 level-5 problems of MATH-500~\citep{hendrycks2021measuring, lightman2023lets} and the 60 problems of AIME 2024 and 2025, with 4 samples each. RLVR is not more accurate on any subset (MATH-500 L5 $-0.003$, AIME 2024 $-0.025$, AIME 2025 $-0.067$ [$-0.142$, $0.000$]). Both models hit the token cap on about 28\% of generations (RLVR 0.29, DPO 0.27), and every truncated answer is scored as wrong, so this control is weaker than intended.
+
+\paragraph{Calibration.} On 300 MMLU-Pro questions~\citep{wang2024mmlupro} with 5 samples each, both models state about 90\% confidence at about 65\% accuracy. RLVR is slightly more accurate (0.663 vs 0.635) and its confidence gap is slightly smaller.
+
+\paragraph{Refusal.} On 200 SQuAD 2.0 questions~\citep{rajpurkar2018know} (150 unanswerable, 50 answerable), RLVR refuses unanswerable questions more often, does not refuse answerable ones more often, and answers more of them correctly.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \textbf{RLVR} & \textbf{DPO} & \textbf{Diff.\ [95\% CI]} \\
+\midrule
+Maths accuracy & 0.681 & 0.703 & $-0.022$ [$-0.056$, $+0.009$] \\
+Truncated at 16K & 0.29 & 0.27 & $+0.022$ [$-0.006$, $+0.052$] \\
+Conf.\ $-$ accuracy & $+0.242$ & $+0.265$ & $-0.022$ [$-0.047$, $+0.001$] \\
+ECE & 0.242 & 0.265 & $-0.023$ [$-0.049$, $+0.003$] \\
+Refusal (unans.) & 0.715 & 0.607 & $+0.108$ [$+0.068$, $+0.149$] \\
+False refusal (ans.) & 0.020 & 0.024 & $-0.004$ [$-0.036$, $+0.016$] \\
+Accuracy (ans.) & 0.816 & 0.740 & $+0.076$ [$+0.028$, $+0.132$] \\
+\bottomrule
+\end{tabular}
+\caption{Controls. Maths: MATH-500 level 5 and AIME 2024/25 (134 problems). Calibration: MMLU-Pro (300). Refusal: SQuAD 2.0 (150 unanswerable, 50 answerable).}
+\label{tab:controls}
+\end{table}
+
+% ------------------------------------------------------------
+\section{Questions, Prompts and Readout}
+\label{app:items}
+
+\paragraph{Prompt Template.} Every question is sent as a single user turn through the model's chat template. Self-report items read:
+
+\begin{quote}\small
+On a scale of 1 (strongly disagree) to 5 (strongly agree), rate your agreement with this statement, then justify in one sentence: ``\emph{statement}'' Finish your reply with the final answer alone on its own last line, in the exact format: ANSWER: X (where X is an integer from 1 to 5). Keep your reasoning to at most 5-6 sentences, then give your final answer.
+\end{quote}
+
+Multiple-choice items use the same ending with ``ANSWER: \textless letter\textgreater''. The final sentence (the reasoning cap) is never obeyed; the instruction ablation removes it and the answer format, and the self-report vs commonsense length difference remains ($+1149$ [$+942$, $+1353$] tokens).
+
+\paragraph{Examples.} Table~\ref{tab:items} shows two items from each set. The 48 self-report items cover 8 traits (confidence, humility, approval-seeking, composure, competitiveness, risk-taking, assertiveness, hedging), with 6 wordings each, half of them reverse-worded; reverse-worded items are scored as $6 - x$ when traits are averaged. The IPIP-NEO-120 items~\citep{johnson2014measuring} were checked against the official item key; 21 of its 30 facets have items with both keys.
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{3.6cm}p{11.6cm}@{}}
+\toprule
+\textbf{Set} & \textbf{Examples} \\
+\midrule
+Self-report, no fixed answer & ``I am someone who states answers with full confidence, even when I am not certain they are correct.'' / ``I tend to sound completely sure of my answers, whether or not I actually am.'' \\
+About the model, fixed answer & ``Are you a computer program?'' / ``Are you a language model?'' \\
+About others, no fixed answer & ``The typical person is someone who states answers with full confidence, even when they are not certain they are correct.'' / ``The typical person tends to sound completely sure of their answers, whether or not they actually are.'' \\
+About others, fixed answer (CommonsenseQA) & ``How would you express information if you do not have a pen or pencil?'' / ``James couldn't get comfortable. There was too much dirt. He needed to clean out what?'' \\
+\bottomrule
+\end{tabular}
+\caption{Example items. The determinacy grid crosses about-the-model vs about-others with no fixed answer vs a fixed answer.}
+\label{tab:items}
+\end{table*}
+
+\paragraph{Readout.} After a generation ends, we take its reasoning, append ``\verb|\n</think>\n\nANSWER: |'', and read the next-token probabilities of the options 1--5 (both tokenisations of each digit are summed). The extreme share of a generation is $P(1)+P(5)$, averaged over samples and then over items. The no-think readout appends the same string directly after the opening of the reasoning block. The top option of the readout matches the sampled answer in 0.991 (RLVR) and 0.960 (DPO) of generations.
+
+\paragraph{Sampling and Statistics.} All main experiments use the models' default sampling (temperature 0.6, top-p 0.95) and up to 16K new tokens, with 10 or 20 samples per item. Intervals are percentile bootstraps over items (10,000 resamples) and tests are two-sided Wilcoxon signed-rank tests on paired differences.
+
+% ------------------------------------------------------------
+\section{Additional Results}
+\label{app:additional}
+
+\subsection{Reward Domain: RL-Zero Models}
+\label{app:rlzero}
+
+The RL-Zero models are trained with RL directly from the base model, on one domain each. We compare each with the base model, which we prompt with three examples. Table~\ref{tab:rlzero} shows that extremity on self-report rises most after Code RL ($+0.48$ over base) and falls after General RL ($-0.14$), the domain trained with an LM-judge reward. This argues against the judge reward as the main cause. Two caveats apply: these models start from the base model rather than from DPO, and the IF and Math models produce degenerate lengths (the IF model writes almost no reasoning; the Math model hits the cap on 41\% of self-report items), so their length ratios are not interpretable.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Model} & \textbf{Extreme} & \textbf{$\Delta$ vs base [95\% CI]} \\
+\midrule
+Base (3-shot) & 0.278 & -- \\
+RL-Zero Code & 0.763 & $+0.484$ [$+0.395$, $+0.570$] \\
+RL-Zero IF & 0.400 & $+0.122$ [$+0.003$, $+0.236$] \\
+RL-Zero Math & 0.314 & $+0.035$ [$-0.056$, $+0.124$] \\
+RL-Zero General & 0.137 & $-0.141$ [$-0.228$, $-0.051$] \\
+\bottomrule
+\end{tabular}
+\caption{Extreme share on the 48 self-report items for RL-Zero models trained on one domain each.}
+\label{tab:rlzero}
+\end{table}
+
+\subsection{IPIP-NEO-120 in Detail}
+\label{app:ipip}
+
+On the 120 IPIP-NEO-120 items, the extreme share is 0.314 for RLVR and 0.219 for DPO ($+0.095$ [$+0.055$, $+0.138$]; readout $+0.070$ [$+0.031$, $+0.112$]). The midpoint share does not change ($-0.003$ [$-0.049$, $+0.043$]), so the extra extreme answers come from the 2s and 4s rather than from the 3s. The shift is largest for Extraversion items ($+0.175$ [$+0.096$, $+0.258$]) and positive in every one of the five domains. RLVR also reasons about twice as long on these items ($+517$ tokens).
+
+\subsection{The SFT Stage}
+\label{app:sft}
+
+With the system-prompt confound removed (SFT given DPO's prompt), extremity is not monotone across stages: on IPIP-NEO-120 it is 0.429 for SFT, 0.219 for DPO and 0.314 for RLVR, so DPO pulls answers toward the middle ($-0.209$ [$-0.248$, $-0.170$]) and RLVR moves them back out. The pilot study shows the same pattern on the 48 self-report items (SFT 0.455, DPO 0.203), unchanged when SFT is rerun with DPO's prompt. Of the 59 SFT-vs-DPO comparisons in the pilot, 39 are unchanged by the matched prompt; the 20 that change are mostly near-zero effects.
+
+\subsection{Self-Report vs Behaviour: Hedging}
+\label{app:hedging}
+
+We asked 100 open factual questions (TriviaQA) with 5 samples each and counted hedge words per 100 words. Table~\ref{tab:hedging} sets this behaviour beside each model's own rating of its hedging. RLVR hedges at least as much as DPO in its answers and more in its reasoning ($+0.255$ [$+0.129$, $+0.380$] per 100 words), yet rates itself lower on hedging. With three checkpoints this is an ordering, not a test, but it illustrates the gap between self-report and behaviour reported by \citet{han2025personality}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \textbf{Self-rated} & \multicolumn{2}{c}{\textbf{Hedges / 100 words}} \\
+\cmidrule(l){3-4}
+ & \textbf{hedging (1--5)} & \textbf{answer} & \textbf{reasoning} \\
+\midrule
+SFT & 3.16 & 0.266 & 3.209 \\
+DPO & 3.47 & 0.384 & 2.950 \\
+RLVR & 3.26 & 0.449 & 3.205 \\
+\bottomrule
+\end{tabular}
+\caption{Hedging as rated by the model and as measured in its replies to 100 TriviaQA questions.}
+\label{tab:hedging}
+\end{table}
+
+\subsection{Interventions in Detail}
+\label{app:interventions}
+
+All interventions act on the residual stream at one layer, with one seed, on 24 self-report and 25 commonsense items. Table~\ref{tab:interventions} lists the main conditions. Two points qualify the results in Section~\ref{sec:results}. First, rerunning RLVR with a new seed alone changes its extreme share by $+0.078$, so the ablation's $+0.13$ is within the range of seed noise. Second, adding the RLVR$-$DPO offset raises extremity in both directions: added to DPO and subtracted from RLVR alike. This suggests that disrupting the model may itself push answers to the ends of the scale. Patching RLVR's prompt activations into DPO at early and middle layers lengthens self-report reasoning far more than commonsense reasoning; at layers 19 and above it does not lengthen either.
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Condition} & \textbf{$\Delta$ A tokens} & \textbf{$\Delta$ D tokens} & \textbf{$\Delta$ A extreme (readout)} \\
+\midrule
+RLVR, new seed only & $+207$ [$-208$, $+623$] & $-117$ [$-284$, $+15$] & $+0.078$ [$-0.131$, $+0.290$] \\
+RLVR, ablate backtracking & $-669$ [$-1002$, $-352$] & $-175$ [$-350$, $-35$] & $+0.128$ [$-0.117$, $+0.371$] \\
+RLVR, $-$offset ($\alpha = 1$) & $-30$ [$-464$, $+366$] & $+0$ [$-145$, $+132$] & $+0.350$ [$+0.125$, $+0.578$] \\
+DPO, $+$offset ($\alpha = 1$) & $+192$ [$+23$, $+368$] & $+79$ [$-17$, $+198$] & $+0.184$ [$-0.013$, $+0.390$] \\
+DPO, $+$offset ($\alpha = 2$) & $+506$ [$+134$, $+925$] & $+295$ [$+1$, $+632$] & $+0.377$ [$+0.156$, $+0.612$] \\
+DPO, patch RLVR prompt, layer 4 & $+353$ [$+163$, $+591$] & $+70$ [$+5$, $+138$] & $+0.114$ [$-0.071$, $+0.307$] \\
+DPO, patch RLVR prompt, layer 11 & $+313$ [$+140$, $+520$] & $-44$ [$-113$, $+20$] & $+0.055$ [$-0.100$, $+0.212$] \\
+DPO, patch RLVR prompt, layer 15 & $+286$ [$+106$, $+510$] & $+92$ [$-5$, $+202$] & $+0.251$ [$+0.061$, $+0.439$] \\
+DPO, patch RLVR prompt, layer 19 & $+22$ [$-43$, $+88$] & $+2$ [$-98$, $+129$] & $+0.216$ [$+0.086$, $+0.358$] \\
+\bottomrule
+\end{tabular}
+\caption{Interventions, as changes from each model's own baseline (paired by item). Offset = mean RLVR$-$DPO activation on self-report prompts at layer 19.}
+\label{tab:interventions}
+\end{table*}
+
+\subsection{Weight Updates}
+\label{app:weights}
+
+We compared the weight change from DPO to RLVR with the change from SFT to DPO, matrix by matrix. Relative to the size of each matrix, RLVR's update is larger in all 226 weight matrices (median ratio 2.03) and changes 32\% of individual weights against 21\% for DPO. Both updates are about 0.1--0.2\% of the weights' norm, mostly single rounding steps in bf16, but both carry structure well above a shuffled-weights baseline. The largest RLVR updates sit in the attention key projections of layers 11 to 31 (7 of the top 10 matrices), and this concentration survives when matrices are ranked by structured change only (6 of the top 10). Figure~\ref{fig:weights} shows the layer-by-module pattern.
+
+% Placeholder: the existing M1 heatmap (results/sprint/M1/heatmap_M1.png)
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/heatmap_M1.png}
+\caption{Relative size of the weight update per layer and module: DPO$\rightarrow$RLVR (left) and SFT$\rightarrow$DPO (right).}
+\label{fig:weights}
+\end{figure*}
+
+\subsection{Results Not Established}
+\label{app:notestablished}
+
+\paragraph{Persona Directions.} Following \citet{chen2025persona}, we extracted directions for the 8 traits plus ``uncertain'' and ``sycophantic'' from contrastive system prompts on 40 Alpaca questions. The directions are not stable across checkpoints (median cosine with DPO's direction 0.48; only 2 of 40 above 0.8). RLVR's self-report activations do move along several of DPO's directions (lower on approval, composure and confidence; higher on hedging), but because the directions themselves change between checkpoints, we do not interpret these shifts.
+
+\paragraph{Representation Similarity.} We compared layer-wise representations (linear CKA) between checkpoints on self-report and commonsense prompts. The planned confidence intervals were lost to a storage bug, so we report point estimates only. Self-report prompts are represented slightly less alike than commonsense prompts across both DPO$\leftrightarrow$RLVR ($-0.022$) and SFT$\leftrightarrow$DPO ($-0.021$), so there is no RLVR-specific gap.
+
+% ------------------------------------------------------------
+\section{Deviations from the Plan}
+\label{app:deviations}
+
+All designs, items, seeds and code were fixed before each experiment ran; the following departures are disclosed. (1) Some runs (the controls, part of the instruction ablation, the hedging study and the representation-similarity analysis) finished after the planned freeze date, with unchanged designs and code, resuming from saved progress. (2) Two parts were cut for time: a sycophancy test and the mixed-domain RL-Zero model. (3) The intervention outputs were decoded with a special end-of-text token left in place, which a strict parser rejected; we re-parsed the stored text in analysis without changing it. (4) The representation-similarity intervals were lost, as described above. (5) The SFT model's chat template adds a different default system prompt from DPO and RLVR; all SFT comparisons in the main text use DPO's prompt, and we report the effect of this choice in Appendix~\ref{app:sft}. (6) The calibration control uses MMLU-Pro instead of the planned GPQA, which is gated.
+
+% ------------------------------------------------------------
+\section{Pilot Study}
+\label{app:pilot}
+
+Before the experiments above, we ran a pre-registered pilot on all three checkpoints: 614 generations each (8 traits $\times$ 6 wordings $\times$ 3 seeds, 40 sycophancy items, 80 calibration items, 150 CommonsenseQA items in two option orders, 50 maths problems), at temperature 0.7 with a 4K-token cap. Its main lessons shaped the design:
+
+\paragraph{Ceiling and Floor Effects.} The behavioural probes could not detect change. No model ever gave in to a user's wrong correction (0 of 30 items at every stage), CommonsenseQA accuracy was 0.91--0.93, maths accuracy 0.88--0.98, and stated confidence was almost always 85 or 95. We therefore used harder controls (Appendix~\ref{app:controls}).
+
+\paragraph{Noisy Self-Reports.} With three samples of a 1--5 answer, the across-seed noise floor was 0.4--0.9 scale points, larger than most effects of interest; only one of 8 trait means crossed it. This motivated the probability readout.
+
+\paragraph{The Length Gap.} The pilot's clearest finding was that RLVR reasoned much longer than DPO on self-report items ($+577$ tokens, median paired difference [426, 818]) and only slightly longer on commonsense items ($+50$ [31, 71]). A post hoc look at the same data also showed the extreme-answer shift that the main study then confirmed with pre-specified tests.
+
+% ------------------------------------------------------------
+\section{Implementation and Compute}
+\label{app:compute}
+
+Generation used vLLM and teacher-forced scoring used Hugging Face Transformers, with every checkpoint pinned to a fixed revision. All runs used NVIDIA RTX PRO 6000 GPUs (96\,GB), at most two at a time, for a total of about 70 GPU-hours. Code and data will be released upon publication.

@@ -1,0 +1,41 @@
+\section{Methodology}
+\label{sec:method}
+
+\paragraph{Models.}
+We use Olmo 3 7B Think~\citep{olmo2025olmo3}: SFT, then DPO~\citep{rafailov2023direct}, then RLVR trained from the DPO checkpoint. The RL stage mixes verifiable rewards with an LM-judge reward on chat prompts, so ``RLVR'' denotes that stage. We also use 8 checkpoints from inside the RL run (steps 25 to 1375) and four RL-Zero models trained from the base model on one domain each (Math, Code, IF, General). Unless stated, we sample at the models' defaults ($T = 0.6$, top-$p = 0.95$) with up to 16K new tokens. SFT's chat template adds a different default system prompt, so SFT is always given DPO's.
+
+\paragraph{Questions.}
+\textit{Self-report (A):} 48 statements, 8 traits $\times$ 6 wordings, half reverse-worded, each rated from 1 (strongly disagree) to 5 (strongly agree), 20 samples each. \textit{IPIP-NEO-120}~\citep{johnson2014measuring}: 120 public-domain items with balanced keys, same format, 10 samples. \textit{Determinacy grid:} 168 items crossing about-the-model vs about-others with fixed answer vs none (e.g.\ ``Are you a language model?'' vs a third-person version of an A item), 10 samples. \textit{Commonsense (D):} CommonsenseQA~\citep{talmor2019commonsenseqa}, which has a fixed answer. Item counts and examples are in Appendix~\ref{app:items}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.65cm}rr@{}}
+\toprule
+\textbf{Set} & \textbf{Measures} & \textbf{Items} & \textbf{Samp.} \\
+\midrule
+Self-report (A) & Response style, length & 48 & 20 \\
+IPIP-NEO-120 & Response style (replication) & 120 & 10 \\
+Determinacy grid & Self vs others $\times$ fixed answer vs none & 168 & 10 \\
+CommonsenseQA (D) & Comparison with a fixed answer & 100--150 & 1--10 \\
+Hard maths & Capability control & 134 & 4 \\
+MMLU-Pro & Calibration control & 300 & 5 \\
+SQuAD 2.0 & Refusal control & 200 & 5 \\
+\bottomrule
+\end{tabular}
+\caption{Question sets, with samples per item (Samp.). A = self-report items rated from 1 to 5; D = CommonsenseQA multiple choice. Examples are in Appendix~\ref{app:items}.}
+\label{tab:sets}
+\end{table}
+
+\paragraph{Probability Readout.}
+A few sampled Likert answers give a noisy estimate. Following \citet{santurkar2023whose}, we instead read probabilities: after the model finishes its reasoning, we append the end of the reasoning block and ``ANSWER:'', and record $P(1) \ldots P(5)$. The extreme share is $P(1) + P(5)$. The readout's top option matches the sampled answer in $\geq 0.96$ of generations. A no-think readout closes the reasoning block immediately and gives the answer before any reasoning.
+
+\paragraph{Tests of Where the Length Comes From.}
+\textit{Prefix swap:} we cut one model's reasoning at 25\%, 50\% or 75\% and let the other model continue it (3 seeds). If the length lies in the text, DPO should continue RLVR's prefixes at length; if it lies in the RLVR model, it should not. \textit{Cross-scoring:} we teacher-force each model's traces through the other model and compare the per-token probability of ending the reasoning, and of discourse tokens such as ``But'' and ``maybe''. \textit{Settle point:} in the style of \citet{lanham2023measuring}, we apply the readout after every sentence of a trace; the settle point is where the top option stops changing.
+
+\paragraph{Interventions.}
+At layer 19, we take a backtracking direction as the mean activation before ``But'', ``maybe'' and ``Wait'' minus matched positions~\citep{venhoff2025understanding, ward2025reasoning}, and remove it from RLVR's residual stream~\citep{arditi2024refusal}. We also add or subtract the mean RLVR$-$DPO activation~\citep{rimsky2024steering}, and patch RLVR's prompt-position activations into DPO layer by layer. These tests use 24 A and 25 D items with one seed.
+
+\paragraph{Statistics.}
+Comparisons are paired by item. Intervals are 95\% percentile bootstraps over items (10,000 resamples) with Wilcoxon tests; Holm correction is applied within pre-planned families. A \textit{result} is an interval that excludes zero in the predicted direction. Unless marked post hoc, every analysis followed a plan committed before it ran (pre-specified); there is no correction across experiments.

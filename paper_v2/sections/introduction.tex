@@ -1,0 +1,17 @@
+\section{Introduction}
+\label{sec:intro}
+
+RLVR raises accuracy on tasks with checkable answers in maths, code and instruction following~\citep{deepseek2025r1, lambert2024tulu} by narrowing the model's output distribution~\citep{yue2025does}. The effects of this stage are mixed. RL fine-tuning cuts refusals on unanswerable questions by more than 80\%~\citep{song2025hallucination} and worsens stated confidence~\citep{damani2025beyond, ma2026decoupling}. On domains beyond its training, different behaviour can be observed. Fine-tuning on insecure code causes the model to misalign on unrelated prompts~\citep{betley2025emergent}, and reward hacking learned in coding generalises to sabotage and deception~\citep{macdiarmid2025natural}. However, these studies compare different models or bundle several training stages; we discuss specifically the RLVR stage.
+
+It is widely known that reasoning models spend multiple extra tokens on easy and general questions~\citep{chen2024do, aggarwal2025optimalthinkingbench}. They spend even more tokens on questions with no determinate answer~\citep{fan2025missing}. RL training can push length up~\citep{liu2025understanding, fatemi2025concise} and Olmo 3 developers have reported that reasoning length grows during RL training~\citep{olmo2025olmo3}.
+Questionnaire answers from LLMs depend on wording and order of options~\citep{gupta2023self, rottger2024political, dominguezolmedo2024questioning}, and preference-tuned models lean towards a dominant view instead of a spread~\citep{santurkar2023whose}. Personality studies across training stages track average trait levels~\citep{han2025personality, chen2025persona}. To our knowledge, no study isolates the RL stage specifically to track response style (extremity, how extreme the answers are).
+
+Testing this requires a model whose stages are released one by one. Olmo 3 7B releases its SFT, DPO and RLVR checkpoints with RLVR trained from DPO, and 55 checkpoints from inside the RL run~\citep{olmo2025olmo3}. We compare RLVR with its DPO parent on the same questions and read each 1--5 answer as a probability distribution instead of a few samples. CommonsenseQA (questions with a fixed answer) serves as the comparison. RLVR answers more extremely and reasons much longer on open questions (Figure~\ref{fig:dose}, Table~\ref{tab:grid}).
+
+\paragraph{Main Contributions.}
+\begin{enumerate}
+    \item \textbf{Extremity in Self-Reports:} RLVR picks 1 or 5 on 0.40 of self-report items against 0.22 for DPO ($+0.18$ [$+0.13$, $+0.23$]), with the mean moving by only $-0.14$. The effect replicates on IPIP-NEO-120 ($+0.10$ [$+0.06$, $+0.14$]) and grows over RL steps (Spearman $\rho = 0.57$; Section~4.1).
+    \item \textbf{Overthinking:} RLVR writes over twice ($+626$ [$+500$, $+768$]) as much reasoning tokens on questions with no fixed answer, whether these are about itself or not. On questions with a fixed answer, the increase is small. A prefix swap shows the extra length comes from the RLVR model, not the text it has written so far ($+600$ tokens on self-report, $+60$ on commonsense) (Section~4.2).
+    \item \textbf{The two effects are separable:} Extremity builds up through the reasoning ($+0.04 \rightarrow +0.15$), so truncated reasoning should give less extreme answers. Yet an ablation test suggests that removing a backtracking direction cuts the reasoning from 1175 to 506 tokens but extremity remains intact (Section~4.3).
+\end{enumerate}
+All hypotheses were pre-specified and those that failed are reported in Appendix~\ref{app:scorecard}.

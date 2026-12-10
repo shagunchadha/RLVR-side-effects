@@ -1,0 +1,61 @@
+% ACL Rolling Review (ARR) submission.
+% Compile on Overleaf with pdfLaTeX; main document is main.tex.
+%
+% REVIEW mode (anonymous, line numbers, page numbers): leave as is.
+% CAMERA-READY after acceptance: change [review] to [final] below and add an
+% unnumbered Acknowledgments section immediately before the references.
+% (The author block below is a placeholder; see the comment there.)
+\documentclass[11pt]{article}
+
+\usepackage[review]{acl}
+
+% Standard package includes (as in the official ACL template)
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+
+% Additional packages
+% (hyperref, natbib and url are loaded by acl.sty; do not load them again)
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+% If the title and author information does not fit in the area allocated, uncomment:
+%\setlength\titlebox{6cm}
+
+\title{Beyond the Reward: A Checkpoint-Level Study of Off-Domain Side Effects of RLVR in Olmo 3}
+
+% acl.sty replaces this block with "Anonymous ACL submission" in [review] mode,
+% so the real names stay hidden in the submission PDF.
+% The real author block is kept outside the repository (no names in committed files);
+% restore it from the submitted Overleaf project for the camera-ready version.
+\author{Anonymous}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/conclusion}
+\input{sections/future_work}
+
+% ---- Not counted toward the page limit (ACL: after the conclusion, before references) ----
+\input{sections/limitations}
+
+% Acknowledgments: do NOT include in the review version.
+
+\bibliography{references}
+
+\appendix
+\input{appendix/appendix}
+
+\end{document}

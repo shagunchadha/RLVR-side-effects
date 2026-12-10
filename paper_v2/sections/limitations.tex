@@ -1,0 +1,6 @@
+% ACL requires an unnumbered section titled exactly "Limitations", placed after the
+% conclusion and before the references. It does not count toward the page limit and
+% must not contain new experiments, figures or analysis.
+\section*{Limitations}
+\label{sec:limitations}
+We study one model family at one size, with one main RL run; the RL-Zero models and in-run checkpoints add some independent evidence. The RL stage mixed verifiable and LM-judge rewards. A 16K budget is below the 32K used in training, and about 28\% of hard-maths answers were cut off, so our maths control cannot show that RLVR failed to help. The interventions use one seed, $24 + 25$ items and one layer. Self-report is treated as a behaviour on a question format, not as a measure of character.

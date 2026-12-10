@@ -1,0 +1,86 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{RLVR Makes Self-Reports More Extreme}
+\label{sec:extreme}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_dose.pdf}
+\caption{Self-report extremity and reasoning length across RL training. (a) Share of extreme answers (readout $P(1)+P(5)$) on the 48 self-report items at 8 in-run RL checkpoints and the final RLVR model; the dashed line is the DPO starting point. (b) Mean reasoning tokens on self-report and commonsense items. Both effects stay near DPO's level until step 250 and then rise; commonsense length rises much less.}
+\label{fig:dose}
+\end{figure*}
+\paragraph{Core Result.}
+On the 48 self-report items, RLVR picks 1 or 5 in 0.40 of answers against 0.22 for DPO: $+0.181$ [$+0.131$, $+0.233$], Holm $p = 3.5 \times 10^{-7}$ (pre-specified). The readout agrees ($+0.172$ [$+0.124$, $+0.221$]). The mean rating moves only by $-0.14$ [$-0.26$, $-0.03$] on the 1--5 scale, and the entropy of the readout is unchanged ($+0.001$ [$-0.016$, $+0.017$]). This does not mean that RLVR is less certain; it means it puts its certainty at the ends of the scale. Trait averages over positively and reverse-worded items cancel this shift, so studies reporting only trait levels would miss it.
+
+\paragraph{Replication on a Standard Questionnaire.}
+On the IPIP-NEO-120 dataset, the extreme share rises by +0.095 [+0.055, +0.138] (pre-specified).
+
+\paragraph{Growth over RL training.}
+Across the 8 in-run checkpoints, the extreme share stays near DPO's level up to step 250, then climbs to 0.38 by step 1375 (Spearman $\rho$ against log step $= 0.57$ [0.41, 0.86]; Figure~\ref{fig:dose}a).
+
+\subsection{RLVR Overthinks Questions With No Fixed Answer}
+\label{sec:overthinks}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{About} & \textbf{Answer} & \textbf{RLVR} & \textbf{DPO} & \textbf{Gap} \\
+\midrule
+The model & No fixed answer & 1347 & 552 & $+608$ \\
+Others & No fixed answer & 1338 & 491 & $+810$ \\
+The model & Fixed answer & 453 & 206 & $+114$ \\
+Others & Fixed answer & 504 & 423 & $+53$ \\
+\bottomrule
+\end{tabular}
+\caption{Mean reasoning tokens in the determinacy grid, and the median paired RLVR$-$DPO gap (Gap). Having no fixed answer adds $+626$ [$+500$, $+768$] tokens to the gap, whether or not the question is about the model.}
+\label{tab:grid}
+\end{table}
+
+\paragraph{Determinacy.}
+Across the $2 \times 2$ grid (Table~\ref{tab:grid}), having no fixed answer adds $+626$ [$+500$, $+768$] tokens to the RLVR$-$DPO gap (pre-specified). Third-person questions grow at least as much as self-report ones ($+810$ vs $+608$ median), while questions with a fixed answer grow little ($+114$ and $+53$). The self $\times$ determinacy interaction is inconclusive ($-263$ [$-481$, $+49$]). This matches the missing-premise pattern~\citep{fan2025missing}, here isolated at one training stage.
+
+\paragraph{Growth over training.}
+With the reasoning cap and answer format removed, the self-report vs commonsense difference remains (+1149 [+942, +1353]). Over RL steps, self-report length rises faster than commonsense length (slope difference +0.165 [+0.126, +0.203]; Figure~\ref{fig:dose}b).
+
+\paragraph{Part of the model.}
+The prefix swap at the 50 percent cut shows that DPO finishes RLVR’s half-written reasoning in about 240 tokens, whereas RLVR continues DPO’s for about 920 (Figure~\ref{fig:prefix}). Which model continues adds about +600 tokens on self-report questions but only +60 on commonsense questions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_prefix_swap.pdf}
+\caption{Prefix swap at the 50\% cut. Each model's reasoning was cut halfway and continued by either model (3 seeds). On self-report items, RLVR continues for 849--916 tokens whichever model wrote the first half, while DPO wraps up in 242--291. On commonsense items the difference is small.}
+\label{fig:prefix}
+\end{figure}
+
+\paragraph{It’s not Endless Thinking.}
+On the same text, RLVR is not less likely than DPO to end its reasoning: a lower stopping probability explains only 0.2\% [0.1\%, 0.3\%] of the gap. Instead, RLVR puts more probability on words that reopen a decision, like ``But'' and ``maybe'' ($+0.031$ [$+0.027$, $+0.035$]). It settles its answer $+488$ [$+390$, $+590$] tokens later than DPO, and only 0.36 [0.30, 0.42] of its extra tokens come after that point, against the pre-specified prediction of more than half. Unlike post hoc reasoning~\citep{lanham2023measuring}, most of the extra length comes while the model is still deliberating.
+
+\subsection{Extremity Builds Up During Reasoning but Survives Its Ablation}
+\label{sec:separable}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_trajectory_ablation.pdf}
+\caption{Extremity builds up during reasoning but survives ablation. (a) Extreme share if the model stopped at each tenth of its reasoning trace, on self-report items; the shaded band is the 95\% CI of the RLVR$-$DPO difference. (b, c) Removing the backtracking direction at layer 19 cuts RLVR's reasoning to DPO's length (b) but does not lower its extreme share (c). ``Seed 2'' reruns unmodified RLVR with a new seed, showing the size of seed-to-seed variation (24 items, one seed per condition).}
+\label{fig:trajectory}
+\end{figure*}
+
+\paragraph{Build-Up.}
+It is found upon reading the answer after each sentence that RLVR's lead in extreme share grows from $+0.04$ in the first tenth of the trace to $+0.15$ in the last ($+0.114$ [$+0.081$, $+0.148$]; Figure~\ref{fig:trajectory}a), so stopping RLVR's reasoning early yields less extreme answers. It grows more after the model begins to wrap up ($+0.043$ [$+0.023$, $+0.065$]). In the prefix swap, extremity written by RLVR into the text carries over even when DPO finishes it, increasingly with the cut: $+0.06$ at 25\% and $+0.22$ at 75\%.
+
+\paragraph{Ablation Shows They Are Linked But Separable.}
+Removing the backtracking direction cuts RLVR's self-report reasoning from 1175 to 506 tokens, close to DPO's 523 ($-669$ [$-1002$, $-352$]). Answers change no more than they do between random seeds (21\% vs 19\%). Yet the extreme share does not fall ($+0.13$ [$-0.12$, $+0.37$]; Figure~\ref{fig:trajectory}b). The interval rules out the ablation removing the whole RLVR$-$DPO difference (about $-0.18$), but not a partial reduction. This is different from truncation, as stopping the reasoning early does give less extreme answers, consistent with \citet{gema2025inverse}, who lengthen reasoning with a token budget and find more self-referential statements. Shortening the reasoning by removing a direction does not have the same effect.
+
+\paragraph{Present Before Reasoning.}
+With the reasoning block closed at once, RLVR is already more extreme than DPO (+0.065 [+0.039, +0.093]), about a third of the full effect. Patching RLVR’s prompt activations into DPO at layers 4, 11 and 15 lengthens self-report reasoning by +290 to +350 tokens and lengthens commonsense reasoning far less. A linear probe reads RLVR’s final answer from the prompt’s last token (0.39 vs a 0.19 baseline) but not DPO’s. Thus, part of the behaviour is set before any reasoning.
+
+We read this as two effects that grow together during RL but can be separated. Since this test is small, we treat this as early evidence.
+
+\subsection{Controls}
+\label{sec:control}
+\paragraph{No Maths Gain at 16K; Refusal and Calibration Differ From Prior Reports.}
+At a 16K budget, RLVR is not more accurate than DPO on MATH-500~\citep{hendrycks2021measuring, lightman2023lets} level 5 and AIME 2024/25 ($-0.022$ [$-0.056$, $+0.009$]), with about 28\% of answers cut off for both. It is not more overconfident on MMLU-Pro~\citep{wang2024mmlupro} (confidence $-$ accuracy gap $-0.022$ [$-0.047$, $+0.001$]), and it refuses unanswerable SQuAD 2.0 questions~\citep{rajpurkar2018know} more often ($+0.108$ [$+0.068$, $+0.149$]). The refusal loss~\citep{song2025hallucination} and the overconfidence~\citep{damani2025beyond} reported for other RL-trained models therefore do not appear in this checkpoint pair. Their RL recipes were mostly maths-only, whereas Olmo's RL stage also trained on chat and instruction-following prompts, and our baseline is the DPO parent rather than an earlier model. Truncation does not explain the difference: it affects the long maths problems, not short SQuAD answers. It does limit the maths control, where RLVR's gain may need more than 16K tokens to show. Details are in Appendix~\ref{app:controls}, Table~\ref{tab:controls}. Among RL-Zero models, extremity is highest after Code RL (0.76) and lowest after General RL (0.14; base 0.28), so the LM-judge reward alone is unlikely to explain it (Appendix~\ref{app:rlzero}).
