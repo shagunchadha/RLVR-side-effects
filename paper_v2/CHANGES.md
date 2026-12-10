@@ -10,7 +10,7 @@ Starting point: the submitted Overleaf source (export of Dec 10, 2026, which mat
 
 Status of every row: **pending** until the PI approves. Instruct numbers are provisional (orange in the PDF, `\prov{}` in the source) until the final Instruct summary is committed.
 
-**Not yet revised:** the appendix, apart from the new Instruct table (Appendix "The Instruct Replication in Full"). It still has the submitted text, and still uses some internal terms (RL-Zero, amendments). It is the next step.
+**Appendix:** revised (rows 63 onward). Two gaps are left in orange: the revision GPU-hours (row 88) and Figure 4 (row 51).
 
 ## main.tex
 
@@ -123,3 +123,37 @@ Status of every row: **pending** until the PI approves. Instruct numbers are pro
 | # | change | reason |
 |---|---|---|
 | 62 | added `zhou2023instruction` (IFEval) and `pyatkin2025generalizing` (IFBench) | new citations for the capability test. **Please check both entries** (written from memory of the arXiv records 2311.07911 and 2507.02833) |
+
+## Appendix
+
+Item numbers in brackets (W30 to W51) refer to `docs/eacl_revision_1/writing_pass.md`.
+
+| # | where | author's text | new text | reason |
+|---|---|---|---|---|
+| 63 | A, intro | "All Pre-Specified Hypotheses"; "recorded every later change as a dated amendment (17 in total)" | "All Registered Hypotheses"; "19 in total; the last two cover this revision and the Instruct replication"; points to the Instruct table | W30, D10. The count is kept, as in your text; say if you would rather drop it |
+| 64 | A, failures paragraph | "We expected RLVR to be more overconfident and to refuse less; neither held." | "...; it is slightly less overconfident and refuses more." | W31, D2 |
+| 65 | Table 3, first row | "Self-report readout \| RLVR more extreme than DPO \| +0.181 ..." | "Self-report items \| ... (sampled answers)", plus a readout row +0.172 [+0.124, +0.221] | W32 (+0.181 is the sampled share) |
+| 66 | Table 3, verdicts | "no result", "not established" | "no evidence" | reporting rule |
+| 67 | Table 3, RL checkpoints | "A extremity rises with step \| ρ = 0.60 (readout)" | "ρ = 0.57 [0.41, 0.86] sampled; 0.60 [0.43, 0.88] readout"; "A"/"D" spelled out in all rows | W9; plain style |
+| 68 | Table 3, RL-Zero rows | "RL-Zero by domain"; "A/D ratio 1.72 [1.08, 2.97], lowest" | "RL-from-base, by domain"; Mix 0.54 added; "General 1.94 [1.03, 4.39]; Mix lowest, 1.83 [0.58, 5.59]; ratios of lengths that are lower bounds" | W32, D3, D8 |
+| 69 | Table 3, controls | 16K maths and calibration rows | 16K row kept; new full-budget row; calibration −0.033 [−0.056, −0.010], "opposite"; new sycophancy row | W32, D1, D2, D8 |
+| 70 | Table 3, interventions | the submitted M5 rows | the larger test's layer-19 rows (1.35 result; 0.84 no evidence; −924; 0.269 vs 0.269; +0.026) | W32, D4 |
+| 71 | Table 3, representation similarity | "−0.022 vs −0.021 (no CIs)" | "layer 19: −0.028 [−0.036, −0.011] vs SFT↔DPO −0.034 [−0.043, −0.013]" | W32, W44 |
+| 72 | B, controls | "All compare RLVR with DPO at the models' default sampling settings and a 16K-token budget." | "...default sampling settings." New paragraph "Capability at the Full Budget" and new Table (ours vs developers', 15 scores), with "DPO is 1.7 points below SFT on MATH-500, so RLVR may partly recover ground lost in DPO" | W33, D1 |
+| 73 | B, Hard Maths | heading "Hard Maths"; "so this control is weaker than intended." | "Hard Maths at 16K"; "Our earlier control used..."; "was weaker than intended. The full-budget test replaces it." | D1 |
+| 74 | B, Calibration | "about 90% confidence at about 65% accuracy ... (0.663 vs 0.635) and its confidence gap is slightly smaller." | the continued numbers (89%, 61 to 64%, 0.636 vs 0.606, gap +0.256 vs +0.285, −0.033 [−0.056, −0.010]), the 12 + 29 unfinished answers, and the sentence on DPO's 29 | W34, D2 |
+| 75 | B, new Sycophancy paragraph | — | W36 text, "caves" → "gives in" | D8 |
+| 76 | Table 4 | calibration rows −0.022 and −0.023 | +0.256 / +0.285, −0.033 [−0.056, −0.010]; ECE −0.029 [−0.054, −0.006]; new pushback row; caption adds sycophancy | W35, D2, D8 |
+| 77 | C, Sampling and Statistics | "...and up to 16K new tokens, with 10 or 20 samples per item." | adds the continuation to 32K/64K, lower bounds, and which experiments sampled with top-$k$ 50 or the pilot's 0.7 / 0.9 | W37 |
+| 78 | D.1 | "Reward Domain: RL-Zero Models"; Math 0.314, +0.035; no Mix row | "RL-from-Base Models"; Math 0.333, +0.055 [−0.041, +0.148]; Mix row 0.537, +0.259 [+0.169, +0.345]; IF "a small rise, with the lower limit of the CI near 0"; "241 of the Math model's 246 capped answers never finish"; "lower bounds" | W38, D3, D8 |
+| 79 | D.2 | "The midpoint share does not change (−0.003 [−0.049, +0.043])" | "We find no evidence that the midpoint share changes (...)" | reporting rule |
+| 80 | D.3 | "39 are unchanged by the matched prompt; the 20 that change" | "41 are unchanged ...; the 18 that change"; adds the pilot's sampling | W39. **Choice for you:** I used the pilot's continued answers throughout (also rows 86, 87), so its numbers follow the same rule as the rest of the paper. The SFT 0.455 / DPO 0.203 pair is still the submitted value; I did not find a continued value for it in the F3 summary. Say if you prefer the submitted pilot numbers |
+| 81 | D.4, Table 7 | SFT row "0.266 \| 3.209" | "0.265 \| 3.246" | W45 |
+| 82 | D.5 text | "All interventions act ... with one seed, on 24 self-report and 25 commonsense items ... First, rerunning RLVR with a new seed ... Second, adding the RLVR−DPO offset raises extremity in both directions ..." | describes the larger test; three points: answer change 0.269 each (W41); the W40 steering text, split into short sentences; the patching sentences (layers 4 and 11 more than commonsense, not at 15, none at 19 and 23), with a pointer to the deviation | W40, W41, W42, D4, D5, fix 3 |
+| 83 | Table 8 | the submitted rows only | the larger test at layer 19 (and patching at 4 to 23) in a first block; the submitted rows unchanged in a second block, labelled "as submitted" | W43, D4. **D7 still open:** please check the typeset second block against the submitted PDF for rows shifted by one |
+| 84 | D.6 | the "Placeholder: the existing M1 heatmap" comment; one long sentence on the top-10 matrices | comment removed; sentence split | plain style |
+| 85 | D.7 | "The planned confidence intervals were lost to a storage bug, so we report point estimates only. ... (−0.022) and SFT↔DPO (−0.021), so there is no RLVR-specific gap." | W44 text (layer 19 with CIs; "we find no evidence of a gap specific to RLVR at the last prompt token") | W44 |
+| 86 | E, Deviations | six numbered items in one paragraph | two groups. Submitted: (1) to (7), with W46, W47 and W48(7). Revision: (8) continuation (W48), plus the six ledger rows in plain words: the validity-check rule, the AIME 2025 source, the engine check, the α = 2 controls not continued, patching at layers 4 and 11 (not blind), and the cross-scoring rerun | W46, W47, W48, the Dec 10 ledger rows. The Mix relabel is folded into (2) and the pilot's top-$k$ 50 continuations into (7) |
+| 87 | F, Pilot | "at temperature 0.7 with a 4K-token cap"; "only one of 8 trait means crossed it"; "(+577 tokens, median paired difference [426, 818]) ... (+50 [31, 71])"; "pre-specified tests" | adds top-p 0.9 and top-$k$ 50 and that capped answers were continued; "none of the 8"; "+730 [436, 869]" and "+50 [34, 73]" (continued); "registered tests" | W49, W50 (see row 80) |
+| 88 | G, Compute | "Generation used vLLM and teacher-forced scoring used Hugging Face Transformers ... for a total of about 70 GPU-hours." | W51 text; "The submitted experiments took about 70 GPU-hours; the revision and the Instruct replication took [to be added]" (orange) | W51. **W52 still open:** the run records on the results repository store no run times, so I could not sum the revision GPU-hours. If you have the notebook usage figures, send them and I will fill this in |
+| 89 | H, new | — | "The Instruct Replication in Full": every registered Instruct row next to Think's value. Acquiescence is in the table only, not in the text | new, D10, fix 4 |
