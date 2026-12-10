@@ -201,7 +201,7 @@ On the 120 IPIP-NEO-120 items, the extreme share is 0.314 for RLVR and 0.219 for
 \subsection{The SFT Stage}
 \label{app:sft}
 
-With the system-prompt confound removed (SFT given DPO's prompt), extremity is not monotone across stages. On IPIP-NEO-120 it is 0.429 for SFT, 0.219 for DPO and 0.314 for RLVR, so DPO pulls answers toward the middle ($-0.209$ [$-0.248$, $-0.170$]) and RLVR moves them back out. The pilot study shows the same pattern on the 48 self-report items (SFT 0.455, DPO 0.203), unchanged when SFT is rerun with DPO's prompt. Of the 59 SFT-vs-DPO comparisons in the pilot, 41 are unchanged by the matched prompt; the 18 that change are mostly near-zero effects. The pilot sampled at temperature 0.7, top-p 0.9 and top-$k$ 50, unlike the IPIP-NEO-120 numbers (Appendix~\ref{app:items}).
+With the system-prompt confound removed (SFT given DPO's prompt), extremity is not monotone across stages. On IPIP-NEO-120 it is 0.429 for SFT, 0.219 for DPO and 0.314 for RLVR, so DPO pulls answers toward the middle ($-0.209$ [$-0.248$, $-0.170$]) and RLVR moves them back out. The pilot study shows the same pattern on the 48 self-report items (SFT 0.455, DPO 0.203)\footnote{These two values are as submitted; no value with continued answers exists for them.}, unchanged when SFT is rerun with DPO's prompt. Of the 59 SFT-vs-DPO comparisons in the pilot, 41 are unchanged by the matched prompt; the 18 that change are mostly near-zero effects. The pilot sampled at temperature 0.7, top-p 0.9 and top-$k$ 50, unlike the IPIP-NEO-120 numbers (Appendix~\ref{app:items}).
 
 \subsection{Self-Report vs Behaviour: Hedging}
 \label{app:hedging}
