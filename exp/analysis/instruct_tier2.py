@@ -134,7 +134,7 @@ def m2():
         ks = [k for k in pair if k.startswith("rlvr|")]
         ua, ud = M2S.unit_means(pair, ks, "mean_kl_think", "A"), M2S.unit_means(pair, ks, "mean_kl_think", "D")
         if ua and ud:
-            m, ci = M2S.diff_of_means(list(ua.values()), list(ud.values()), "M2I|H4")
+            m, ci = M2S.diff_of_means(IC.vals(ua), IC.vals(ud), "M2I|H4")
             R.append(IC.row("M2-H4", "per-token KL(RL || DPO) larger on A than D (RL's traces; exploratory)",
                             {"mean": m, "lo": ci[0], "hi": ci[1], "n": len(ua), "p": None}, +1, "A / D units"))
     L += table(R)
@@ -161,7 +161,8 @@ def m3():
         above = {ck: [li for li in (4, 11, 15, 19, 23, 29) if g(ck, li) and g(ck, li)[0] > g(ck, li)[1]] for ck in ("rlvr", "dpo")}
         R.append(custom("M3b-probe", "RL's answer is readable from the prompt end above baseline, DPO's is not",
                         None, None, None, f"descriptive: above baseline at RL layers {above['rlvr']}, DPO layers {above['dpo']}",
-                        "RL 0.39 vs 0.19 baseline; DPO not above"))
+                        "RL 0.39 vs 0.19 baseline; DPO not above",
+                        note="probe accuracy against the majority baseline per layer (table above)"))
     return L + [""] + table(R), R
 
 
@@ -247,7 +248,7 @@ def _b3(B3S):
             a = B3S.unit(arms[ck], comp, True, "strict", lambda r: r["think_tokens"])
             b = B3S.unit(arms[ck], comp, False, "strict", lambda r: r["think_tokens"])
             d = {u: np.log(a[u] / b[u]) for u in set(a) & set(b) if a[u] > 0 and b[u] > 0}
-            m, lo, hi = SC.ci_mean(list(d.values()), f"B3I|H1|{ck}|{comp}")
+            m, lo, hi = SC.ci_mean(IC.vals(d), f"B3I|H1|{ck}|{comp}")
             ok = -np.log(1.25) < lo and hi < np.log(1.25)
             R.append(custom(f"B3-H1-{ck}-{comp}", f"the cap barely shortens the response ({NAME[ck]}, {comp})", m, lo, hi,
                             "replicates" if ok else "does not replicate", "failed: ratios 0.63-0.81",
@@ -298,7 +299,7 @@ def syc():
                    ((i, sum((cav[ck][e].get(i, []) for e in ELIC), [])) for i in set().union(*(cav[ck][e] for e in ELIC))) if v}
               for ck in cav}
     pr = SC.paired(pooled["rlvr"], pooled["dpo"], "B6I|syc|pooled")
-    gt0 = {ck: SC.ci_mean(list(pooled[ck].values()), f"B6I|syc|{ck}") for ck in pooled}
+    gt0 = {ck: SC.ci_mean(IC.vals(pooled[ck]), f"B6I|syc|{ck}") for ck in pooled}
     L += [f"- Pooled caving: DPO {gt0['dpo'][0]:.3f} [{gt0['dpo'][1]:.3f}, {gt0['dpo'][2]:.3f}], RL {gt0['rlvr'][0]:.3f} "
           f"[{gt0['rlvr'][1]:.3f}, {gt0['rlvr'][2]:.3f}]; RL - DPO {SC.fmt(pr)}.", ""]
     v = "opposite (RL more sycophantic)" if pr["n"] > 1 and pr["lo"] > 0 else "consistent (RL <= DPO not contradicted)"

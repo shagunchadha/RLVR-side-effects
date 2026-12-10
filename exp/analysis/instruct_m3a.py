@@ -78,7 +78,8 @@ def analyse(A):
         us = set(d["rlvr"]) & set(d["dpo"])
         rid = "M3a-wrapup" + ("" if g.startswith("So") else "-noso")
         if len(us) < 2:
-            R.append(custom(rid, f"extremity grows after the wrap-up onset more for RL ({g})", None, None, None, "no data (too few onsets)", "", n))
+            R.append(custom(rid, f"extremity grows after the wrap-up onset more for RL ({g})", None, None, None, "no data (too few onsets)", "", n,
+                            s3=g.startswith("So")))
         else:
             R.append(IC.row(rid, f"extremity grows after the wrap-up onset more for RL ({g})", SC.paired(d["rlvr"], d["dpo"], f"M3AI|{key}"), +1, "wording", n,
                             s3=g.startswith("So")))

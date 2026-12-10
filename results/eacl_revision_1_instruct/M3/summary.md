@@ -10,4 +10,4 @@ Probe accuracy (5-fold CV grouped by wording) at the last prompt token, predicti
 
 | row | claim | estimate [95% CI] | Wilcoxon p | verdict | Think |
 |---|---|---|---|---|---|
-| M3b-probe | RL's answer is readable from the prompt end above baseline, DPO's is not | pending | — | descriptive: above baseline at RL layers [11, 15, 19, 23, 29], DPO layers [15, 19, 23, 29] | RL 0.39 vs 0.19 baseline; DPO not above |
+| M3b-probe | RL's answer is readable from the prompt end above baseline, DPO's is not | probe accuracy against the majority baseline per layer (table above) | — | descriptive: above baseline at RL layers [11, 15, 19, 23, 29], DPO layers [15, 19, 23, 29] | RL 0.39 vs 0.19 baseline; DPO not above |

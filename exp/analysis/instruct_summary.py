@@ -48,6 +48,23 @@ def with_bh(rows):
     return out, len(fam)
 
 
+def is_opposite(verdict):
+    """Any verdict that reports an opposite result ('opposite', 'opposite (the text)', 'later (opposite)', ...)."""
+    return "opposite" in str(verdict).lower()
+
+
+def cap_flags():
+    """CAP-I's flags (|ours - developers'| > 5 points), read from its summary's status line (f1_summary writes it)."""
+    f = IC.IROOT / "CAP-I" / "scores_so_far.md"
+    if not f.exists():
+        return []
+    for line in f.read_text(encoding="utf-8").splitlines():
+        if line.startswith("- **Flags (> 5 points):**"):
+            v = line.split(":**", 1)[1].strip().rstrip(".")
+            return [] if v in ("none so far", "none") else [f"CAP-I differs from the developers by more than 5 points: {v}"]
+    return ["CAP-I: no flag line found in CAP-I/scores_so_far.md"]
+
+
 def fmt_est(r):
     if r.get("estimate") is None:
         return r.get("note") or "pending"
@@ -76,10 +93,9 @@ def main(argv=None):
           "|---|---|---|---|"]
     for r in other:
         L.append(f"| {r['job']} | {r['id']} | {r['claim']} | {fmt_est(r)} |")
-    flags = [r for r in s3 if r["verdict"] == "opposite"]
-    L += ["", "## Flags for the PI", "",
-          ("- " + "\n- ".join(f"{r['id']}: opposite to the Think direction ({fmt_est(r)})" for r in flags)) if flags
-          else "- none so far.", ""]
+    flags = [f"{r['id']}: opposite to the Think direction ({fmt_est(r)})" for r in s3 if is_opposite(r["verdict"])]
+    flags += cap_flags()
+    L += ["", "## Flags for the PI", "", ("- " + "\n- ".join(flags)) if flags else "- none so far.", ""]
     L += ["## Writing-pass flags (PI)", "", *[f"- {x}" for x in WRITING_FLAGS], ""]
     IC.IROOT.mkdir(parents=True, exist_ok=True)
     (IC.IROOT / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")

@@ -72,11 +72,32 @@ def replication_verdict(r, direction):
     return {"result": "replicates", "opposite": "opposite", "no data": "no data"}.get(v, "does not replicate")
 
 
+def vals(d):
+    """A {unit: value} dict's values in sorted unit order. Bootstrap indices are fixed per label, so the values must come
+    in a fixed order; a dict built from a set follows Python's per-process string hashing (Dec 10 audit)."""
+    return [d[k] for k in sorted(d)]
+
+
+def _plain(x):
+    """JSON-safe copy: NaN and infinities become None (json.dumps would write the bare token NaN), numpy scalars become
+    Python ints, floats and bools."""
+    if isinstance(x, dict):
+        return {k: _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    if isinstance(x, (bool, np.bool_)):
+        return bool(x)
+    if isinstance(x, (int, np.integer)):
+        return int(x)
+    if isinstance(x, (float, np.floating)):
+        return float(x) if np.isfinite(x) else None
+    return x
+
+
 def write_rows(job, rows):
     d = IROOT / job
     d.mkdir(parents=True, exist_ok=True)
-    clean = json.loads(json.dumps(rows, default=lambda x: None if isinstance(x, float) and np.isnan(x) else float(x)))
-    (d / "rows.json").write_text(json.dumps(clean, indent=1), encoding="utf-8")
+    (d / "rows.json").write_text(json.dumps(_plain(rows), indent=1, allow_nan=False), encoding="utf-8")
     return d / "rows.json"
 
 

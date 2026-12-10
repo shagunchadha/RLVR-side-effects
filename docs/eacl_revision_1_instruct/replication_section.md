@@ -48,8 +48,10 @@ far (text share −1.18 [−2.85, −0.45], below the registered 0.2), but the p
 **Mechanisms.** The token-level stopping predictions all run opposite: at sentence ends RLVR is *more* ready than DPO
 to start the answer line (+0.086 [+0.073, +0.099]), puts slightly less mass on switch tokens, and the stopping gap is
 not larger on self-report items. Steering along the RLVR − DPO direction, the result that supported a causal role on
-Think, does not replicate: the effects are about 0.01 (Think 0.35 and 0.18), not above random directions, and the DPO
-direction's CI includes 0. Patching RLVR's prompt activations into DPO does not lengthen self-reports
+Think, does not replicate: the claim needs both signs to raise extremity, and adding the offset to DPO does not
+(+0.005 [−0.011, +0.025]; Think 0.18). Removing it from RLVR raises extremity only marginally (+0.010 [+0.000, +0.024];
+Think 0.35). Neither effect is above that of norm-matched random directions (RLVR −0.005 [−0.016, +0.008], DPO −0.003
+[−0.015, +0.009]); we report this comparison as description only. Patching RLVR's prompt activations into DPO does not lengthen self-reports
 (−8 tokens [−40, +12]). The backtracking ablation could not be run: Instruct produced 3 and 0 backtracking positions
 in the two folds, against a registered minimum of 200. Instruct barely deliberates on these items (a median of three
 sentences before the answer), so effects tied to deliberation have nowhere to appear. As on Think, the RLVR update is
@@ -121,7 +123,7 @@ BH p-values (20 rows) are in `results/eacl_revision_1_instruct/summary.md`.
 | **Tier 3** | | | |
 | PH length set by the model (text share ≤ 0.2) | −1.18 [−2.85, −0.45] | holds | replicates (RLVR writes less) |
 | M3a extremity builds up during the answer | +0.004 [+0.001, +0.008] | | passes the rule, but extremity falls in both; not a replication |
-| F2 steering raises extremity in both signs (RLVR / DPO) | +0.010 [+0.000, +0.024] / +0.005 [−0.011, +0.025] | +0.350 / +0.184 | does not replicate (not above random directions) |
+| F2 steering raises extremity in both signs (RLVR / DPO) | +0.010 [+0.000, +0.024] / +0.005 [−0.011, +0.025] | +0.350 / +0.184 | does not replicate (DPO +offset CI includes 0; random-direction comparison descriptive) |
 | F2 patching lengthens self-reports (tokens) | −8 [−40, +12] | | does not replicate |
 | F2 backtracking ablation | 3 and 0 positions (min 200) | | not estimable |
 
@@ -136,8 +138,11 @@ BH p-values (20 rows) are in `results/eacl_revision_1_instruct/summary.md`.
 3. **The writing-pass flag** is the "barely deliberates" sentence in Mechanisms. It is scoped to the self-report items
    (median three sentences). On AIME, Instruct RLVR writes about 6,350 tokens and 434 of 960 answers contain a stray
    `</think>`, so the sentence must not be generalised to maths.
-4. **F2 steering:** the generated table lists the RLVR row alone as "replicates". The claim needs both signs and an
-   effect above random directions, so the draft reports it as not replicating.
+4. **F2 steering:** the generated table lists the RLVR row alone as "replicates". The claim needs both signs, and
+   the DPO +offset CI includes 0, so the claim does not replicate. The random-direction comparison is description only
+   (the registered prediction is specificity ≤ 0, which both rows meet); it is not the reason for the verdict
+   (PI, Dec 10).
 5. **CAP rows:** "RLVR gains" is the reading rule, not a test of the Think claim of no maths gain.
-6. **Scoring:** CAP-I was rescored with a 15 s per-check time limit on Windows (as on Linux). No earlier value changed;
-   23 checks timed out, all in SFT units.
+6. **Scoring:** CAP-I maths checks on Windows have a 15 s limit with one retry at 120 s; a check counts as not correct
+   only if the retry also runs out (PI, Dec 10; Linux uses the libraries' 5 s limits). 40 checks were retried and 15
+   counted as not correct (math-verify 4, flex 11). No CAP-I score changed.

@@ -42,10 +42,15 @@ if not _POSIX_ALARM:
 
 # Windows (Dec 5, 2026): with no SIGALRM, one pathological answer kept sympy busy for hours while scoring CAP-I on the
 # laptop. The two maths scorers therefore run in a worker process with a time limit, and a check that runs out counts
-# as not correct, as on Linux (lm_eval: 5 s per is_equiv; math-verify: 5 s per parse and per verify; here 15 s per
-# generation and metric in all). TIMEOUTS counts them so the summary can report them. Linux is unchanged.
+# as not correct, as on Linux (lm_eval: 5 s per is_equiv; math-verify: 5 s per parse and per verify).
+# Dec 10 (PI): a check that runs out of WIN_LIMIT_S is retried once with WIN_RETRY_S, and counts as not correct only if
+# it runs out again, so the count does not depend on how busy the machine is. A worker that dies is treated the same
+# way (replaced, retried once). RETRIED counts first attempts that ran out; TIMEOUTS counts checks scored not correct
+# after the retry. Linux is unchanged.
 WIN_LIMIT_S = 15
+WIN_RETRY_S = 120
 TIMEOUTS = {}
+RETRIED = {}
 _POOL = [None]
 
 
@@ -61,21 +66,41 @@ def _in_worker(ladder, fn, *args):
     return fn(*args)
 
 
-def _limited(fn, *args):
-    """fn(*args) in the worker, or False after WIN_LIMIT_S seconds (the worker is replaced). Windows only."""
+def _reset_pool():
+    """Kill and drop the worker (after a timeout or a crash); the next call starts a fresh one."""
+    pool, _POOL[0] = _POOL[0], None
+    if pool is None:
+        return
+    for p in list((getattr(pool, "_processes", None) or {}).values()):
+        p.kill()
+    pool.shutdown(wait=False, cancel_futures=True)
+
+
+def _attempt(fn, args, limit):
+    """(True, result) or (False, None) if the check ran out of `limit` seconds or the worker died."""
     import concurrent.futures as cf
+    from concurrent.futures.process import BrokenProcessPool
     if _POOL[0] is None:                          # start the worker (imports sympy, math-verify) outside the time limit
         _POOL[0] = cf.ProcessPoolExecutor(max_workers=1)
         _POOL[0].submit(_warm).result()
     try:
-        return _POOL[0].submit(_in_worker, C.ladder(), fn, *args).result(timeout=WIN_LIMIT_S)
-    except cf.TimeoutError:
-        for p in list(getattr(_POOL[0], "_processes", {}).values()):
-            p.kill()
-        _POOL[0].shutdown(wait=False, cancel_futures=True)
-        _POOL[0] = None
-        TIMEOUTS[fn.__name__] = TIMEOUTS.get(fn.__name__, 0) + 1
-        return False
+        return True, _POOL[0].submit(_in_worker, C.ladder(), fn, *args).result(timeout=limit)
+    except (cf.TimeoutError, BrokenProcessPool):
+        _reset_pool()
+        return False, None
+
+
+def _limited(fn, *args):
+    """fn(*args) in the worker, limited to WIN_LIMIT_S, then one retry at WIN_RETRY_S; False if both run out. Windows only."""
+    ok, r = _attempt(fn, args, WIN_LIMIT_S)
+    if ok:
+        return r
+    RETRIED[fn.__name__] = RETRIED.get(fn.__name__, 0) + 1
+    ok, r = _attempt(fn, args, WIN_RETRY_S)
+    if ok:
+        return r
+    TIMEOUTS[fn.__name__] = TIMEOUTS.get(fn.__name__, 0) + 1
+    return False
 
 
 def strip_think(text):

@@ -219,9 +219,11 @@ def main(argv=None):
                         from . import instruct_common as IC
                         cap_rows.append(IC.row(f"CAP-{b}", f"RL - DPO on {b} ({met}, points)", r100,
                                                +1 if b in MATHS else None, "item"))
-    if SCO.TIMEOUTS:
-        L += ["", "Maths checks stopped by the Windows time limit and counted as not correct (as Linux's 5 s limits do; scorers.py, Dec 5): "
-              + ", ".join(f"{k.lstrip('_')} {v}" for k, v in sorted(SCO.TIMEOUTS.items())) + "."]
+    if SCO.RETRIED or SCO.TIMEOUTS:
+        cnt = lambda d: ", ".join(f"{k.lstrip('_')} {d.get(k, 0)}" for k in ("_math_verify_correct", "_minerva_flex_correct"))
+        L += ["", f"Windows time limit for the maths checks (scorers.py; amendment 19 note of Dec 10): checks that ran out of "
+              f"{SCO.WIN_LIMIT_S} s and were retried at {SCO.WIN_RETRY_S} s: {cnt(SCO.RETRIED)}; ran out again and counted as "
+              f"not correct (as Linux's 5 s limits do): {cnt(SCO.TIMEOUTS)}."]
     L += ["", "## Status", "",
           f"- **Flags (> 5 points):** {', '.join(f'{ck.upper()} {b} ({g:+.1f})' for ck, b, g in flags) or 'none so far'}."]
     if a.ladder == "instruct":

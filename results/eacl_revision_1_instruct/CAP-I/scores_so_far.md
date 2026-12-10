@@ -130,7 +130,7 @@ Primary: RL - DPO. Amendment 19 reading rule: Instruct RL "gains capability" if 
 | ifbench | DPO - SFT | prompt_loose_65k | +2.0 [-0.7, +4.9], n = 300, Wilcoxon p = 0.15 |
 | ifbench | DPO - SFT | prompt_loose_32k | +2.0 [-0.8, +4.8], n = 300, Wilcoxon p = 0.15 |
 
-Maths checks stopped by the Windows time limit and counted as not correct (as Linux's 5 s limits do; scorers.py, Dec 5): math_verify_correct 4, minerva_flex_correct 19.
+Windows time limit for the maths checks (scorers.py; amendment 19 note of Dec 10): checks that ran out of 15 s and were retried at 120 s: math_verify_correct 4, minerva_flex_correct 36; ran out again and counted as not correct (as Linux's 5 s limits do): math_verify_correct 4, minerva_flex_correct 11.
 
 ## Status
 

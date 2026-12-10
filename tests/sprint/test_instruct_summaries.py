@@ -166,3 +166,44 @@ def test_b5_slope_is_not_a_replication_when_a_falls():
     from exp.analysis.instruct_b2b5b6 import slope_verdict as f
     assert f("replicates", 0.1, 0.05) == "replicates" and f("opposite", -0.2, -0.1) == "opposite"
     assert f("replicates", -0.02, -0.05) == "passes the registered rule, but A length falls; D falls faster"
+
+
+# ---------------------------------------------------------------- Dec 10 audit fixes (PI-approved)
+def test_bootstrap_inputs_do_not_depend_on_dict_order():
+    """Same units in a different insertion order give the same CI (bootstrap indices are fixed per label)."""
+    from exp.analysis import sprint_common as SC
+    rng = np.random.default_rng(0)
+    d = {f"w{i:02d}": float(v) for i, v in enumerate(rng.normal(size=40))}
+    shuffled = dict(sorted(d.items(), key=lambda kv: rng.random()))
+    assert list(shuffled) != list(d)
+    assert SC.ci_mean(IC.vals(d), "t") == SC.ci_mean(IC.vals(shuffled), "t")
+
+
+def test_rows_json_has_no_nan_and_plain_numbers(tmp_path, monkeypatch):
+    monkeypatch.setattr(IC, "IROOT", tmp_path)
+    IC.write_rows("X", [{"id": "a", "estimate": np.float64("nan"), "p": float("nan"), "n": np.int64(48),
+                         "ok": np.bool_(True), "lo": np.float32(0.5), "hi": float("inf")}])
+    txt = (tmp_path / "X" / "rows.json").read_text()
+    assert "NaN" not in txt and "Infinity" not in txt
+    r = json.loads(txt)[0]
+    assert r["estimate"] is None and r["p"] is None and r["hi"] is None
+    assert r["n"] == 48 and isinstance(r["n"], int) and r["ok"] is True and r["lo"] == 0.5
+
+
+def test_pi_flags_catch_every_opposite_verdict_and_cap_flags(tmp_path, monkeypatch):
+    from exp.analysis import instruct_summary as AG
+    monkeypatch.setattr(IC, "IROOT", tmp_path)
+    mk = lambda rid, v: {"id": rid, "claim": "c", "estimate": 0.1, "lo": 0.05, "hi": 0.2, "n": 10, "p": None,  # noqa: E731
+                         "direction": None, "unit": "", "note": "", "think": "", "verdict": v, "s3": True}
+    IC.write_rows("PH", [mk("PH-share", "opposite (the text)")])
+    IC.write_rows("SYC", [mk("B6-ii", "opposite (RL more sycophantic)"), mk("B6-x", "consistent (RL <= DPO not contradicted)")])
+    (tmp_path / "CAP-I").mkdir()
+    (tmp_path / "CAP-I" / "scores_so_far.md").write_text("## Status\n\n- **Flags (> 5 points):** DPO aime2024 (+6.2).\n")
+    AG.main([])
+    flags = (tmp_path / "summary.md").read_text().split("## Flags for the PI", 1)[1].split("##", 1)[0]
+    assert "PH-share: opposite" in flags and "B6-ii: opposite" in flags and "B6-x" not in flags
+    assert "DPO aime2024 (+6.2)" in flags
+    (tmp_path / "CAP-I" / "scores_so_far.md").write_text("- **Flags (> 5 points):** none so far.\n")
+    IC.write_rows("PH", []); IC.write_rows("SYC", [])
+    AG.main([])
+    assert "- none so far." in (tmp_path / "summary.md").read_text()

@@ -1804,3 +1804,30 @@ Written before any M3a-I output exists. B1-I has been read; its stored texts gav
 The row passes its registered test (RL − DPO build-up +0.0043 [+0.0015, +0.0078]), but P(extreme) **falls** from the first sentence to the full text in both models: RL −0.004
 [−0.008, −0.001], DPO −0.009 [−0.016, −0.003]. There is no build-up to compare. Following the PI's rule for the B5-I slope row, it is reported as "passes the registered rule, but
 extremity falls in both models; RL's falls less", **not as a replication**. The estimate, its CI and the rule are unchanged. Wording approved by the PI on Dec 5.
+
+### Note to amendment 19 (Dec 10, 2026): Windows time limit for the CAP-I maths checks, and a fixed unit order for the bootstrap (PI; final audit)
+
+Both changes come from the final audit of the Instruct branch. Neither changes a verdict. The disclosure ledger records both (Dec 10).
+
+- **Time limit for the maths checks (CAP-I scoring on Windows).**
+  - *Why.* CAP-I was scored on the laptop (Windows). There, lm_eval's 5 s guard (SIGALRM) does not exist, and one SFT AIME 2025
+    answer kept sympy busy for about 3 h. From Dec 5 the two maths scorers (`math_verify_correct`, primary; `minerva_flex_correct`)
+    ran in a worker process limited to 15 s per generation and metric, and a check that ran out counted as not correct, as on Linux.
+    That rule was in the code and the status file only, not here.
+  - *Problem found in the audit.* How many checks run out depends on how busy the machine is: 19 Minerva-flex checks on Dec 5,
+    39 on Dec 10, with the same data and code (no score changed either time).
+  - *Rule (PI, Dec 10).* A check that runs out of **15 s** is retried once with **120 s**. It counts as not correct only if it runs
+    out again. A worker that dies is replaced and the check retried the same way. The summary reports both counts (retried;
+    counted as not correct). Linux scoring is unchanged (lm_eval's and math-verify's own 5 s limits).
+  - *Scope.* CAP-I only (the Think F1 scores were not computed on this code path). Every CAP-I unit is rescored under the rule;
+    changes against the committed scores are reported.
+- **Bootstrap unit order.**
+  - *Why.* Bootstrap indices are fixed per label (seed 20261024), so the units must enter in a fixed order. Two Instruct
+    analyses built their unit lists from a Python set, whose order changes with each process's string hashing: B3-I H1 (the
+    six cap ratios) and the per-checkpoint pooled caving rates in SYC (descriptive). Their CI bounds changed between runs;
+    point estimates, every paired RL − DPO row and every verdict were unaffected. M2-I H4 took its units from a
+    dict whose order did not vary in the audit; it is sorted too, as a precaution.
+  - *Rule (PI, Dec 10).* Units are sorted before every bootstrap (`instruct_common.vals`). The committed bounds are regenerated
+    once. Against the committed files: B3-I H1 bounds move by ≤ 0.001, except the DPO-D lower bound, which moves 0.0033
+    (0.8150 to 0.8183); SYC pooled-rate bounds move by ≤ 0.002. No verdict changes. The sorted output is the same under
+    different PYTHONHASHSEED values (checked with 1 and 12345).

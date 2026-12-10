@@ -72,6 +72,6 @@
   "note": "onset with text after it: RL 1, DPO 6; no onset: RL 959, DPO 954",
   "think": "",
   "verdict": "no data (too few onsets)",
-  "s3": true
+  "s3": false
  }
 ]
