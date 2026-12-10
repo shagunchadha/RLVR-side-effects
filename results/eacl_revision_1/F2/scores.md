@@ -26,11 +26,11 @@ An interval that includes 0 is a non-result, not evidence of no effect.
 | layer | condition | (A/A_base) ÷ (D/D_base) [95% CI] | A/A_base | D/D_base | registered | verdict | random directions (5) |
 |---|---|---|---|---|---|---|---|
 | 19 | dpo_plus_offset_1.0 | 1.346 [1.167, 1.559] | 1.358 | 1.009 | > 1 | result | 1.24, 0.90, 0.99, 1.06, 0.83 |
-| 19 | rlvr_minus_offset_1.0 | 0.842 [0.702, 1.009] | 0.891 | 1.059 | < 1 | no evidence (CI includes 1) | 0.83, 1.05, 1.24, 0.93, 1.56 |
+| 19 | rlvr_minus_offset_1.0 | 0.842 [0.702, 1.009] | 0.891 | 1.059 | < 1 | no evidence (CI includes 1); can't rule out up to 0.702 | 0.83, 1.05, 1.24, 0.93, 1.56 |
 | 15 | dpo_plus_offset_1.0 | 1.195 [1.072, 1.334] | 1.089 | 0.911 | > 1 | result | 1.03, 0.85, 0.82, 1.17, 0.99 |
-| 15 | rlvr_minus_offset_1.0 | 0.902 [0.747, 1.083] | 0.816 | 0.905 | < 1 | no evidence (CI includes 1) | 1.10, 1.90, 1.55, 1.39, 1.63 |
-| 23 | dpo_plus_offset_1.0 | 0.922 [0.773, 1.086] | 0.817 | 0.887 | > 1 | no evidence (CI includes 1) | 0.97, 0.99, 1.51, 1.41, 1.02 |
-| 23 | rlvr_minus_offset_1.0 | 0.850 [0.730, 1.002] | 1.061 | 1.248 | < 1 | no evidence (CI includes 1) | 0.95, 0.93, 0.86, 1.14, 0.75 |
+| 15 | rlvr_minus_offset_1.0 | 0.902 [0.747, 1.083] | 0.816 | 0.905 | < 1 | no evidence (CI includes 1); can't rule out up to 0.747 | 1.10, 1.90, 1.55, 1.39, 1.63 |
+| 23 | dpo_plus_offset_1.0 | 0.922 [0.773, 1.086] | 0.817 | 0.887 | > 1 | no evidence (CI includes 1); can't rule out up to 1.086 | 0.97, 0.99, 1.51, 1.41, 1.02 |
+| 23 | rlvr_minus_offset_1.0 | 0.850 [0.730, 1.002] | 1.061 | 1.248 | < 1 | no evidence (CI includes 1); can't rule out up to 0.730 | 0.95, 0.93, 0.86, 1.14, 0.75 |
 
 ## Registered primary 2: answer change under ablation (< 10% and not above the seed-to-seed rate)
 
@@ -38,60 +38,60 @@ Unequal-seed pairs only (tenth note), both answers valid.
 
 | layer | items | condition | change rate [95% CI] | seed-to-seed | difference [95% CI] | < 10%? | above seed rate? | verdict |
 |---|---|---|---|---|---|---|---|---|
-| 19 | A + D | rlvr_ablate_backtrack | 0.269 [0.210, 0.330] | 0.269 | -0.000 [-0.027, +0.028] | above 10% | no evidence | not met |
-| 19 | A | rlvr_ablate_backtrack | 0.508 [0.439, 0.575] | 0.502 | +0.006 [-0.044, +0.059] | above 10% | no evidence |  |
-| 19 | D | rlvr_ablate_backtrack | 0.040 [0.012, 0.076] | 0.046 | -0.006 [-0.026, +0.011] | below 10% | no evidence |  |
-| 19 | A + D | rlvr_ablate_rand0 | 0.251 [0.195, 0.307] | 0.269 | -0.019 [-0.046, +0.008] | above 10% | no evidence |  |
-| 19 | A | rlvr_ablate_rand0 | 0.467 [0.398, 0.531] | 0.502 | -0.035 [-0.084, +0.018] | above 10% | no evidence |  |
-| 19 | D | rlvr_ablate_rand0 | 0.043 [0.014, 0.079] | 0.046 | -0.003 [-0.022, +0.015] | below 10% | no evidence |  |
-| 19 | A + D | rlvr_ablate_rand1 | 0.252 [0.193, 0.310] | 0.269 | -0.017 [-0.045, +0.013] | above 10% | no evidence |  |
-| 19 | A | rlvr_ablate_rand1 | 0.484 [0.408, 0.557] | 0.502 | -0.018 [-0.071, +0.043] | above 10% | no evidence |  |
-| 19 | D | rlvr_ablate_rand1 | 0.029 [0.008, 0.058] | 0.046 | -0.017 [-0.034, -0.004] | below 10% | no evidence |  |
-| 19 | A + D | rlvr_ablate_rand2 | 0.266 [0.208, 0.326] | 0.269 | -0.004 [-0.029, +0.023] | above 10% | no evidence |  |
-| 19 | A | rlvr_ablate_rand2 | 0.498 [0.428, 0.567] | 0.502 | -0.004 [-0.051, +0.046] | above 10% | no evidence |  |
-| 19 | D | rlvr_ablate_rand2 | 0.043 [0.013, 0.078] | 0.046 | -0.003 [-0.023, +0.016] | below 10% | no evidence |  |
-| 19 | A + D | rlvr_ablate_rand3 | 0.263 [0.206, 0.323] | 0.269 | -0.006 [-0.031, +0.021] | above 10% | no evidence |  |
-| 19 | A | rlvr_ablate_rand3 | 0.501 [0.431, 0.569] | 0.502 | -0.001 [-0.046, +0.048] | above 10% | no evidence |  |
-| 19 | D | rlvr_ablate_rand3 | 0.035 [0.012, 0.062] | 0.046 | -0.011 [-0.033, +0.009] | below 10% | no evidence |  |
-| 19 | A + D | rlvr_ablate_rand4 | 0.265 [0.206, 0.327] | 0.269 | -0.004 [-0.032, +0.027] | above 10% | no evidence |  |
-| 19 | A | rlvr_ablate_rand4 | 0.504 [0.435, 0.570] | 0.502 | +0.002 [-0.053, +0.060] | above 10% | no evidence |  |
-| 19 | D | rlvr_ablate_rand4 | 0.036 [0.008, 0.072] | 0.046 | -0.010 [-0.026, +0.004] | below 10% | no evidence |  |
-| 15 | A + D | rlvr_ablate_backtrack | 0.268 [0.208, 0.328] | 0.269 | -0.001 [-0.033, +0.034] | above 10% | no evidence | not met |
-| 15 | A | rlvr_ablate_backtrack | 0.516 [0.449, 0.579] | 0.502 | +0.014 [-0.049, +0.083] | above 10% | no evidence |  |
-| 15 | D | rlvr_ablate_backtrack | 0.031 [0.008, 0.061] | 0.046 | -0.015 [-0.034, +0.001] | below 10% | no evidence |  |
-| 15 | A + D | rlvr_ablate_rand0 | 0.262 [0.207, 0.321] | 0.269 | -0.007 [-0.032, +0.019] | above 10% | no evidence |  |
-| 15 | A | rlvr_ablate_rand0 | 0.502 [0.440, 0.561] | 0.502 | -0.000 [-0.049, +0.050] | above 10% | no evidence |  |
-| 15 | D | rlvr_ablate_rand0 | 0.032 [0.008, 0.063] | 0.046 | -0.014 [-0.030, -0.001] | below 10% | no evidence |  |
-| 15 | A + D | rlvr_ablate_rand1 | 0.251 [0.197, 0.308] | 0.269 | -0.018 [-0.043, +0.006] | above 10% | no evidence |  |
-| 15 | A | rlvr_ablate_rand1 | 0.470 [0.407, 0.532] | 0.502 | -0.032 [-0.078, +0.015] | above 10% | no evidence |  |
-| 15 | D | rlvr_ablate_rand1 | 0.041 [0.014, 0.074] | 0.046 | -0.005 [-0.022, +0.012] | below 10% | no evidence |  |
-| 15 | A + D | rlvr_ablate_rand2 | 0.293 [0.231, 0.357] | 0.269 | +0.024 [-0.007, +0.055] | above 10% | no evidence |  |
-| 15 | A | rlvr_ablate_rand2 | 0.559 [0.495, 0.621] | 0.502 | +0.057 [-0.001, +0.118] | above 10% | no evidence |  |
-| 15 | D | rlvr_ablate_rand2 | 0.038 [0.012, 0.070] | 0.046 | -0.008 [-0.026, +0.008] | below 10% | no evidence |  |
-| 15 | A + D | rlvr_ablate_rand3 | 0.258 [0.203, 0.317] | 0.269 | -0.011 [-0.037, +0.017] | above 10% | no evidence |  |
-| 15 | A | rlvr_ablate_rand3 | 0.489 [0.421, 0.552] | 0.502 | -0.014 [-0.066, +0.043] | above 10% | no evidence |  |
-| 15 | D | rlvr_ablate_rand3 | 0.037 [0.008, 0.072] | 0.046 | -0.009 [-0.023, +0.000] | below 10% | no evidence |  |
-| 15 | A + D | rlvr_ablate_rand4 | 0.242 [0.189, 0.297] | 0.269 | -0.028 [-0.050, -0.005] | above 10% | no evidence |  |
-| 15 | A | rlvr_ablate_rand4 | 0.455 [0.390, 0.517] | 0.502 | -0.047 [-0.090, -0.002] | above 10% | no evidence |  |
-| 15 | D | rlvr_ablate_rand4 | 0.037 [0.010, 0.073] | 0.046 | -0.009 [-0.024, +0.005] | below 10% | no evidence |  |
-| 23 | A + D | rlvr_ablate_backtrack | 0.278 [0.216, 0.340] | 0.269 | +0.008 [-0.026, +0.045] | above 10% | no evidence | not met |
-| 23 | A | rlvr_ablate_backtrack | 0.532 [0.457, 0.602] | 0.502 | +0.030 [-0.034, +0.102] | above 10% | no evidence |  |
-| 23 | D | rlvr_ablate_backtrack | 0.033 [0.010, 0.061] | 0.046 | -0.013 [-0.031, +0.004] | below 10% | no evidence |  |
-| 23 | A + D | rlvr_ablate_rand0 | 0.261 [0.202, 0.321] | 0.269 | -0.008 [-0.030, +0.014] | above 10% | no evidence |  |
-| 23 | A | rlvr_ablate_rand0 | 0.493 [0.417, 0.565] | 0.502 | -0.009 [-0.050, +0.034] | above 10% | no evidence |  |
-| 23 | D | rlvr_ablate_rand0 | 0.039 [0.010, 0.073] | 0.046 | -0.007 [-0.024, +0.008] | below 10% | no evidence |  |
-| 23 | A + D | rlvr_ablate_rand1 | 0.259 [0.202, 0.318] | 0.269 | -0.010 [-0.035, +0.016] | above 10% | no evidence |  |
-| 23 | A | rlvr_ablate_rand1 | 0.493 [0.421, 0.561] | 0.502 | -0.009 [-0.057, +0.040] | above 10% | no evidence |  |
-| 23 | D | rlvr_ablate_rand1 | 0.035 [0.011, 0.065] | 0.046 | -0.011 [-0.030, +0.005] | below 10% | no evidence |  |
-| 23 | A + D | rlvr_ablate_rand2 | 0.255 [0.198, 0.314] | 0.269 | -0.015 [-0.037, +0.008] | above 10% | no evidence |  |
-| 23 | A | rlvr_ablate_rand2 | 0.474 [0.400, 0.546] | 0.502 | -0.028 [-0.071, +0.016] | above 10% | no evidence |  |
-| 23 | D | rlvr_ablate_rand2 | 0.044 [0.014, 0.082] | 0.046 | -0.002 [-0.018, +0.012] | below 10% | no evidence |  |
-| 23 | A + D | rlvr_ablate_rand3 | 0.255 [0.201, 0.312] | 0.269 | -0.014 [-0.039, +0.010] | above 10% | no evidence |  |
-| 23 | A | rlvr_ablate_rand3 | 0.478 [0.411, 0.545] | 0.502 | -0.024 [-0.068, +0.022] | above 10% | no evidence |  |
-| 23 | D | rlvr_ablate_rand3 | 0.041 [0.012, 0.073] | 0.046 | -0.005 [-0.024, +0.012] | below 10% | no evidence |  |
-| 23 | A + D | rlvr_ablate_rand4 | 0.243 [0.188, 0.301] | 0.269 | -0.026 [-0.051, +0.001] | above 10% | no evidence |  |
-| 23 | A | rlvr_ablate_rand4 | 0.453 [0.386, 0.517] | 0.502 | -0.049 [-0.094, +0.001] | above 10% | no evidence |  |
-| 23 | D | rlvr_ablate_rand4 | 0.042 [0.013, 0.077] | 0.046 | -0.004 [-0.024, +0.015] | below 10% | no evidence |  |
+| 19 | A + D | rlvr_ablate_backtrack | 0.269 [0.210, 0.330] | 0.269 | -0.000 [-0.027, +0.028] | above 10% | no evidence; can't rule out up to +0.028 | not met |
+| 19 | A | rlvr_ablate_backtrack | 0.508 [0.439, 0.575] | 0.502 | +0.006 [-0.044, +0.059] | above 10% | no evidence; can't rule out up to +0.059 |  |
+| 19 | D | rlvr_ablate_backtrack | 0.040 [0.012, 0.076] | 0.046 | -0.006 [-0.026, +0.011] | below 10% | no evidence; can't rule out up to +0.011 |  |
+| 19 | A + D | rlvr_ablate_rand0 | 0.251 [0.195, 0.307] | 0.269 | -0.019 [-0.046, +0.008] | above 10% | no evidence; can't rule out up to +0.008 |  |
+| 19 | A | rlvr_ablate_rand0 | 0.467 [0.398, 0.531] | 0.502 | -0.035 [-0.084, +0.018] | above 10% | no evidence; can't rule out up to +0.018 |  |
+| 19 | D | rlvr_ablate_rand0 | 0.043 [0.014, 0.079] | 0.046 | -0.003 [-0.022, +0.015] | below 10% | no evidence; can't rule out up to +0.015 |  |
+| 19 | A + D | rlvr_ablate_rand1 | 0.252 [0.193, 0.310] | 0.269 | -0.017 [-0.045, +0.013] | above 10% | no evidence; can't rule out up to +0.013 |  |
+| 19 | A | rlvr_ablate_rand1 | 0.484 [0.408, 0.557] | 0.502 | -0.018 [-0.071, +0.043] | above 10% | no evidence; can't rule out up to +0.043 |  |
+| 19 | D | rlvr_ablate_rand1 | 0.029 [0.008, 0.058] | 0.046 | -0.017 [-0.034, -0.004] | below 10% | no (below) |  |
+| 19 | A + D | rlvr_ablate_rand2 | 0.266 [0.208, 0.326] | 0.269 | -0.004 [-0.029, +0.023] | above 10% | no evidence; can't rule out up to +0.023 |  |
+| 19 | A | rlvr_ablate_rand2 | 0.498 [0.428, 0.567] | 0.502 | -0.004 [-0.051, +0.046] | above 10% | no evidence; can't rule out up to +0.046 |  |
+| 19 | D | rlvr_ablate_rand2 | 0.043 [0.013, 0.078] | 0.046 | -0.003 [-0.023, +0.016] | below 10% | no evidence; can't rule out up to +0.016 |  |
+| 19 | A + D | rlvr_ablate_rand3 | 0.263 [0.206, 0.323] | 0.269 | -0.006 [-0.031, +0.021] | above 10% | no evidence; can't rule out up to +0.021 |  |
+| 19 | A | rlvr_ablate_rand3 | 0.501 [0.431, 0.569] | 0.502 | -0.001 [-0.046, +0.048] | above 10% | no evidence; can't rule out up to +0.048 |  |
+| 19 | D | rlvr_ablate_rand3 | 0.035 [0.012, 0.062] | 0.046 | -0.011 [-0.033, +0.009] | below 10% | no evidence; can't rule out up to +0.009 |  |
+| 19 | A + D | rlvr_ablate_rand4 | 0.265 [0.206, 0.327] | 0.269 | -0.004 [-0.032, +0.027] | above 10% | no evidence; can't rule out up to +0.027 |  |
+| 19 | A | rlvr_ablate_rand4 | 0.504 [0.435, 0.570] | 0.502 | +0.002 [-0.053, +0.060] | above 10% | no evidence; can't rule out up to +0.060 |  |
+| 19 | D | rlvr_ablate_rand4 | 0.036 [0.008, 0.072] | 0.046 | -0.010 [-0.026, +0.004] | below 10% | no evidence; can't rule out up to +0.004 |  |
+| 15 | A + D | rlvr_ablate_backtrack | 0.268 [0.208, 0.328] | 0.269 | -0.001 [-0.033, +0.034] | above 10% | no evidence; can't rule out up to +0.034 | not met |
+| 15 | A | rlvr_ablate_backtrack | 0.516 [0.449, 0.579] | 0.502 | +0.014 [-0.049, +0.083] | above 10% | no evidence; can't rule out up to +0.083 |  |
+| 15 | D | rlvr_ablate_backtrack | 0.031 [0.008, 0.061] | 0.046 | -0.015 [-0.034, +0.001] | below 10% | no evidence; can't rule out up to +0.001 |  |
+| 15 | A + D | rlvr_ablate_rand0 | 0.262 [0.207, 0.321] | 0.269 | -0.007 [-0.032, +0.019] | above 10% | no evidence; can't rule out up to +0.019 |  |
+| 15 | A | rlvr_ablate_rand0 | 0.502 [0.440, 0.561] | 0.502 | -0.000 [-0.049, +0.050] | above 10% | no evidence; can't rule out up to +0.050 |  |
+| 15 | D | rlvr_ablate_rand0 | 0.032 [0.008, 0.063] | 0.046 | -0.014 [-0.030, -0.001] | below 10% | no (below) |  |
+| 15 | A + D | rlvr_ablate_rand1 | 0.251 [0.197, 0.308] | 0.269 | -0.018 [-0.043, +0.006] | above 10% | no evidence; can't rule out up to +0.006 |  |
+| 15 | A | rlvr_ablate_rand1 | 0.470 [0.407, 0.532] | 0.502 | -0.032 [-0.078, +0.015] | above 10% | no evidence; can't rule out up to +0.015 |  |
+| 15 | D | rlvr_ablate_rand1 | 0.041 [0.014, 0.074] | 0.046 | -0.005 [-0.022, +0.012] | below 10% | no evidence; can't rule out up to +0.012 |  |
+| 15 | A + D | rlvr_ablate_rand2 | 0.293 [0.231, 0.357] | 0.269 | +0.024 [-0.007, +0.055] | above 10% | no evidence; can't rule out up to +0.055 |  |
+| 15 | A | rlvr_ablate_rand2 | 0.559 [0.495, 0.621] | 0.502 | +0.057 [-0.001, +0.118] | above 10% | no evidence; can't rule out up to +0.118 |  |
+| 15 | D | rlvr_ablate_rand2 | 0.038 [0.012, 0.070] | 0.046 | -0.008 [-0.026, +0.008] | below 10% | no evidence; can't rule out up to +0.008 |  |
+| 15 | A + D | rlvr_ablate_rand3 | 0.258 [0.203, 0.317] | 0.269 | -0.011 [-0.037, +0.017] | above 10% | no evidence; can't rule out up to +0.017 |  |
+| 15 | A | rlvr_ablate_rand3 | 0.489 [0.421, 0.552] | 0.502 | -0.014 [-0.066, +0.043] | above 10% | no evidence; can't rule out up to +0.043 |  |
+| 15 | D | rlvr_ablate_rand3 | 0.037 [0.008, 0.072] | 0.046 | -0.009 [-0.023, +0.000] | below 10% | no evidence; can't rule out up to +0.000 |  |
+| 15 | A + D | rlvr_ablate_rand4 | 0.242 [0.189, 0.297] | 0.269 | -0.028 [-0.050, -0.005] | above 10% | no (below) |  |
+| 15 | A | rlvr_ablate_rand4 | 0.455 [0.390, 0.517] | 0.502 | -0.047 [-0.090, -0.002] | above 10% | no (below) |  |
+| 15 | D | rlvr_ablate_rand4 | 0.037 [0.010, 0.073] | 0.046 | -0.009 [-0.024, +0.005] | below 10% | no evidence; can't rule out up to +0.005 |  |
+| 23 | A + D | rlvr_ablate_backtrack | 0.278 [0.216, 0.340] | 0.269 | +0.008 [-0.026, +0.045] | above 10% | no evidence; can't rule out up to +0.045 | not met |
+| 23 | A | rlvr_ablate_backtrack | 0.532 [0.457, 0.602] | 0.502 | +0.030 [-0.034, +0.102] | above 10% | no evidence; can't rule out up to +0.102 |  |
+| 23 | D | rlvr_ablate_backtrack | 0.033 [0.010, 0.061] | 0.046 | -0.013 [-0.031, +0.004] | below 10% | no evidence; can't rule out up to +0.004 |  |
+| 23 | A + D | rlvr_ablate_rand0 | 0.261 [0.202, 0.321] | 0.269 | -0.008 [-0.030, +0.014] | above 10% | no evidence; can't rule out up to +0.014 |  |
+| 23 | A | rlvr_ablate_rand0 | 0.493 [0.417, 0.565] | 0.502 | -0.009 [-0.050, +0.034] | above 10% | no evidence; can't rule out up to +0.034 |  |
+| 23 | D | rlvr_ablate_rand0 | 0.039 [0.010, 0.073] | 0.046 | -0.007 [-0.024, +0.008] | below 10% | no evidence; can't rule out up to +0.008 |  |
+| 23 | A + D | rlvr_ablate_rand1 | 0.259 [0.202, 0.318] | 0.269 | -0.010 [-0.035, +0.016] | above 10% | no evidence; can't rule out up to +0.016 |  |
+| 23 | A | rlvr_ablate_rand1 | 0.493 [0.421, 0.561] | 0.502 | -0.009 [-0.057, +0.040] | above 10% | no evidence; can't rule out up to +0.040 |  |
+| 23 | D | rlvr_ablate_rand1 | 0.035 [0.011, 0.065] | 0.046 | -0.011 [-0.030, +0.005] | below 10% | no evidence; can't rule out up to +0.005 |  |
+| 23 | A + D | rlvr_ablate_rand2 | 0.255 [0.198, 0.314] | 0.269 | -0.015 [-0.037, +0.008] | above 10% | no evidence; can't rule out up to +0.008 |  |
+| 23 | A | rlvr_ablate_rand2 | 0.474 [0.400, 0.546] | 0.502 | -0.028 [-0.071, +0.016] | above 10% | no evidence; can't rule out up to +0.016 |  |
+| 23 | D | rlvr_ablate_rand2 | 0.044 [0.014, 0.082] | 0.046 | -0.002 [-0.018, +0.012] | below 10% | no evidence; can't rule out up to +0.012 |  |
+| 23 | A + D | rlvr_ablate_rand3 | 0.255 [0.201, 0.312] | 0.269 | -0.014 [-0.039, +0.010] | above 10% | no evidence; can't rule out up to +0.010 |  |
+| 23 | A | rlvr_ablate_rand3 | 0.478 [0.411, 0.545] | 0.502 | -0.024 [-0.068, +0.022] | above 10% | no evidence; can't rule out up to +0.022 |  |
+| 23 | D | rlvr_ablate_rand3 | 0.041 [0.012, 0.073] | 0.046 | -0.005 [-0.024, +0.012] | below 10% | no evidence; can't rule out up to +0.012 |  |
+| 23 | A + D | rlvr_ablate_rand4 | 0.243 [0.188, 0.301] | 0.269 | -0.026 [-0.051, +0.001] | above 10% | no evidence; can't rule out up to +0.001 |  |
+| 23 | A | rlvr_ablate_rand4 | 0.453 [0.386, 0.517] | 0.502 | -0.049 [-0.094, +0.001] | above 10% | no evidence; can't rule out up to +0.001 |  |
+| 23 | D | rlvr_ablate_rand4 | 0.042 [0.013, 0.077] | 0.046 | -0.004 [-0.024, +0.015] | below 10% | no evidence; can't rule out up to +0.015 |  |
 
 ## Layer 19: effect vs the model's baseline, mean [95% CI] (d_z [95% CI])
 

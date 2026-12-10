@@ -28,3 +28,10 @@ def test_caps_counts():
     rows = [_row("a", 0, "t", finish_32k="length", continued=True, unresolved=True), _row("a", 1, "t")]
     c = F.caps(rows)
     assert (c["n"], c["capped_32k"], c["unresolved_65k"]) == (2, 1, 1)
+
+
+def test_continued_generation_without_stage1_row_stops():
+    import pytest
+    rows = [_row("aime2024-60", 0, "x</think>\boxed{1}", continued=True, finish_32k="length")]
+    with pytest.raises(SystemExit, match="no stage-1 row"):
+        F.score_unit("aime2024", rows, {})

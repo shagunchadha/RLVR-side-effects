@@ -100,3 +100,13 @@ def test_full_analysis_recovers_planted_effects():
     assert abs(t["cond"]["mean"] - 0.6) < 1e-9 and abs(t["seed"]["mean"] - 0.6) < 1e-9 and t["verdict"] == "not met"
     txt = S.report(J, {"folds": {"1|19": {"removed_norm_real": 2.8, "removed_norm_rand": [1, 2, 3, 4, 5.0]}}})
     assert "not resolved" not in txt and "**contradicted**" in txt
+
+
+def test_non_results_carry_the_bound_they_cant_rule_out():
+    from exp.analysis import f2_summary as S2
+    assert S2.ratio_verdict({"lo": 0.8, "hi": 1.4}, True) == "no evidence (CI includes 1); can't rule out up to 1.400"
+    assert S2.ratio_verdict({"lo": 0.8, "hi": 1.4}, False) == "no evidence (CI includes 1); can't rule out up to 0.800"
+    assert S2.ratio_verdict({"lo": 1.1, "hi": 1.4}, True) == "result"
+    assert S2.above_seed({"lo": -0.02, "hi": 0.03}) == "no evidence; can't rule out up to +0.030"
+    assert S2.above_seed({"lo": 0.01, "hi": 0.03}) == "yes"
+    assert S2.above_seed({"lo": -0.05, "hi": -0.01}) == "no (below)"

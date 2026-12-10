@@ -89,7 +89,10 @@ def score_unit(bench, rows, s1):
     for r in rows:
         it = its[r["id"]]
         r1 = s1.get(f"{r['id']}|{r['seed']}")
-        t32 = r1["text"] if r1 is not None else (r["text"] if not r["continued"] else None)
+        if r1 is None and r["continued"]:
+            # a continued generation needs its stage-1 row for the 32K score; never drop it silently (audit, Dec 10)
+            raise SystemExit(f"F1 {bench}: continued generation {r['id']}|{r['seed']} has no stage-1 row in gen_32k.csv")
+        t32 = r1["text"] if r1 is not None else r["text"]
         for tag, text in (("32k", t32), ("65k", r["text"])):
             if text is None:
                 continue

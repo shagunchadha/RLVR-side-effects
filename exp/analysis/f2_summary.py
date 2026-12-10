@@ -236,9 +236,15 @@ def analyse(rows, layers):
     return J
 
 
+def above_seed(d):
+    """Is the change rate above the seed-to-seed rate? Under the CI rule, with the bound a non-result can't rule out."""
+    c = cls(d)
+    return "yes" if c == "above" else "no (below)" if c == "below" else f"no evidence; can't rule out up to {d['hi']:+.3f}"
+
+
 def ratio_verdict(r, up):
     if r["lo"] <= 1 <= r["hi"]:
-        return "no evidence (CI includes 1)"
+        return f"no evidence (CI includes 1); can't rule out up to {r['hi'] if up else r['lo']:.3f}"
     return "result" if (r["lo"] > 1) == up else "opposite"
 
 
@@ -286,7 +292,7 @@ def report(J, meta):
     for k, t in J["change"].items():
         c, li, comp = k.split("|")
         L.append(f"| {li[1:]} | {'A + D' if comp == 'AD' else comp} | {c} | {t['cond']['mean']:.3f} [{t['cond']['lo']:.3f}, {t['cond']['hi']:.3f}] | "
-                 f"{t['seed']['mean']:.3f} | {f(t['diff'], 3)} | {t['ten']} | {'yes' if t['above_seed_rate'] else 'no evidence'} | "
+                 f"{t['seed']['mean']:.3f} | {f(t['diff'], 3)} | {t['ten']} | {above_seed(t['diff'])} | "
                  f"{t['verdict'] if comp == 'AD' and 'rand' not in c else ''} |")
     for li in J["layers"]:
         L += ["", f"## Layer {li}: effect vs the model's baseline, mean [95% CI] (d_z [95% CI])", "",
