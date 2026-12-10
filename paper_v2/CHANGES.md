@@ -8,16 +8,16 @@ Starting point: the submitted Overleaf source (export of Dec 10, 2026, which mat
 - **plain style**: simplified wording, same content;
 - **new**: text that has no counterpart in the submitted paper.
 
-Status of every row: **pending** until the PI approves. Instruct numbers are provisional (orange in the PDF, `\prov{}` in the source) until the final Instruct summary is committed.
+Status of every row: **pending** until the PI approves, unless marked otherwise. Instruct numbers are final (Instruct summary at commit `d97fe99`, Dec 11); the provisional markers are removed.
 
-**Appendix:** revised (rows 63 onward). Two gaps are left in orange: the revision GPU-hours (row 88) and Figure 4 (row 51).
+**Appendix:** revised (rows 63 onward). No gaps left.
 
 ## main.tex
 
 | # | author's text | new text | reason |
 |---|---|---|---|
 | 1 | author block: name, affiliations, email | `\author{Anonymous}` with a comment to restore it at camera-ready | no names in committed files |
-| 2 | — | `\prov{}` macro (orange) for provisional Instruct numbers | new (draft only; remove before submission) |
+| 2 | — | `\prov{}` macro (orange) for provisional Instruct numbers | new (draft only). **Removed Dec 11** with the final Instruct numbers |
 | 3 | `\input{sections/future_work}` | removed; Future Work merged into the Conclusion; `\input{sections/instruct}` added | space; new section |
 
 ## Abstract
@@ -96,7 +96,7 @@ Status of every row: **pending** until the PI approves. Instruct numbers are pro
 | # | author's text | new text | reason |
 |---|---|---|---|
 | 50 | — | the whole section, from the Instruct session's draft, rewritten in the paper's style; acquiescence not claimed; prefix-swap result added; steering failure attributed to the DPO CI; "not a necessary price" reading with the recipe caveat | new, D10, fixes 4, 5, 6 |
-| 51 | — | Figure 4 placeholder (Think vs Instruct) | new; generated once the Instruct numbers are final |
+| 51 | — | Figure 4 (Think vs Instruct, four panels with 95% CIs), made by `exp/analysis/fig4_instruct.py` from the final Instruct table; the script stops if a plotted Instruct value differs from the text | new (Dec 11) |
 
 ## 6 Conclusion and Future Work
 
@@ -130,7 +130,7 @@ Item numbers in brackets (W30 to W51) refer to `docs/eacl_revision_1/writing_pas
 
 | # | where | author's text | new text | reason |
 |---|---|---|---|---|
-| 63 | A, intro | "All Pre-Specified Hypotheses"; "recorded every later change as a dated amendment (17 in total)" | "All Registered Hypotheses"; "19 in total; the last two cover this revision and the Instruct replication"; points to the Instruct table | W30, D10. The count is kept, as in your text; say if you would rather drop it |
+| 63 | A, intro | "All Pre-Specified Hypotheses"; "recorded every later change as a dated amendment (17 in total)" | "All Registered Hypotheses"; "19 in total; the last two cover this revision and the Instruct replication"; points to the Instruct table | W30, D10. **Approved (PI, Dec 11): keep \"19 in total\"** |
 | 64 | A, failures paragraph | "We expected RLVR to be more overconfident and to refuse less; neither held." | "...; it is slightly less overconfident and refuses more." | W31, D2 |
 | 65 | Table 3, first row | "Self-report readout \| RLVR more extreme than DPO \| +0.181 ..." | "Self-report items \| ... (sampled answers)", plus a readout row +0.172 [+0.124, +0.221] | W32 (+0.181 is the sampled share) |
 | 66 | Table 3, verdicts | "no result", "not established" | "no evidence" | reporting rule |
@@ -147,13 +147,24 @@ Item numbers in brackets (W30 to W51) refer to `docs/eacl_revision_1/writing_pas
 | 77 | C, Sampling and Statistics | "...and up to 16K new tokens, with 10 or 20 samples per item." | adds the continuation to 32K/64K, lower bounds, and which experiments sampled with top-$k$ 50 or the pilot's 0.7 / 0.9 | W37 |
 | 78 | D.1 | "Reward Domain: RL-Zero Models"; Math 0.314, +0.035; no Mix row | "RL-from-Base Models"; Math 0.333, +0.055 [−0.041, +0.148]; Mix row 0.537, +0.259 [+0.169, +0.345]; IF "a small rise, with the lower limit of the CI near 0"; "241 of the Math model's 246 capped answers never finish"; "lower bounds" | W38, D3, D8 |
 | 79 | D.2 | "The midpoint share does not change (−0.003 [−0.049, +0.043])" | "We find no evidence that the midpoint share changes (...)" | reporting rule |
-| 80 | D.3 | "39 are unchanged by the matched prompt; the 20 that change" | "41 are unchanged ...; the 18 that change"; adds the pilot's sampling | W39. **Choice for you:** I used the pilot's continued answers throughout (also rows 86, 87), so its numbers follow the same rule as the rest of the paper. The SFT 0.455 / DPO 0.203 pair is still the submitted value; I did not find a continued value for it in the F3 summary. Say if you prefer the submitted pilot numbers |
+| 80 | D.3 | "39 are unchanged by the matched prompt; the 20 that change" | "41 are unchanged ...; the 18 that change"; adds the pilot's sampling | W39. **Approved (PI, Dec 11): use the continued numbers.** The SFT 0.455 / DPO 0.203 pair is still the submitted value (no continued value in the F3 summary) |
 | 81 | D.4, Table 7 | SFT row "0.266 \| 3.209" | "0.265 \| 3.246" | W45 |
 | 82 | D.5 text | "All interventions act ... with one seed, on 24 self-report and 25 commonsense items ... First, rerunning RLVR with a new seed ... Second, adding the RLVR−DPO offset raises extremity in both directions ..." | describes the larger test; three points: answer change 0.269 each (W41); the W40 steering text, split into short sentences; the patching sentences (layers 4 and 11 more than commonsense, not at 15, none at 19 and 23), with a pointer to the deviation | W40, W41, W42, D4, D5, fix 3 |
 | 83 | Table 8 | the submitted rows only | the larger test at layer 19 (and patching at 4 to 23) in a first block; the submitted rows unchanged in a second block, labelled "as submitted" | W43, D4. **D7 still open:** please check the typeset second block against the submitted PDF for rows shifted by one |
 | 84 | D.6 | the "Placeholder: the existing M1 heatmap" comment; one long sentence on the top-10 matrices | comment removed; sentence split | plain style |
 | 85 | D.7 | "The planned confidence intervals were lost to a storage bug, so we report point estimates only. ... (−0.022) and SFT↔DPO (−0.021), so there is no RLVR-specific gap." | W44 text (layer 19 with CIs; "we find no evidence of a gap specific to RLVR at the last prompt token") | W44 |
 | 86 | E, Deviations | six numbered items in one paragraph | two groups. Submitted: (1) to (7), with W46, W47 and W48(7). Revision: (8) continuation (W48), plus the six ledger rows in plain words: the validity-check rule, the AIME 2025 source, the engine check, the α = 2 controls not continued, patching at layers 4 and 11 (not blind), and the cross-scoring rerun | W46, W47, W48, the Dec 10 ledger rows. The Mix relabel is folded into (2) and the pilot's top-$k$ 50 continuations into (7) |
-| 87 | F, Pilot | "at temperature 0.7 with a 4K-token cap"; "only one of 8 trait means crossed it"; "(+577 tokens, median paired difference [426, 818]) ... (+50 [31, 71])"; "pre-specified tests" | adds top-p 0.9 and top-$k$ 50 and that capped answers were continued; "none of the 8"; "+730 [436, 869]" and "+50 [34, 73]" (continued); "registered tests" | W49, W50 (see row 80) |
-| 88 | G, Compute | "Generation used vLLM and teacher-forced scoring used Hugging Face Transformers ... for a total of about 70 GPU-hours." | W51 text; "The submitted experiments took about 70 GPU-hours; the revision and the Instruct replication took [to be added]" (orange) | W51. **W52 still open:** the run records on the results repository store no run times, so I could not sum the revision GPU-hours. If you have the notebook usage figures, send them and I will fill this in |
+| 87 | F, Pilot | "at temperature 0.7 with a 4K-token cap"; "only one of 8 trait means crossed it"; "(+577 tokens, median paired difference [426, 818]) ... (+50 [31, 71])"; "pre-specified tests" | adds top-p 0.9 and top-$k$ 50 and that capped answers were continued; "none of the 8"; "+730 [436, 869]" and "+50 [34, 73]" (continued); "registered tests" | W49, W50. **Approved (PI, Dec 11): continued numbers** |
+| 88 | G, Compute | "Generation used vLLM and teacher-forced scoring used Hugging Face Transformers ... for a total of about 70 GPU-hours." | W51 text; "The submitted experiments took about 70 GPU-hours. The revision took at most about 360 GPU-hours of notebook time (about 300 for Think and 60 for Instruct). This is an upper bound: it counts each notebook from start to end, including idle time." | W51, W52 (PI, Dec 11: notebook time from both status files, as an upper bound). Sessions and the sum by phase: `docs/eacl_revision_1/gpu_hours.md` |
 | 89 | H, new | — | "The Instruct Replication in Full": every registered Instruct row next to Think's value. Acquiescence is in the table only, not in the text | new, D10, fix 4 |
+
+## Final Instruct numbers (Dec 11)
+
+| # | where | before | now | reason |
+|---|---|---|---|---|
+| 90 | Section 5 and Appendix H | every Instruct number in orange (`\prov{}`) | plain. All of them checked against the final Instruct summary (`d97fe99`): none changed. The rows that moved in that commit (the six cap ratios, SYC bounds) are not cited in the paper | final numbers |
+| 91 | Section 5, capability | "+3.7 on IFEval and +2.7 on IFBench" | "+3.7 [+1.9, +5.5] on IFEval and +2.7 [+0.3, +5.1] on IFBench" | key numbers with CIs |
+| 92 | Section 5, mechanisms | "Patching RL's prompt activations into DPO does not lengthen self-reports (−8 [−40, +12] tokens)." | "We find no evidence that patching RL's prompt activations into DPO lengthens self-reports more than commonsense answers (−8 [−40, +12] tokens)." | reporting rule; the registered quantity is the self-report minus commonsense difference |
+| 93 | Section 5, mechanisms | — | "Instruct barely deliberates on these questions (about 50 to 70 tokens before the answer), so effects tied to deliberation have little room to appear." | the Instruct writing-pass flag (PI, Dec 4), limited to these questions as its scope note says |
+| 94 | Section 5 | — | "(Figure 4)" reference in the extremity paragraph | new figure |
+| 95 | Appendix H, table | "Patching lengthens self-reports (tokens, layer 19)"; the provisional note in the intro and caption | "... more than commonsense (tokens, layer 19)"; provisional notes removed | as row 92 |
