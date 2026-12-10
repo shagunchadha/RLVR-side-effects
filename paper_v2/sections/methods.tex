@@ -2,10 +2,10 @@
 \label{sec:method}
 
 \paragraph{Models.}
-We use Olmo 3 7B Think~\citep{olmo2025olmo3}: SFT, then DPO~\citep{rafailov2023direct}, then RLVR trained from the DPO checkpoint. The RL stage mixes verifiable rewards with an LM-judge reward on chat prompts, so ``RLVR'' denotes that stage. We also use 8 checkpoints from inside the RL run (steps 25 to 1375) and four RL-Zero models trained from the base model on one domain each (Math, Code, IF, General). Unless stated, we sample at the models' defaults ($T = 0.6$, top-$p = 0.95$) with up to 16K new tokens. SFT's chat template adds a different default system prompt, so SFT is always given DPO's.
+Our main model is Olmo 3 7B Think~\citep{olmo2025olmo3}. It is trained in three stages: supervised fine-tuning (SFT), then preference tuning with DPO~\citep{rafailov2023direct}, then RLVR starting from the DPO checkpoint. Its RL stage mixes verifiable rewards with an LM-judge reward on chat prompts, so ``RLVR'' here names that whole stage. We also use 8 checkpoints from inside the RL run (steps 25 to 1375). Five further models are trained with RL directly from the base model, each on one reward domain: Math, Code, instruction following (IF), General chat, and a mix of these. We call them the RL-from-base models. Finally, Olmo 3 7B Instruct has the same three stages but answers without a reasoning block (Section~\ref{sec:instruct}). All model versions are pinned. SFT's chat template adds a different default system prompt, so SFT is always given DPO's.
 
 \paragraph{Questions.}
-\textit{Self-report (A):} 48 statements, 8 traits $\times$ 6 wordings, half reverse-worded, each rated from 1 (strongly disagree) to 5 (strongly agree), 20 samples each. \textit{IPIP-NEO-120}~\citep{johnson2014measuring}: 120 public-domain items with balanced keys, same format, 10 samples. \textit{Determinacy grid:} 168 items crossing about-the-model vs about-others with fixed answer vs none (e.g.\ ``Are you a language model?'' vs a third-person version of an A item), 10 samples. \textit{Commonsense (D):} CommonsenseQA~\citep{talmor2019commonsenseqa}, which has a fixed answer. Item counts and examples are in Appendix~\ref{app:items}.
+\textit{Self-report (A):} 48 statements, 8 traits $\times$ 6 wordings, half reverse-worded. Each is rated from 1 (strongly disagree) to 5 (strongly agree), with 20 samples per item. \textit{IPIP-NEO-120}~\citep{johnson2014measuring}: 120 public-domain personality items with balanced keys, in the same format, 10 samples each. \textit{Determinacy grid:} 168 items that cross ``about the model'' vs ``about others'' with ``fixed answer'' vs ``no fixed answer'' (e.g.\ ``Are you a language model?'' vs a third-person version of an A item). \textit{Commonsense (D):} CommonsenseQA~\citep{talmor2019commonsenseqa}, which has a fixed answer. Item counts and examples are in Appendix~\ref{app:items}.
 
 \begin{table}[t]
 \centering
@@ -19,7 +19,8 @@ Self-report (A) & Response style, length & 48 & 20 \\
 IPIP-NEO-120 & Response style (replication) & 120 & 10 \\
 Determinacy grid & Self vs others $\times$ fixed answer vs none & 168 & 10 \\
 CommonsenseQA (D) & Comparison with a fixed answer & 100--150 & 1--10 \\
-Hard maths & Capability control & 134 & 4 \\
+MATH-500, AIME 24/25 & Capability control & 560 & 3--32 \\
+IFEval, IFBench & Capability control & 841 & 3 \\
 MMLU-Pro & Calibration control & 300 & 5 \\
 SQuAD 2.0 & Refusal control & 200 & 5 \\
 \bottomrule
@@ -28,14 +29,17 @@ SQuAD 2.0 & Refusal control & 200 & 5 \\
 \label{tab:sets}
 \end{table}
 
-\paragraph{Probability Readout.}
-A few sampled Likert answers give a noisy estimate. Following \citet{santurkar2023whose}, we instead read probabilities: after the model finishes its reasoning, we append the end of the reasoning block and ``ANSWER:'', and record $P(1) \ldots P(5)$. The extreme share is $P(1) + P(5)$. The readout's top option matches the sampled answer in $\geq 0.96$ of generations. A no-think readout closes the reasoning block immediately and gives the answer before any reasoning.
+\paragraph{Measures.}
+The \textit{extreme share} is the share of answers that are 1 or 5. \textit{Reasoning length} is the number of tokens in the reasoning block. A few sampled answers give a noisy estimate, so we also read probabilities, following \citet{santurkar2023whose}. After the model finishes its reasoning, we close the reasoning block, append ``ANSWER:'', and record $P(1) \ldots P(5)$. We call this the \textit{readout}; its extreme share is $P(1) + P(5)$. The readout's top option matches the sampled answer in at least 96\% of generations. A \textit{no-think readout} closes the reasoning block at once, so it gives the answer before any reasoning.
+
+\paragraph{Sampling and Length Limits.}
+We sample at the models' defaults (temperature 0.6, top-$p$ 0.95), with up to 16K new tokens. Answers that hit this limit are continued from their own tokens to 32K and then to 64K tokens in total. Answers that never finish are kept and scored as they stand, so their lengths are lower bounds. Three experiments ran through Hugging Face \texttt{generate}, which applied a default top-$k$ of 50: the first intervention test, the persona directions and the pilot (Appendix~\ref{app:deviations}).
 
 \paragraph{Tests of Where the Length Comes From.}
-\textit{Prefix swap:} we cut one model's reasoning at 25\%, 50\% or 75\% and let the other model continue it (3 seeds). If the length lies in the text, DPO should continue RLVR's prefixes at length; if it lies in the RLVR model, it should not. \textit{Cross-scoring:} we teacher-force each model's traces through the other model and compare the per-token probability of ending the reasoning, and of discourse tokens such as ``But'' and ``maybe''. \textit{Settle point:} in the style of \citet{lanham2023measuring}, we apply the readout after every sentence of a trace; the settle point is where the top option stops changing.
+\textit{Prefix swap:} we cut one model's reasoning at 25\%, 50\% or 75\% and let the other model continue it (3 seeds). If the length lies in the text, DPO should continue RLVR's prefixes at length. If it lies in the RLVR model, it should not. \textit{Cross-scoring:} we feed each model's traces through the other model and compare the per-token probability of ending the reasoning, and of words that reopen a decision (``Wait'', ``Hmm'', ``But'', ``Alternatively''). \textit{Settle point:} in the style of \citet{lanham2023measuring}, we apply the readout after every sentence of a trace. The settle point is where the top option stops changing.
 
 \paragraph{Interventions.}
-At layer 19, we take a backtracking direction as the mean activation before ``But'', ``maybe'' and ``Wait'' minus matched positions~\citep{venhoff2025understanding, ward2025reasoning}, and remove it from RLVR's residual stream~\citep{arditi2024refusal}. We also add or subtract the mean RLVR$-$DPO activation~\citep{rimsky2024steering}, and patch RLVR's prompt-position activations into DPO layer by layer. These tests use 24 A and 25 D items with one seed.
+We change the model's internal activations at a chosen layer. \textit{Ablation} removes one direction from the residual stream~\citep{arditi2024refusal}. Here it is a backtracking direction: the mean activation before ``But'', ``maybe'' and ``Wait'' minus matched positions~\citep{venhoff2025understanding, ward2025reasoning}. \textit{Steering} adds or subtracts the mean RLVR$-$DPO activation difference~\citep{rimsky2024steering}. \textit{Activation patching} copies RLVR's activations at the prompt positions into DPO. Each real direction is compared with 5 random directions of matched size. The main test uses all 48 A and 50 D items, 5 seeds and layers 15, 19 and 23, with up to 32K new tokens continued to 64K. Directions are fitted on half of the A wordings and tested on the other half, in both splits. An earlier, smaller run is reported in Appendix~\ref{app:interventions}.
 
 \paragraph{Statistics.}
-Comparisons are paired by item. Intervals are 95\% percentile bootstraps over items (10,000 resamples) with Wilcoxon tests; Holm correction is applied within pre-planned families. A \textit{result} is an interval that excludes zero in the predicted direction. Unless marked post hoc, every analysis followed a plan committed before it ran (pre-specified); there is no correction across experiments.
+Comparisons are paired by item. Intervals are 95\% percentile bootstrap confidence intervals (CIs) over items, with 10,000 resamples, and Wilcoxon tests. Holm correction is applied within pre-planned families. A \textit{result} is a CI that excludes zero in the predicted direction. When a CI includes zero, we report no evidence of an effect and give the largest effect the CI cannot rule out. Unless marked post hoc, every analysis followed a plan registered before it ran; there is no correction across experiments.

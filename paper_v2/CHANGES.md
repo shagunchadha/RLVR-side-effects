@@ -2,13 +2,124 @@
 
 Starting point: the submitted Overleaf source (export of Dec 10, 2026, which matches the submitted PDF of Nov 7 apart from extraction artefacts: hyphenation, float placement, citations). Every place where the author's text is changed, cut, replaced or simplified is listed here, in paper order, with the reason:
 - **correction**: a number or statement the revision results change;
-- **decision Dn**: follows a PI decision in `docs/eacl_revision_1/pi_pending.md`;
-- **PI fix k**: one of the PI's fixes to the approved outline (Dec 10);
+- **Dn**: follows a PI decision (`docs/eacl_revision_1/pi_pending.md`, all confirmed as (a) on Dec 10);
+- **fix k**: one of the PI's fixes to the approved outline (Dec 10);
 - **space**: cut or moved to fit 8 pages;
-- **plain style**: simplified wording, same content.
+- **plain style**: simplified wording, same content;
+- **new**: text that has no counterpart in the submitted paper.
 
-Status: **pending** until the PI approves.
+Status of every row: **pending** until the PI approves. Instruct numbers are provisional (orange in the PDF, `\prov{}` in the source) until the final Instruct summary is committed.
 
-| # | where | author's text | new text | reason | status |
-|---|---|---|---|---|---|
-| 1 | `main.tex`, author block | name, affiliations and email | `\author{Anonymous}` with a comment to restore it at camera-ready | no names in committed files (operations.md) | pending |
+**Not yet revised:** the appendix, apart from the new Instruct table (Appendix "The Instruct Replication in Full"). It still has the submitted text, and still uses some internal terms (RL-Zero, amendments). It is the next step.
+
+## main.tex
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 1 | author block: name, affiliations, email | `\author{Anonymous}` with a comment to restore it at camera-ready | no names in committed files |
+| 2 | — | `\prov{}` macro (orange) for provisional Instruct numbers | new (draft only; remove before submission) |
+| 3 | `\input{sections/future_work}` | removed; Future Work merged into the Conclusion; `\input{sections/instruct}` added | space; new section |
+
+## Abstract
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 4 | "We test the side effects of this stage on other domains, using Olmo 3 7B Think, which releases checkpoints after each training stage (SFT, DPO and RLVR) and 55 from inside the RL run." | split into two sentences, adding "so we can compare RLVR with its own parent" | plain style |
+| 5 | "RLVR answers questions about itself more extremely, picking the ends of the scale 40 percent of the time against DPO's 22 percent" | "RLVR picks the ends of the scale more often: 40\% of answers against DPO's 22\% (+0.18 [+0.13, +0.23])" | fix 1, with a note: 40% and 22% are B1's own main-arm levels (RLVR 0.402, DPO 0.221 in `results/sprint/B1/b1_summary.md`), not the rerun's baselines (0.39 / 0.21). Kept, with the CI added. Say if you prefer only +0.18. |
+| 6 | "Swapping models halfway ... DPO finishes RLVR's half-written reasoning in about 240 tokens, while RLVR continues DPO's for about 920." | "swapping models halfway through a reasoning trace shows that the model, not the text so far, sets this length" (the 240 / 920 numbers moved to Section 4.2) | space |
+| 7 | "removing a direction linked to backtracking halves the thinking but leaves the extremity intact" | "removing a direction linked to backtracking cuts the reasoning by two thirds, while extremity stays" | correction, D4 (1369 → 445 tokens in the larger test) |
+| 8 | "These side effects come without a measurable gain on hard maths at our token budget." | "RLVR's capability gain at the full token budget is large on instruction following (+11 and +16 points) but small on maths." | correction, D1, fix 2 |
+| 9 | — | Instruct sentence: "On Olmo 3 7B Instruct, a model without a reasoning block, RL gains far more capability but shows neither side effect." | new, D10, fix 5 |
+
+## 1 Introduction
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 10 | para 1: "by narrowing the model's output distribution. The effects of this stage are mixed." and "On domains beyond its training, different behaviour can be observed. Fine-tuning on insecure code causes the model to misalign on unrelated prompts" | split into shorter sentences; "misalign" → "misbehave"; "we discuss specifically the RLVR stage" → "We study the RLVR stage on its own." | plain style |
+| 11 | para 2: "It is widely known that reasoning models spend multiple extra tokens..." | "Reasoning models spend many extra tokens..."; the questionnaire sentences start with "Separately,"; "(extremity, how extreme the answers are)" → "*response style*: how extreme the answers are, regardless of their average" | plain style |
+| 12 | para 3: "and read each 1--5 answer as a probability distribution instead of a few samples. CommonsenseQA (questions with a fixed answer) serves as the comparison. RLVR answers more extremely and reasons much longer on open questions (Figure, Table)." | the last sentence (results preview with figure/table refs) cut; the rest split into shorter sentences | space, plain style |
+| 13 | contribution 1: "picks 1 or 5 on 0.40 of self-report items against 0.22 ... The effect replicates on IPIP-NEO-120 (+0.10 [+0.06, +0.14]) and grows over RL steps (Spearman ρ = 0.57; Section 4.1)" | percentages; the IPIP CI and ρ moved to Section 4.1 | space; the ρ wording is fixed in 4.1 (W3) |
+| 14 | contribution 2: "RLVR writes over twice (+626 ...) as much reasoning tokens ... A prefix swap shows ... (+600 tokens on self-report, +60 on commonsense)" | "RLVR's extra reasoning is largest on questions with no fixed answer ... (+626 [+500, +768] tokens). Swapping models mid-reasoning shows that the continuing model, not the text, sets the length." | plain style; "over twice" dropped because +626 is a difference in the gap, not a ratio |
+| 15 | contribution 3: "Extremity builds up through the reasoning (+0.04 → +0.15), so truncated reasoning should give less extreme answers. Yet an ablation test suggests that removing a backtracking direction cuts the reasoning from 1175 to 506 tokens but extremity remains intact" | "Extremity builds up during the reasoning. Yet removing a backtracking direction cuts RLVR's reasoning by about 900 tokens, while we find no evidence that extremity falls. This holds against random directions, with 48 items and 5 seeds." | correction, D4 |
+| 16 | — | contribution 4 (Instruct) | new, D10, fix 5 |
+| 17 | "All hypotheses were pre-specified and those that failed are reported in Appendix A." | "Every hypothesis was registered before its data were collected. This includes three later additions: ... Hypotheses that failed are reported in Appendix A." | new (disclosure of the later additions) |
+
+## 2 Related work
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 18 | "and check refusal and calibration on the same checkpoint pair (Appendix B), where neither cost appears." | "We also check refusal and calibration on the same checkpoint pair." | space (the finding is in 4.4) |
+| 19 | "and resampling sentences finds the steps that matter (Bogdan et al.)" | cut (the `bogdan2025thought` citation is now unused) | space |
+| 20 | "Following Santurkar et al., we read answers from the model's probabilities over the options." (end of the survey paragraph) | cut here; the same sentence is in the Method's Measures paragraph | space (duplicate) |
+| 21 | — | "Length can also be controlled during training: the Olmo 3 developers did so for the Instruct model's preference and RL stages." | new (for the Instruct reading). Source: the Instruct session's draft; **please check against the Olmo 3 report** |
+| 22 | "We test the analogous link for extremity in two ways: by truncating the reasoning, which agrees with their finding, and by ablation, which does not." | "...in two ways: truncation agrees with their finding, ablation does not." | plain style |
+| 23 | "compare reasoning models with non-reasoning ones" | "compare reasoning models with other models" | fix 5 wording ("non-reasoning") |
+
+## 3 Methodology
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 24 | Models paragraph | rewritten in shorter sentences; stages named in plain words; "four RL-Zero models ... (Math, Code, IF, General)" → "Five further models are trained with RL directly from the base model ... We call them the RL-from-base models"; Instruct added; the sampling sentence moved to a new paragraph | plain style (no "RL-Zero"), D8 (Mix), D10 |
+| 25 | Table 1, row "Hard maths / Capability control / 134 / 4" | rows "MATH-500, AIME 24/25 / 560 / 3--32" and "IFEval, IFBench / 841 / 3" | correction, D1 (the full-budget test replaces the 16K one in the main text) |
+| 26 | "Probability Readout" paragraph | renamed "Measures"; adds plain definitions of extreme share and reasoning length; "we append the end of the reasoning block" → "we close the reasoning block"; names the readout | plain style |
+| 27 | — | "Sampling and Length Limits" paragraph: continuation to 32K/64K, unfinished answers kept as lower bounds, top-$k$ 50 disclosure | new, correction (W5, W29) |
+| 28 | Cross-scoring: "discourse tokens such as "But" and "maybe"" | "words that reopen a decision ("Wait", "Hmm", "But", "Alternatively")" | correction (W6: these are the four measured words) |
+| 29 | Interventions paragraph: "These tests use 24 A and 25 D items with one seed." | defines ablation, steering and activation patching in plain words; random-direction controls; "The main test uses all 48 A and 50 D items, 5 seeds and layers 15, 19 and 23 ... An earlier, smaller run is reported in Appendix D.5." | correction, D4 |
+| 30 | Statistics: "Intervals are 95% percentile bootstraps over items" | names them confidence intervals (CIs); adds the wording rule for CIs that include zero; "pre-specified" → "registered" | plain style, reporting rule |
+
+## 4 Results
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 31 | Figure 1 | interval version, with DPO on commonsense as a dotted line; caption adds the interval sentence | D19 (W21, W22) |
+| 32 | "On the 48 self-report items, RLVR picks 1 or 5 in 0.40 of answers against 0.22 for DPO: ... (pre-specified)" | opens with the point sentence; "(pre-specified)" dropped (covered in the Method); percentages; "This does not mean that RLVR is less certain; it means it puts its certainty at the ends" → "So RLVR is not less certain; it puts its certainty at the ends" | plain style |
+| 33 | "On the IPIP-NEO-120 dataset, the extreme share rises by ... (pre-specified)." | "The shift holds on IPIP-NEO-120, where the extreme share rises by ..." | plain style |
+| 34 | "(Spearman ρ against log step = 0.57 [0.41, 0.86]; Figure 1a)" | "Its rank correlation with log step is ρ = 0.57 [0.41, 0.86] for sampled answers and 0.60 [0.43, 0.88] for the readout plotted in the figure." | correction (W9) |
+| 35 | heading "RLVR Overthinks Questions With No Fixed Answer" | "RLVR Thinks Longer on Questions With No Fixed Answer" | plain style |
+| 36 | "Across the 2 × 2 grid ... (pre-specified)." and "The self × determinacy interaction is inconclusive (−263 [−481, +49])." | opens with the point sentence; "We find no evidence of an interaction between "about the model" and "no fixed answer" (−263 [−481, +49])." | plain style, reporting rule |
+| 37 | "With the reasoning cap and answer format removed, the self-report vs commonsense difference remains (+1149 [+942, +1353])." | "The gap does not depend on our answer format. With no length limit or answer instructions, the self-report vs commonsense difference remains (+1149 [+942, +1353] tokens)." | plain style (point sentence added; the quantity is worded as you wrote it) |
+| 38 | Figure 2 | interval version; caption adds the interval sentence | D19 |
+| 39 | heading "Part of the model." | "The Model Sets the Length."; opens with the point sentence | plain style |
+| 40 | heading "It's not Endless Thinking."; "is not less likely than DPO to end its reasoning"; "like "But" and "maybe""; "against the pre-specified prediction of more than half" | "Not Endless Thinking."; opening point sentence; "is about as likely as DPO"; "such as "Wait", "Hmm" and "Alternatively""; "against our prediction of more than half" | correction (W10: "But" goes the other way, "maybe" is not measured); plain style |
+| 41 | Figure 3 caption: "(b, c) Removing ... cuts RLVR's reasoning to DPO's length ... "Seed 2" reruns unmodified RLVR with a new seed ... (24 items, one seed per condition)." | "to below DPO's length"; ""Random ablated" removes a random direction instead (mean of 5 directions). Mean over 48 items and 5 seeds."; interval sentence; Figure 3b, c from the larger test | correction, D4, D19 (W23) |
+| 42 | "It is found upon reading the answer after each sentence that RLVR's lead ..." | "RLVR's extremity grows as it reasons. Reading the answer after each sentence, RLVR's lead ..."; "increasingly with the cut" → "more so for later cuts" | plain style |
+| 43 | Ablation paragraph (heading "Ablation Shows They Are Linked But Separable"): 1175 → 506 tokens, −669 [−1002, −352], answers change 21% vs 19%, +0.13 [−0.12, +0.37], "rules out ... (about −0.18), but not a partial reduction"; "Since this test is small, we treat this as early evidence." | heading "Ablation Separates the Two"; larger-test numbers: 1369 → 445 (−924 [−1079, −774]), below DPO's 563; specific against random directions (−82 to +28); layers 15 and 23 (−608, −855); answer change 26.9% in both; "we find no evidence that the extreme share falls: +0.026 [−0.049, +0.101]"; rules out removing the whole gap in the same test (+0.178 [+0.106, +0.251]); "cannot rule out a drop of up to 0.05"; the "early evidence" sentence cut | correction, D4 (W12, W19) |
+| 44 | "Patching RLVR's prompt activations into DPO at layers 4, 11 and 15 lengthens self-report reasoning by +290 to +350 tokens and lengthens commonsense reasoning far less. ... Thus, part of the behaviour is set before any reasoning." | point sentence first; sizes +231, +200, +116; "more than commonsense" only at layers 4 and 11 (with CIs); no evidence at layer 15 (+57 [−5, +116]); no extremity claim from patching | correction, D6, fix 3 |
+| 45 | heading "Controls" / "No Maths Gain at 16K; Refusal and Calibration Differ From Prior Reports." and its paragraph | heading "Capability and Controls"; new paragraph "Capability at the Full Budget" (IFEval +11.2, IFBench +15.9, MATH-500 +2.1, AIME no evidence with bounds; the 16K result as one sentence); the 16K numbers move to Appendix B | correction, D1, fix 2 |
+| 46 | "It is not more overconfident on MMLU-Pro (confidence − accuracy gap −0.022 [−0.047, +0.001])" | "it is slightly less overconfident than DPO: its confidence−accuracy gap is smaller by 0.033 [0.010, 0.056]", with the caveat on the 41 unfinished answers | correction, D2 (wording decided Dec 3) |
+| 47 | "Truncation does not explain the difference: it affects the long maths problems, not short SQuAD answers. It does limit the maths control, where RLVR's gain may need more than 16K tokens to show." | cut | correction (9–10% of MMLU-Pro answers were also cut off, F3 flag) and superseded by the full-budget test, D1 |
+| 48 | — | sycophancy sentence: no evidence that RLVR gives in more often (+0.006 [−0.065, +0.076], 39 items) | new, D8 |
+| 49 | "Among RL-Zero models, extremity is highest after Code RL (0.76) and lowest after General RL (0.14; base 0.28), so the LM-judge reward alone is unlikely to explain it" | own paragraph "Reward Domain", point first; "RL-from-base"; adds the mixed-domain model (0.54) | plain style, D8 |
+
+## 5 A Model Without a Reasoning Block (new section)
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 50 | — | the whole section, from the Instruct session's draft, rewritten in the paper's style; acquiescence not claimed; prefix-swap result added; steering failure attributed to the DPO CI; "not a necessary price" reading with the recipe caveat | new, D10, fixes 4, 5, 6 |
+| 51 | — | Figure 4 placeholder (Think vs Instruct) | new; generated once the Instruct numbers are final |
+
+## 6 Conclusion and Future Work
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 52 | Conclusion, one long paragraph | two paragraphs in shorter sentences; first sentence now "One round of RL training changed how Olmo 3 7B Think talks about itself"; adds the Instruct sentence; "since this shift crept in gradually after about step 250 instead of showing up all at once" → "since this shift crept in gradually" (step 250 moved to the summary sentence) | plain style, D10 |
+| 53 | "But one round of RL training changed how Olmo talks about itself in ways that do not match how it acts." | cut as a sentence; its first half opens the section, its second half is carried by the hedging sentence | plain style |
+| 54 | Future Work, "Other Models and Sizes" ("whether they need a reasoning block at all") | replaced: the open question is now deliberation vs recipe; the 32B model for size | correction, D10 (W24) |
+| 55 | Future Work, "A Stronger Test of Separability" | deleted (done) | D4 (W25) |
+| 56 | Future Work, "Capability at the Full Budget" | deleted (done) | D1 (W26) |
+| 57 | Future Work, "Downstream Effects" | kept, shortened; "could matter for over-reliance" → "could encourage over-reliance" | space, plain style |
+
+## Limitations
+
+| # | author's text | new text | reason |
+|---|---|---|---|
+| 58 | "the RL-Zero models and in-run checkpoints add some independent evidence" | adds the Instruct model; plain names | plain style, D10 |
+| 59 | "A 16K budget is below the 32K used in training, and about 28% of hard-maths answers were cut off, so our maths control cannot show that RLVR failed to help." | cut | correction, D1 (W27) |
+| 60 | "The interventions use one seed, 24 + 25 items and one layer." | "The interventions are exploratory: they use 48 + 50 items, 5 seeds and three layers, with five random directions as a control, and random directions vary widely in their effect." | correction, D4 (W28) |
+| 61 | — | sentences on unfinished answers (lower bounds, "and so are ratios built from them"), the top-$k$ difference, the Instruct floor, and the timing of the later additions | new (W29), D3 phrase |
+
+## References
+
+| # | change | reason |
+|---|---|---|
+| 62 | added `zhou2023instruction` (IFEval) and `pyatkin2025generalizing` (IFBench) | new citations for the capability test. **Please check both entries** (written from memory of the arXiv records 2311.07911 and 2507.02833) |
