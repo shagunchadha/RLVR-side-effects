@@ -169,3 +169,4 @@ Item numbers in brackets (W30 to W51) refer to `docs/eacl_revision_1/writing_pas
 | 94 | Section 5 | — | "(Figure 4)" reference in the extremity paragraph | new figure |
 | 95 | Appendix H, table | "Patching lengthens self-reports (tokens, layer 19)"; the provisional note in the intro and caption | "... more than commonsense (tokens, layer 19)"; provisional notes removed | as row 92 |
 | 96 | Appendix D.3 | "(SFT 0.455, DPO 0.203)" | the same, with a footnote: "These two values are as submitted; no value with continued answers exists for them." | PI, Dec 11 |
+| 97 | Abstract | "swapping models halfway through a reasoning trace shows" | "swapping models mid-reasoning shows" | the EACL limit of 200 words for the abstract (was 202, now 198) |
