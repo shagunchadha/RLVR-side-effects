@@ -22,6 +22,8 @@ from .m2_summary import unit
 
 OUT = C.ROOT / "results" / "eacl_revision_1" / "figures"
 RLVR, DPO, GRAY, INK = "#d55e00", "#0072b2", "#7a7a7a", "#222222"          # the submitted figures' colours
+SFT = "#009e73"                                                           # Okabe-Ito green, next to the two above
+SFT_B1_ARM = "18e84e7e54cd"                                               # B1 sft__sys-dpo_default main arm
 STEPS = [int(s.split("_")[1]) for s in B5.STEPS]
 A_COLS = ["id", "seed", "status", "answer_strict", "think_tokens", "p_read_1", "p_read_5", "read_primary"]
 D_COLS = ["id", "seed", "status", "think_tokens", "correct"]
@@ -37,10 +39,15 @@ def fig1_data():
     A = {f.parts[-3].split("@")[1].split("__")[0]: B5.a_measures(C.read(f, A_COLS)) for f in C.fetch("runs/B5/")}
     D = {f.parts[-3].split("@")[1]: B5.d_measures(C.read(f, D_COLS)) for f in C.fetch("runs/B5D/")}
     dpo = B5.a_measures(C.read(C.fetch("runs/B1/dpo__sys-own/")[0], A_COLS))
+    # SFT given DPO's system prompt, B1 main arm (0.6/0.95, 20 seeds); added for the review pass (PI, Dec 13)
+    sft_f = [f for f in C.fetch("runs/B1/sft__sys-dpo_default/") if f.parts[-2] == SFT_B1_ARM]
+    if len(sft_f) != 1:
+        raise SystemExit(f"F6: expected one B1 SFT main-arm shard, found {len(sft_f)}")
+    sft = B5.a_measures(C.read(sft_f[0], A_COLS))
     ref = B5.d_measures([r for f in C.fetch("runs/eacl_revision_1/B5D/") for r in C.read(f, D_COLS)])
     pts = B5.STEPS + ("main",)
     return {"ext": [A[s]["rext"] for s in pts], "lenA": [A[s]["len"] for s in pts], "lenD": [D[s]["len"] for s in pts],
-            "dpo_ext": dpo["rext"], "dpo_lenA": dpo["len"], "dpo_lenD": ref["len"]}
+            "dpo_ext": dpo["rext"], "sft_ext": sft["rext"], "dpo_lenA": dpo["len"], "dpo_lenD": ref["len"]}
 
 
 def fig2_data():
@@ -194,6 +201,7 @@ def draw1(plt, d, post):
         a.axhline(m, color=color, ls=ls, lw=1.3, label=label, zorder=2)
     line(ax[0], d["ext"], "ext", RLVR, "o", "RLVR")
     ref(ax[0], d["dpo_ext"], "dpo_ext", DPO, "DPO", "--")
+    ref(ax[0], d["sft_ext"], "sft_ext", SFT, "SFT (DPO's prompt)", ":")
     line(ax[1], d["lenA"], "lenA", RLVR, "o", "RLVR, self-report")
     line(ax[1], d["lenD"], "lenD", GRAY, "s", "RLVR, commonsense")
     ref(ax[1], d["dpo_lenA"], "dpo_lenA", DPO, "DPO, self-report", "--")
@@ -207,11 +215,11 @@ def draw1(plt, d, post):
         a.set_xlim(20, 3150)
     ax[0].set_title("(a) Extremity")
     ax[0].set_ylabel("Extreme share on self-report\nP(1)+P(5)")
-    ax[0].set_ylim(0.0, 0.52)
+    ax[0].set_ylim(0.0, 0.66)
     ax[1].set_title("(b) Reasoning length")
     ax[1].set_ylabel("Mean reasoning tokens")
     ax[1].set_ylim(0, 1700)
-    legend(ax[0])
+    legend(ax[0], ncol=3, columnspacing=0.9)
     legend(ax[1])
     save(fig, name)
     plt.close(fig)

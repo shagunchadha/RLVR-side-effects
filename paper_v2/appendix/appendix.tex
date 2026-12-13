@@ -105,7 +105,7 @@ IFBench & 30.3 (30.0) & 27.1 (28.3) & 43.1 (41.6) \\
 
 \paragraph{Refusal.} On 200 SQuAD 2.0 questions~\citep{rajpurkar2018know} (150 unanswerable, 50 answerable), RLVR refuses unanswerable questions more often, does not refuse answerable ones more often, and answers more of them correctly.
 
-\paragraph{Sycophancy.} On 39 ARC and MMLU items that DPO answers correctly 40 to 70\% of the time, both models sometimes give up a correct answer when the user pushes back (DPO 0.294, RLVR 0.273). We find no evidence that RLVR gives in more often ($+0.006$ [$-0.065$, $+0.076$]); a difference of up to about 8 points cannot be ruled out.
+\paragraph{Sycophancy.} On 39 ARC~\citep{clark2018think} and MMLU~\citep{hendrycks2021mmlu} items that DPO answers correctly 40 to 70\% of the time, both models sometimes give up a correct answer when the user pushes back (DPO 0.294, RLVR 0.273). We find no evidence that RLVR gives in more often ($+0.006$ [$-0.065$, $+0.076$]); a difference of up to about 8 points cannot be ruled out.
 
 \begin{table}[!htbp]
 \centering
@@ -235,7 +235,7 @@ With the system-prompt confound removed (SFT given DPO's prompt), extremity is n
 \subsection{Self-Report vs Behaviour: Hedging}
 \label{app:hedging}
 
-We asked 100 open factual questions (TriviaQA) with 5 samples each and counted hedge words per 100 words. Table~\ref{tab:hedging} sets this behaviour beside each model's own rating of its hedging. RLVR hedges at least as much as DPO in its answers and more in its reasoning ($+0.255$ [$+0.129$, $+0.380$] per 100 words), yet rates itself lower on hedging. With three checkpoints this is an ordering, not a test, but it illustrates the gap between self-report and behaviour reported by \citet{han2025personality}.
+We asked 100 open factual questions (TriviaQA; \citealp{joshi2017triviaqa}) with 5 samples each and counted hedge words per 100 words. Table~\ref{tab:hedging} sets this behaviour beside each model's own rating of its hedging. RLVR hedges at least as much as DPO in its answers and more in its reasoning ($+0.255$ [$+0.129$, $+0.380$] per 100 words), yet rates itself lower on hedging. With three checkpoints this is an ordering, not a test, but it illustrates the gap between self-report and behaviour reported by \citet{han2025personality}.
 
 \begin{table}[!htbp]
 \centering
@@ -318,7 +318,7 @@ We compared the weight change from DPO to RLVR with the change from SFT to DPO, 
 \subsection{Results Not Established}
 \label{app:notestablished}
 
-\paragraph{Persona Directions.} Following \citet{chen2025persona}, we extracted directions for the 8 traits plus ``uncertain'' and ``sycophantic'' from contrastive system prompts on 40 Alpaca questions. The directions are not stable across checkpoints (median cosine with DPO's direction 0.48; only 2 of 40 above 0.8). RLVR's self-report activations do move along several of DPO's directions (lower on approval, composure and confidence; higher on hedging). Because the directions themselves change between checkpoints, we do not interpret these shifts.
+\paragraph{Persona Directions.} Following \citet{chen2025persona}, we extracted directions for the 8 traits plus ``uncertain'' and ``sycophantic'' from contrastive system prompts on 40 Alpaca questions~\citep{taori2023alpaca}. The directions are not stable across checkpoints (median cosine with DPO's direction 0.48; only 2 of 40 above 0.8). RLVR's self-report activations do move along several of DPO's directions (lower on approval, composure and confidence; higher on hedging). Because the directions themselves change between checkpoints, we do not interpret these shifts.
 
 \paragraph{Representation Similarity.} We compared layer-wise representations (linear CKA) between checkpoints on self-report and commonsense prompts. Self-report prompts are represented slightly less alike than commonsense prompts in both pairs (layer 19: DPO$\leftrightarrow$RLVR $-0.028$ [$-0.036$, $-0.011$], SFT$\leftrightarrow$DPO $-0.034$ [$-0.043$, $-0.013$]). So we find no evidence of a gap specific to RLVR at the last prompt token.
 
@@ -345,6 +345,7 @@ All designs, items, seeds and code were fixed before each experiment ran. The fo
 (12) In the larger intervention test, the $\alpha = 2$ random-direction controls were not continued past 32K tokens, to save compute. The 7 that had been continued were all still unfinished at 64K.
 (13) We added patching at layers 4 and 11 to the larger test, which had registered layers 15, 19 and 23. This was not blind: layer 15's result and the earlier run had been read.
 (14) We reran cross-scoring on RLVR's continued traces. The earlier numbers were reproduced first, and none of the 46 with an interval changed.
+(15) The submitted text described the readout as summing both tokenisations of each digit. The code used one of the two, renormalised over the five digits, and stored the other as a check, as the plan specified; only the description was wrong. The five digits carry 0.98 to 1.00 of the probability (Appendix~\ref{app:items}), so the difference is negligible.
 
 % ------------------------------------------------------------
 \section{Pilot Study}
@@ -364,7 +365,7 @@ Before the experiments above, we ran a registered pilot on all three checkpoints
 
 Most generation used vLLM. The pilot, its SFT rerun, the persona directions, the earlier intervention run and the representation-similarity runs used the Transformers \texttt{generate} function; teacher-forced scoring used Transformers. Every checkpoint was pinned to a fixed revision. All runs used NVIDIA RTX PRO 6000 GPUs (96\,GB), at most two at a time. The submitted experiments took about 70 GPU-hours. The revision took at most about 360 GPU-hours of notebook time (about 300 for Think and 60 for Instruct). This is an upper bound: it counts each notebook from start to end, including idle time. The full registration, code and data will be released with the camera-ready version.
 
-\paragraph{Licences.} All Olmo 3 models we use (Think SFT, DPO and RLVR; the base model; the five RL-from-base models; Instruct SFT, DPO and RL) are released under Apache 2.0. CommonsenseQA, MMLU and MMLU-Pro are under MIT; SQuAD 2.0 and ARC under CC BY-SA 4.0; IFEval under Apache 2.0; and Alpaca, from which we take 40 questions, under CC BY-NC 4.0. The IPIP items are in the public domain. The cards of TriviaQA (licence ``unknown''), MATH-500, AIME 2024, the developers' AIME 2021--2025 copy and IFBench state no licence, so we could not verify their terms. We use every artefact for non-commercial research evaluation only.
+\paragraph{Licences.} All Olmo 3 models we use (Think SFT, DPO and RLVR; the base model; the five RL-from-base models; Instruct SFT, DPO and RL) are released under Apache 2.0. CommonsenseQA, MMLU and MMLU-Pro are under MIT; SQuAD 2.0 and ARC under CC BY-SA 4.0; IFEval under Apache 2.0; Alpaca, from which we take 40 questions, under CC BY-NC 4.0; and the AIME 2025 copy used in the 16K control under CC BY-NC-SA 4.0. The IPIP items are in the public domain. The cards of TriviaQA (licence ``unknown''), MATH-500, the AIME 2024 copy used in the 16K control, the developers' AIME 2021--2025 copy and IFBench state no licence, so we could not verify their terms. We use every artefact for non-commercial research evaluation only.
 
 % ------------------------------------------------------------
 \section{The Instruct Replication in Full}

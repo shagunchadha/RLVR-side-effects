@@ -9,6 +9,7 @@ fig1_dose,a,RLVR,775,0.345916,0.247254,0.444275,48
 fig1_dose,a,RLVR,1375,0.381001,0.287592,0.477376,48
 fig1_dose,a,RLVR,final,0.402446,0.30647,0.500248,48
 fig1_dose,a,DPO,all,0.219531,0.144632,0.301335,48
+fig1_dose,a,SFT (DPO's prompt),all,0.471176,0.393863,0.547633,48
 fig1_dose,b,"RLVR, self-report",25,663.071,600.505,734.84,48
 fig1_dose,b,"RLVR, self-report",50,639.408,585.668,702.424,48
 fig1_dose,b,"RLVR, self-report",75,553.812,516.604,597.688,48
@@ -38,6 +39,7 @@ fig1_dose_postfreeze,a,RLVR,775,0.345916,0.247254,0.444275,48
 fig1_dose_postfreeze,a,RLVR,1375,0.381001,0.287592,0.477376,48
 fig1_dose_postfreeze,a,RLVR,final,0.402446,0.30647,0.500248,48
 fig1_dose_postfreeze,a,DPO,all,0.219531,0.144632,0.301335,48
+fig1_dose_postfreeze,a,SFT (DPO's prompt),all,0.471176,0.393863,0.547633,48
 fig1_dose_postfreeze,b,"RLVR, self-report",25,663.071,600.505,734.84,48
 fig1_dose_postfreeze,b,"RLVR, self-report",50,639.408,585.668,702.424,48
 fig1_dose_postfreeze,b,"RLVR, self-report",75,553.812,516.604,597.688,48

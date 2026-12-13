@@ -198,3 +198,15 @@ Full old and new texts, line numbers and sources: `docs/eacl_revision_1/review_c
 | R19 | 9 | item 9 (caption) | appendix/appendix.tex:302 | Random directions have the offset's size; their rows give the range over the 5 directions. The earlier single-… | pending |
 | R20 | 14 + 15 | EACL rule (self-contained paper; Responsible NLP checklist B: licences) | appendix/appendix.tex:365 | This is an upper bound: it counts each notebook from start to end, including idle time. The full registration,… | pending |
 | R21 | 13 | item 13 (cite the Nature version) | references.bib:66 | @article{deepseek2025r1,   title    = {{DeepSeek-R1} incentivizes reasoning in {LLMs} through reinforcement le… | pending |
+| R22 | F1 (C3 framing) | PI follow-up 1, answering item 11 / C3 | sections/results.tex:15 | What grows is their distance from the midpoint ($+0.20$ [$+0.11$, $+0.28$]; post hoc, Appendix~\ref{app:keyed}… | pending |
+| R23 | F1 (C3 framing) | PI follow-up 1 | sections/conclusion.tex:4 | In Olmo 3 7B Think, one RL stage, which mixes verifiable rewards with an LM-judge reward, changed how the mode… | pending |
+| R24 | F1 (C3 framing) | PI follow-up 1 | sections/conclusion.tex:9 | Second, we measure extremity on rating items, about the model itself and about people in general. Future work … | pending |
+| R25 | F4 (Fig 1 SFT line) | PI follow-up 4, answering item 2 | sections/results.tex:10 | and the final RLVR model; the dashed line is DPO and the dotted line is SFT with DPO's system prompt. | pending |
+| R26 | F2 (readout correction) | PI follow-up 2 (correction found under item 10) | appendix/appendix.tex:347 | (14) We reran cross-scoring on RLVR's continued traces. The earlier numbers were reproduced first, and none of… | pending |
+| R27 | F3 (citations) | PI follow-up 3 | sections/results.tex:88 | On AIME~\citep{hf2025aime2024, allenai2026aime, matharena2026aime2025} we find no evidence of a gain | pending |
+| R28 | F3 (citations) | PI follow-up 3 | appendix/appendix.tex:108 | On 39 ARC~\citep{clark2018think} and MMLU~\citep{hendrycks2021mmlu} items | pending |
+| R29 | F3 (citations) | PI follow-up 3 | appendix/appendix.tex:238 | We asked 100 open factual questions (TriviaQA; \citealp{joshi2017triviaqa}) | pending |
+| R30 | F3 (citations) | PI follow-up 3 | appendix/appendix.tex:321 | on 40 Alpaca questions~\citep{taori2023alpaca}. | pending |
+| R31 | F3 (licence fix) | EACL rule (checklist B2); found while citing the AIME cards | appendix/appendix.tex:368 | Alpaca, from which we take 40 questions, under CC BY-NC 4.0; and the AIME 2025 copy used in the 16K control un… | pending |
+| R32 | F3 (bib entries) | PI follow-up 3 | references.bib:420 | @article{pyatkin2025generalizing,   title   = {Generalizing Verifiable Instruction Following},   author  = {Py… | pending |
+| R33 | F4 (Fig 1 SFT line) | PI follow-up 4 | figures/fig1_dose_ci.pdf | Panel (a) adds SFT (DPO's prompt) as a dotted line with its 95% band, 0.471 [0.394, 0.548]; y-axis to 0.66; one-row legend | pending |

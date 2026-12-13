@@ -56,7 +56,10 @@ Draft for the PI, for the OpenReview checklist form of the EACL 2027 SRW submiss
   - vLLM for generation; Hugging Face Transformers for teacher-forced scoring and the hooks.
   - The developers' prompts and scorers for the capability test: Minerva answer matching and math-verify for maths; prompt-level loose accuracy for IFEval and IFBench.
   - Every checkpoint pinned to a fixed revision.
-  - **Missing from the paper:** package versions. Add them to the appendix if wanted: vLLM 0.31.0 and math-verify 0.9.0. The repository pins two Transformers versions, 5.14.1 and 5.17.0, in different requirement files. Check which jobs used which before quoting one.
+  - **Missing from the paper:** package versions. Add them to the appendix if wanted: vLLM 0.31.0 and math-verify 0.9.0. Transformers, by run (checked Dec 13 from the version each run recorded):
+    - **5.14.1** (`requirements_pinned.txt`): the submitted pilot (`scripts/full_run.py`, its env reports under `results/full_run_*`) and the pilot's SFT rerun with DPO's system prompt (`results/sprint/sft_matched_prompt/full_run_sft_env.txt`).
+    - **5.17.0** (`requirements_sprint.txt`): every other run. This covers all sprint experiments (B1–B8, prefix swap, M1–M6, including the earlier intervention run and the persona directions; recorded in every shard's metadata), every revision run (F0b, F1–F5, continued answers; shard metadata), and the Instruct replication (`results/eacl_revision_1_instruct/M1*/provenance.json` at d97fe99).
+  - Suggested sentence for the appendix: "The pilot used Transformers 5.14.1; all other runs used Transformers 5.17.0, with vLLM 0.31.0 for generation where vLLM was used."
 
 ## E. Did you use AI assistants?
 
