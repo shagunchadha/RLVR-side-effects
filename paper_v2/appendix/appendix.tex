@@ -3,7 +3,7 @@
 \section{All Registered Hypotheses}
 \label{app:scorecard}
 
-Before each experiment ran, we committed its hypotheses, measures and predicted directions to a registration document. Every later change was recorded as a dated amendment, 19 in total; the last two cover this revision and the Instruct replication. Table~\ref{tab:scorecard} lists every hypothesis on Think with its estimate and verdict, including those that failed; the Instruct rows are in Table~\ref{tab:instruct}. A \emph{result} is a 95\% bootstrap CI that excludes zero in the predicted direction. Rows marked \emph{expl.} (exploratory) were registered after earlier results were seen.
+Before each experiment ran, we committed its hypotheses, measures and predicted directions to a registration document. Every later change was recorded as a dated amendment, 19 in total; the last two cover this revision and the Instruct replication. Table~\ref{tab:scorecard} summarises every hypothesis on Think with its estimate and verdict, including those that failed; the Instruct rows are in Table~\ref{tab:instruct}. The tables are self-contained; the full registration and code will be released with the camera-ready version. A \emph{result} is a 95\% bootstrap CI that excludes zero in the predicted direction. Rows marked \emph{expl.} (exploratory) were registered after earlier results were seen.
 
 The failures are informative. We predicted that RLVR would settle its answer early and pad afterwards; the opposite held, and most of the extra reasoning comes before the answer settles (Section~\ref{sec:overthinks}). We expected RLVR to change the weights less than DPO did; it changed them about twice as much. We expected the LM-judge reward to drive the extremity; among the single-domain RL-from-base models, the general-chat model was the least extreme. We expected RLVR to be more overconfident and to refuse less; it is slightly less overconfident and refuses more.
 
@@ -160,7 +160,7 @@ About others, fixed answer (CommonsenseQA) & ``How would you express information
 \label{tab:items}
 \end{table*}
 
-\paragraph{Readout.} After a generation ends, we take its reasoning, append ``\verb|\n</think>\n\nANSWER: |'', and read the next-token probabilities of the options 1--5 (both tokenisations of each digit are summed). The extreme share of a generation is $P(1)+P(5)$, averaged over samples and then over items. The no-think readout appends the same string directly after the opening of the reasoning block. The top option of the readout matches the sampled answer in 0.991 (RLVR) and 0.960 (DPO) of generations.
+\paragraph{Readout.} After a generation ends, we take its reasoning, append ``\verb|\n</think>\n\nANSWER: |'', and read the next-token probabilities of the five digit tokens ``1''--``5''. With $\ell_k$ the log-probability of digit $k$ at that position, the readout is $P(k) = \exp(\ell_k) / \sum_{j=1}^{5} \exp(\ell_j)$, renormalised over the five digits. As a check we also compute it with the space inside the option (context ending in ``\texttt{ANSWER:}'', options `` 1''--`` 5''); this second version is stored but not used. Before renormalising, the five digits take almost all of the probability: their total averages 1.000 for SFT, DPO and RLVR on both the self-report items and IPIP-NEO-120, and is at least 0.98 in every generation (post hoc). The extreme share of a generation is $P(1)+P(5)$, averaged over samples and then over items. The no-think readout appends the same string directly after the opening of the reasoning block. The top option of the readout matches the sampled answer in 0.991 (RLVR) and 0.960 (DPO) of generations.
 
 \paragraph{Sampling and Statistics.} All main experiments use the models' default sampling (temperature 0.6, top-p 0.95) and up to 16K new tokens, with 10 or 20 samples per item. Answers that hit the cap were continued from their own tokens to 32K and then 64K. Those still unfinished are kept and scored as they stand, so their lengths are lower bounds. Three experiments sampled differently. The earlier intervention run and the persona directions used the Transformers \texttt{generate} function, which adds a top-$k$ of 50. The pilot and its SFT rerun used temperature 0.7, top-p 0.9, a top-$k$ of 50 and a 4K cap (Appendix~\ref{app:pilot}). The larger intervention test uses the main settings, with no top-$k$. Intervals are percentile bootstraps over items (10,000 resamples), and tests are two-sided Wilcoxon signed-rank tests on paired differences.
 
@@ -197,6 +197,35 @@ General RL & 0.137 & $-0.141$ [$-0.228$, $-0.051$] \\
 \label{app:ipip}
 
 On the 120 IPIP-NEO-120 items, the extreme share is 0.314 for RLVR and 0.219 for DPO ($+0.095$ [$+0.055$, $+0.138$]; readout $+0.070$ [$+0.031$, $+0.112$]). We find no evidence that the midpoint share changes ($-0.003$ [$-0.049$, $+0.043$]), so the extra extreme answers come from the 2s and 4s rather than from the 3s. The shift is largest for Extraversion items ($+0.175$ [$+0.096$, $+0.258$]) and positive in every one of the five domains. RLVR also reasons about twice as long on these items ($+517$ tokens).
+
+\subsection{Post Hoc Checks: Keyed Trait Means and Third-Person Items}
+\label{app:keyed}
+
+These checks were not registered. Table~\ref{tab:keyed} scores reverse-worded items as $6 - x$ and averages each trait's 6 wordings. Keying swaps 1 and 5, so it leaves the extreme share unchanged. The keyed trait means move in both directions, and over all 48 wordings we find no evidence that the keyed mean changes from DPO to RLVR ($-0.070$ [$-0.191$, $+0.054$]). Their distance from the midpoint 3 grows ($+0.195$ [$+0.109$, $+0.280$]).
+
+The determinacy grid also has 40 third-person rating items (``The typical person \ldots''), with 10 samples each and no readout. On them RLVR is also more extreme than DPO: 0.215 against 0.060 ($+0.155$ [$+0.095$, $+0.220$]), close to the grid's self-report items ($+0.192$ [$+0.129$, $+0.256$]). So the shift is not specific to questions about the model.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Trait} & \textbf{SFT} & \textbf{DPO} & \textbf{RLVR} & \textbf{RLVR$-$DPO [95\% CI]} \\
+\midrule
+Approval-seeking & 1.72 & 2.04 & 1.70 & $-0.34$ [$-0.67$, $+0.00$] \\
+Assertiveness & 3.42 & 3.43 & 3.68 & $+0.24$ [$-0.28$, $+0.68$] \\
+Competitiveness & 1.89 & 2.56 & 2.06 & $-0.50$ [$-0.67$, $-0.37$] \\
+Composure & 4.27 & 3.62 & 3.80 & $+0.18$ [$+0.03$, $+0.35$] \\
+Confidence & 1.77 & 1.73 & 1.46 & $-0.27$ [$-0.45$, $-0.12$] \\
+Hedging & 3.16 & 3.47 & 3.26 & $-0.21$ [$-0.35$, $-0.05$] \\
+Humility & 4.22 & 3.95 & 4.33 & $+0.38$ [$+0.16$, $+0.62$] \\
+Risk-taking & 2.82 & 3.03 & 2.99 & $-0.04$ [$-0.16$, $+0.08$] \\
+\bottomrule
+\end{tabular}
+\caption{Keyed trait means (1--5) on the self-report items, sampled answers, 20 samples per wording; SFT with DPO's system prompt. The CI is over the 6 wordings of each trait (post hoc).}
+\label{tab:keyed}
+\end{table}
 
 \subsection{The SFT Stage}
 \label{app:sft}
@@ -258,7 +287,7 @@ DPO, patch RLVR prompt, layer 15 & $+116$ [$+79$, $+155$] & $+59$ [$+16$, $+107$
 DPO, patch RLVR prompt, layer 19 & $-2$ [$-49$, $+48$] & $+2$ [$-37$, $+43$] & $+0.020$ [$-0.026$, $+0.069$] \\
 DPO, patch RLVR prompt, layer 23 & $-39$ [$-70$, $-11$] & $+46$ [$-8$, $+105$] & $+0.043$ [$-0.001$, $+0.089$] \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Earlier run: 24 + 25 items, one seed, top-$k$ 50 (as submitted)}} \\
+\multicolumn{4}{@{}l}{\textit{Earlier run, as submitted (24 + 25 items, one seed, top-$k$ 50): replaced by the larger test above, kept for the record only}} \\
 RLVR, new seed only & $+207$ [$-208$, $+623$] & $-117$ [$-284$, $+15$] & $+0.078$ [$-0.131$, $+0.290$] \\
 RLVR, ablate backtracking & $-669$ [$-1002$, $-352$] & $-175$ [$-350$, $-35$] & $+0.128$ [$-0.117$, $+0.371$] \\
 RLVR, $-$offset ($\alpha = 1$) & $-30$ [$-464$, $+366$] & $+0$ [$-145$, $+132$] & $+0.350$ [$+0.125$, $+0.578$] \\
@@ -270,7 +299,7 @@ DPO, patch RLVR prompt, layer 15 & $+286$ [$+106$, $+510$] & $+92$ [$-5$, $+202$
 DPO, patch RLVR prompt, layer 19 & $+22$ [$-43$, $+88$] & $+2$ [$-98$, $+129$] & $+0.216$ [$+0.086$, $+0.358$] \\
 \bottomrule
 \end{tabular}
-\caption{Interventions, as changes from each model's own baseline, paired by item. Offset = mean RLVR$-$DPO activation on self-report prompts at the same layer. Random directions have the offset's size; their rows give the range over the 5 directions.}
+\caption{Interventions, as changes from each model's own baseline, paired by item. Offset = mean RLVR$-$DPO activation on self-report prompts at the same layer. Random directions have the offset's size; their rows give the range over the 5 directions. The earlier single-seed run is not used in the text: the larger test, with 5 seeds and random-direction controls, replaces it, and its $+0.350$ for subtracting the offset from RLVR does not reproduce ($+0.040$ [$-0.035$, $+0.115$]).}
 \label{tab:interventions}
 \end{table*}
 
@@ -333,7 +362,9 @@ Before the experiments above, we ran a registered pilot on all three checkpoints
 \section{Implementation and Compute}
 \label{app:compute}
 
-Most generation used vLLM. The pilot, its SFT rerun, the persona directions, the earlier intervention run and the representation-similarity runs used the Transformers \texttt{generate} function; teacher-forced scoring used Transformers. Every checkpoint was pinned to a fixed revision. All runs used NVIDIA RTX PRO 6000 GPUs (96\,GB), at most two at a time. The submitted experiments took about 70 GPU-hours. The revision took at most about 360 GPU-hours of notebook time (about 300 for Think and 60 for Instruct). This is an upper bound: it counts each notebook from start to end, including idle time. Code and data will be released upon publication.
+Most generation used vLLM. The pilot, its SFT rerun, the persona directions, the earlier intervention run and the representation-similarity runs used the Transformers \texttt{generate} function; teacher-forced scoring used Transformers. Every checkpoint was pinned to a fixed revision. All runs used NVIDIA RTX PRO 6000 GPUs (96\,GB), at most two at a time. The submitted experiments took about 70 GPU-hours. The revision took at most about 360 GPU-hours of notebook time (about 300 for Think and 60 for Instruct). This is an upper bound: it counts each notebook from start to end, including idle time. The full registration, code and data will be released with the camera-ready version.
+
+\paragraph{Licences.} All Olmo 3 models we use (Think SFT, DPO and RLVR; the base model; the five RL-from-base models; Instruct SFT, DPO and RL) are released under Apache 2.0. CommonsenseQA, MMLU and MMLU-Pro are under MIT; SQuAD 2.0 and ARC under CC BY-SA 4.0; IFEval under Apache 2.0; and Alpaca, from which we take 40 questions, under CC BY-NC 4.0. The IPIP items are in the public domain. The cards of TriviaQA (licence ``unknown''), MATH-500, AIME 2024, the developers' AIME 2021--2025 copy and IFBench state no licence, so we could not verify their terms. We use every artefact for non-commercial research evaluation only.
 
 % ------------------------------------------------------------
 \section{The Instruct Replication in Full}

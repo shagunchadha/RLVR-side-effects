@@ -170,3 +170,31 @@ Item numbers in brackets (W30 to W51) refer to `docs/eacl_revision_1/writing_pas
 | 95 | Appendix H, table | "Patching lengthens self-reports (tokens, layer 19)"; the provisional note in the intro and caption | "... more than commonsense (tokens, layer 19)"; provisional notes removed | as row 92 |
 | 96 | Appendix D.3 | "(SFT 0.455, DPO 0.203)" | the same, with a footnote: "These two values are as submitted; no value with continued answers exists for them." | PI, Dec 11 |
 | 97 | Abstract | "swapping models halfway through a reasoning trace shows" | "swapping models mid-reasoning shows" | the EACL limit of 200 words for the abstract (was 202, now 198) |
+
+## Review pass (Dec 13): reviews BdmR and W2r7, EACL rules
+
+Full old and new texts, line numbers and sources: `docs/eacl_revision_1/review_changes_log.md` (same numbering, R1 to R21).
+
+| # | item | reviewer / rule | where (new line) | change | status |
+|---|---|---|---|---|---|
+| R1 | 6 + 4 | BdmR / W2r7 (items 4, 6) | sections/abstract.tex:2 | Reinforcement learning with verifiable rewards (RLVR) trains models on tasks with checkable answers, such as m… | pending |
+| R2 | 4 + 6 | item 4 (headline wording); item 6 (word budget) | sections/abstract.tex:2 | RLVR also thinks longer on questions with no fixed answer; swapping models mid-reasoning shows that the model,… | pending |
+| R3 | 5 | W2r7 / BdmR (item 5: +626 is a difference-in-differences) | sections/introduction.tex:13 | \item \textbf{Longer thinking on open questions.} On questions with no fixed answer, RLVR reasons 600 to 800 t… | pending |
+| R4 | 4 | BdmR / W2r7 (item 4: 'separated' overclaims) | sections/introduction.tex:14 | \item \textbf{Removing most of the extra reasoning does not remove the extremity shift.} Extremity builds up d… | pending |
+| R5 | 1 | BdmR / W2r7 (item 1: reverse-keying cancels acquiescence, not extremity) | sections/results.tex:15 | Reverse-keying does not hide the shift, since an extreme answer stays extreme when the scale is flipped. Trait… | pending |
+| R6 | 2 | BdmR / W2r7 (item 2: bring SFT into the main text) | sections/results.tex:18 | The shift holds on IPIP-NEO-120, where the extreme share rises by $+0.095$ [$+0.055$, $+0.138$]. Across stages… | pending |
+| R7 | 4 | item 4 (heading) | sections/results.tex:76 | \paragraph{Removing the Reasoning Does Not Remove the Shift.} Removing the backtracking direction removes most… | pending |
+| R8 | 3 | BdmR / W2r7 (item 3: failed registered prediction in the main text) | sections/results.tex:77 | We had registered that ablation would change fewer than 10\% of answers. This failed: 26.9\% of answers change… | pending |
+| R9 | 4 | item 4 (closing sentence of 4.3) | sections/results.tex:82 | We read this as two effects that grow together during RL; removing most of the extra reasoning does not remove… | pending |
+| R10 | 8 | BdmR / W2r7 (item 8: is the build-up general?) | sections/instruct.tex:19 | At sentence ends, Instruct RL is \emph{more} ready than DPO to start its answer ($+0.086$ [$+0.073$, $+0.099$]… | pending |
+| R11 | 7 | BdmR / W2r7 (item 7: scope to this RL stage) | sections/conclusion.tex:4 | In Olmo 3 7B Think, one RL stage, which mixes verifiable rewards with an LM-judge reward, changed how the mode… | pending |
+| R12 | 7 | item 7 (scope) | sections/conclusion.tex:4 | On Olmo 3 7B Instruct, where RL gains far more capability, neither effect appears. We cannot say whether verif… | pending |
+| R13 | 7 | item 7 (drop the hedging claim) | sections/conclusion.tex:6 | Our results show that self-reports can shift for reasons unrelated to what we try to measure. We should theref… | pending |
+| R14 | 11 | BdmR (prompt and scale) / W2r7 (question format) / item 11 (self-specificity, one RL stage) | sections/limitations.tex:6 | We study one model family at one size, with one main RL run. The RL-from-base models, the checkpoints from ins… | pending |
+| R15 | 14 | EACL rule (papers must not refer reviewers to documents they cannot see) | appendix/appendix.tex:6 | Table~\ref{tab:scorecard} summarises every hypothesis on Think with its estimate and verdict, including those … | pending |
+| R16 | 10 | BdmR / W2r7 (item 10: readout formula) + correction | appendix/appendix.tex:163 | and read the next-token probabilities of the five digit tokens ``1''--``5''. With $\ell_k$ the log-probability… | pending |
+| R17 | 1 + 11 (C1, C3) | BdmR / W2r7 (items 1 and 11: post hoc checks) | appendix/appendix.tex:201 | \subsection{Post Hoc Checks: Keyed Trait Means and Third-Person Items} \label{app:keyed}  These checks were no… | pending |
+| R18 | 9 | BdmR / W2r7 (item 9: old single-seed intervention run) | appendix/appendix.tex:290 | \multicolumn{4}{@{}l}{\textit{Earlier run, as submitted (24 + 25 items, one seed, top-$k$ 50): replaced by the… | pending |
+| R19 | 9 | item 9 (caption) | appendix/appendix.tex:302 | Random directions have the offset's size; their rows give the range over the 5 directions. The earlier single-… | pending |
+| R20 | 14 + 15 | EACL rule (self-contained paper; Responsible NLP checklist B: licences) | appendix/appendix.tex:365 | This is an upper bound: it counts each notebook from start to end, including idle time. The full registration,… | pending |
+| R21 | 13 | item 13 (cite the Nature version) | references.bib:66 | @article{deepseek2025r1,   title    = {{DeepSeek-R1} incentivizes reasoning in {LLMs} through reinforcement le… | pending |
